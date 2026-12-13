@@ -153,37 +153,23 @@ sites
 
 - `binomial`, the default, is the exact binomial test of the
     non-reference count. The null is `Binomial(depth, rate)` and the
-    reported value is the upper tail, the same probability as
-    `binom.test` with `alternative = "greater"`.
+    value is the upper tail.
 - `poisson` is the exact Poisson test of that count. The null mean is
-    `depth * rate`. The reported value is the upper tail, the same
-    probability as `poisson.test` with `alternative = "greater"`.
-- `fisher` is a one-sided Fisher exact test of the same count against
-    `rate`. The sample row is the alternate count and the reference
-    count. The control row is an integer error sample whose alternate
-    fraction is `rate`. Its depth is the smallest multiple of the nearest
-    integer to `1/rate` that is at least the site depth, and its
-    alternate count is the nearest integer to `control depth * rate`.
-    For the default rate `0.001` that multiple is 1000, so a site of
-    depth 100 is compared with 1 alternate read and 999 reference reads.
-    The reported value is the upper tail, the same probability as
-    `fisher.test` with `alternative = "greater"`. A site with no
-    alternate read returns 1.
+    `depth * rate` and the value is the upper tail.
+- `fisher` is a one-sided Fisher exact test of that count against an
+    integer error sample whose alternate fraction is `rate`. The value
+    is the upper tail. A site with no alternate read returns 1.
 - All three use `rate` as the probability that one read does not match
-    the reference. The default `0.001` is that per-read probability.
-- `entropy` is the Shannon entropy of the A, C, G and T fractions, on
-    the natural log. The statistic is `2 * depth * entropy`. The
-    reported value is the upper tail of a chi-square distribution with
-    4 degrees of freedom, one per base (Yatskou et al., 2023). The
-    reference distribution is a single base. A homozygous reference
-    site and a homozygous alternate site both have entropy 0 and a
-    value of 1. A 50/50 site has a larger statistic and a smaller
-    value. The chi-square tail ranks that mixture. A cutoff of 0.05
-    does not estimate the false-positive rate of a sequencing-error
-    model.
+    the reference. The default is `0.001`.
+- `entropy` is the Shannon entropy of the A, C, G and T fractions. The
+    statistic is `2 * depth * entropy`, and the value is the upper tail
+    of a chi-square with 4 degrees of freedom, one per base. A single
+    base scores 1. A mixture scores less.
 - `counting` stores the fraction of reads that match the reference. It
     is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
+
+The size of the Fisher error sample is described in `?callSnvs`.
 
 `adjust = "BH"` is the Benjamini-Hochberg correction. It adds a
 `p_adjust` column for entropy, binomial, poisson and fisher.
@@ -204,45 +190,6 @@ Most counted sites match the reference, so their entropy value is 1.
 Twenty-six sites stay below the rank cutoff 0.05 after
 Benjamini-Hochberg correction across the window. At those positions
 about half the reads are not the reference base.
-
-The chunk below draws 500 sites of depth 100 from a pure reference.
-Each read is substituted with probability 0.001. The printed fraction
-is how often the entropy value falls below 0.05. The three values after
-it are a pure reference, a 50/50 site and a homozygous alternate allele.
-The first and the third are 1, because each of those sites is a single
-base. The middle value is the 50/50 mixture.
-
-```{r entropy-null}
-set.seed(1)
-depth <- 100L
-n <- 500L
-err <- rbinom(n, depth, 0.001)
-pure <- makeSiteTable(data.frame(
-    position = paste0("chr1:", seq_len(n)),
-    reference = "A",
-    A = depth - err,
-    C = err,
-    G = 0L,
-    T = 0L,
-    stringsAsFactors = FALSE
-))
-nullEntropy <- SummarizedExperiment::rowData(
-    callSnvs(pure, criteria = "entropy", adjust = "none")
-)$entropy
-mean(nullEntropy < 0.05)
-hom <- makeSiteTable(data.frame(
-    position = paste0("chr1:", seq_len(3)),
-    reference = "A",
-    A = c(100L, 50L, 0L),
-    C = c(0L, 50L, 100L),
-    G = 0L,
-    T = 0L,
-    stringsAsFactors = FALSE
-))
-SummarizedExperiment::rowData(
-    callSnvs(hom, criteria = "entropy", adjust = "none")
-)$entropy
-```
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
