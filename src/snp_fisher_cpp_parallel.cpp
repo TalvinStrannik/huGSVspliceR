@@ -70,35 +70,15 @@ struct FisherWorker : public Worker {
   }
 };
 
-//' Parallel SNP Fisher's Exact Test Calculation
-//' @name snp_fisher_cpp_parallel
-//' @description
-//' This function performs a parallel computation of Fisher's Exact Test
-//' for SNP (single nucleotide polymorphism) data. It calculates the
-//' Fisher's exact test statistic based on nucleotide counts (A, C, G, T)
-//' at each SNP position. The function utilizes parallel processing to
-//' efficiently handle large datasets by distributing the computation
-//' across multiple CPU cores using RcppParallel.
+//' Two-sided Fisher p-value for the reference count
 //'
-//' @param df_d A data frame containing the following columns:
-//'   - `reference`: A character vector with the reference alleles
-//'     ("A", "C", "G", "T").
-//'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-//'     each nucleotide (A, C, G, T) at each SNP position.
+//' The sample row is the reference count against every other base. The
+//' control row has the same depth and only the reference base. A site
+//' with no non-reference read returns 1.
 //'
-//' @return A numeric vector containing the p-values from Fisher's Exact
-//'   Test for each SNP position. A p-value of 1 indicates no variation,
-//'   while smaller values suggest greater variation and statistical
-//'   significance.
-//'
-//' @details
-//' The sample row is the reference count versus all other bases. The
-//' control row has the same depth and contains only the reference base
-//' The p-value is the two-sided hypergeometric probability, with the
-//' ordinary denominator C(n, column total). It does not depend on a
-//' random draw
-//'
-//' @author Dzianis D. Sarnatski, Mikalai M. Yatskou
+//' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+//'     \code{G} and \code{T}
+//' @return A numeric vector of p-values
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]

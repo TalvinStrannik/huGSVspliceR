@@ -2,38 +2,38 @@
 % Please edit documentation in R/spliceSites.R
 \name{scoreSpliceSites}
 \alias{scoreSpliceSites}
-\title{Score of splice sites}
+\title{Score splice sites with MaxEntScan}
 \usage{
 scoreSpliceSites(sequences, siteType, alt = NULL)
 }
 \arguments{
-\item{sequences}{splice site sequences in FASTA format. It can be the name of
-object of class DNAStringSet (as output, for example, of
-extractSpliceSiteSequences() function) or standard FA/FASTA file.}
+\item{sequences}{A \code{DNAStringSet}, or the path of a FASTA file.
+\code{extractSpliceSiteSequences} returns a suitable object}
 
-\item{siteType}{integer value 5 or 3 for define of donor or acceptor
-splice sites, respectively.}
+\item{siteType}{\code{5} for a donor or \code{3} for an acceptor}
 
-\item{alt}{Optional alternate-allele sequences of the same length as
-\code{sequences}. When supplied, the result also contains
-\code{score_alt} and \code{delta}}
+\item{alt}{Optional alternate sequences, one for each reference
+sequence. \code{NULL}, the default, scores only \code{sequences}}
 }
 \value{
-object of class data frame containing three fields: IDs of
-splice sites, splice site sequences and MaxEntScan scores.
+A data.frame with \code{ss_id}, \code{ss_seq} and
+\code{max.ent_score}. When \code{alt} is supplied, the columns
+\code{score_alt} and \code{delta} are added
 }
 \description{
-Scoring of the splice sites according to MaxEntScan
-models which are available at
-http://hollywood.mit.edu/burgelab/maxent or
-https://github.com/matthdsm/MaxEntScan.
+Score donor or acceptor sequences with the MaxEntScan model in VarCon.
+}
+\details{
+A donor sequence (\code{siteType = 5}) is 9 nucleotides.
+An acceptor sequence (\code{siteType = 3}) is 23 nucleotides.
+Only A, C, G and T are accepted.
+\code{alt} is scored with the same model. \code{delta} is
+\code{score_alt} minus \code{max.ent_score}.
+Duplicate rows are dropped.
 }
 \examples{
 if (requireNamespace("VarCon", quietly = TRUE)) {
     donor <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))
     scoreSpliceSites(sequences = donor, siteType = 5)
 }
-}
-\author{
-Vasily V. Grinev, Nadzeya A. Boyeva.
 }

@@ -106,6 +106,3 @@ if (nzchar(bam)) {
     )
 }
 }
-\author{
-Vasily V. Grinev, Dzianis D. Sarnatski, Mikalai M. Yatskou
-}

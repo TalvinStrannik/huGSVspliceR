@@ -66,6 +66,3 @@ exportSnvsToVcf(
     file = file.path(tempdir(), "example.vcf")
 )
 }
-\author{
-Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
-}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/variants.R
 \name{benchmarkVariants}
 \alias{benchmarkVariants}
-\title{Benchmark called variants against reference variants}
+\title{Compare called variants with a truth set}
 \usage{
 benchmarkVariants(
   refVcf,
@@ -13,50 +13,42 @@ benchmarkVariants(
 )
 }
 \arguments{
-\item{refVcf}{A VCF object or the path of the truth VCF
-variants. Valid data format is *.vcf.}
+\item{refVcf}{A \code{VCF} object or the path of the truth VCF}
 
-\item{queryVcf}{A VCF object or the path of the called VCF}
+\item{queryVcf}{A \code{VCF} object or the path of the called VCF}
 
-\item{featureTable}{logical argument, whether to build the feature table
-that links each variant to its predicted classification outcome
-(TP - true positive, FP - false positive, FN - false negative). Default
-value is FALSE. The table is attached as the \code{featureTable}
-attribute of the returned metrics.}
+\item{featureTable}{If \code{TRUE}, attach a per-variant table as the
+\code{featureTable} attribute. Default value is \code{FALSE}}
 
 \item{nPositions}{Number of positions at which a variant could have been
-called. Used for true negatives and MCC. \code{NULL}, the default,
-leaves \code{TN} and \code{MCC} as \code{NA}}
+called. \code{NULL}, the default, leaves \code{TN} and \code{MCC}
+as \code{NA}}
 
-\item{file}{character string giving the CSV path for the feature table.
-\code{NULL}, the default, does not write that table. A path also builds
-the table when \code{featureTable} is FALSE.}
+\item{file}{CSV path for the per-variant table. \code{NULL}, the default,
+does not write that table. A path also builds the table when
+\code{featureTable} is \code{FALSE}}
 }
 \value{
-A data frame of benchmarking metrics. When the feature table is
-built, it is attached as the \code{featureTable} attribute.
+A data.frame with rows \code{SNVs}, \code{INDELs} and \code{ALL}.
+Columns are \code{TP}, \code{FP}, \code{FN}, \code{TN},
+\code{Precision}, \code{Recall}, \code{F1} and \code{MCC}.
+The per-variant table is the \code{featureTable} attribute when it
+is built
 }
 \description{
-This function performs benchmarking of called variants against
-reference variants based on chromosome, position and allele identity.
+Count true positives, false positives and false negatives by chromosome,
+position and allele.
 }
 \details{
-\if{html}{\out{<div class="sourceCode">}}\preformatted{The function splits variants into two classes (SNV and INDEL)
-based on the length of REF and ALT alleles and reports metrics
-separately for each class and for all variants together.
-\\strong\{Precision\} is calculated as \code{TP / (TP + FP)}.
-\\strong\{Recall\} is calculated as \code{TP / (TP + FN)}.
-\\strong\{F1\} is the harmonic mean of precision and recall.
-When no variants of a given class were found by the query
-(\code{TP + FP = 0}), \\strong\{Precision\} and \\strong\{F1\} are
-reported as \code{NA}, because they are undefined in this case.
-\\strong\{Recall\} is reported as 0 in this case, because all
-truth variants of this class were missed.
-\\strong\{MCC\} needs the number of positions that were eligible for a
-call. Pass that count as \code{nPositions}. True negatives are
-\code{nPositions - TP - FP - FN}. Without \code{nPositions},
-\code{TN} and \code{MCC} are \code{NA}
-}\if{html}{\out{</div>}}
+Records are split into SNV and indel classes by the length of REF and
+ALT. Metrics are reported for each class and for all records together.
+Precision is \code{TP / (TP + FP)}. Recall is \code{TP / (TP + FN)}.
+F1 is their harmonic mean.
+Precision and F1 are \code{NA} when the query has no variants of that
+class. Recall is 0 in that case when the truth set is not empty.
+MCC needs \code{nPositions}, the number of positions that could have
+been called. True negatives are \code{nPositions - TP - FP - FN}.
+Without \code{nPositions}, \code{TN} and \code{MCC} are \code{NA}.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
@@ -75,7 +67,4 @@ benchmarkVariants(
     refVcf = file.path(workDir, "ref.vcf"),
     queryVcf = file.path(workDir, "query.vcf")
 )
-}
-\author{
-Liudmila S. Varaniuk.
 }

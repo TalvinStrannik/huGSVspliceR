@@ -2,7 +2,7 @@
 % Please edit documentation in R/spliceSites.R
 \name{applySnvsToSpliceSites}
 \alias{applySnvsToSpliceSites}
-\title{Introduce single nucleotide variant(-s) to splice site(-s)}
+\title{Substitute SNVs into splice-site sequences}
 \usage{
 applySnvsToSpliceSites(
   spliceSites,
@@ -11,31 +11,32 @@ applySnvsToSpliceSites(
 )
 }
 \arguments{
-\item{spliceSites}{genomic coordinates of 5' or 3' splice sites.
-It can be the name of an object of class GRanges (as output of
-extractSpliceSitesFromJunctions() or
-extractSpliceSitesFromGtf()) or a tab-delimited TXT file
-with the following fields:
-i) seqnames - name of chromosome or scaffold with prefix "chr";
-ii) start   - start coordinate of splice site;
-iii) end    - end coordinate of splice site;
-iv) strand  - strand information about splice site;
-v-...) ...  - (optionally) any metadata.
-If TXT file, it should be in work directory.}
+\item{spliceSites}{A \code{GRanges}, or the path of a tab-delimited file
+with columns \code{seqnames}, \code{start}, \code{end} and
+\code{strand}}
 
-\item{vcfFile}{character string giving the name of input VCF file.}
+\item{vcfFile}{A \code{VCF} object or the path of a VCF file}
 
-\item{genome}{character string giving the name of the BSgenome data
-package to be used for reference sequence extraction. Default
-value is package BSgenome.Hsapiens.UCSC.hg38.}
+\item{genome}{A BSgenome, a DNAStringSet, or the name of a BSgenome
+package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}}
 }
 \value{
-object of class list containing extended data frame with
-splice sites and DNAStringSet with corrected splice site sequences.
+A list with \code{annotation} and \code{sequences}.
+\code{annotation} is a data.frame that includes \code{seq_original}
+and \code{seq_corrected}. \code{sequences} is a \code{DNAStringSet}
+of the corrected sequences. \code{NULL} when nothing overlaps
 }
 \description{
-Introduction of single nucleotide variant(-s) into the
-splice site sequence(-s).
+Replace the reference base at each overlapping SNV and return the
+corrected sequence.
+}
+\details{
+Sites and VCF records are paired by overlap, ignoring strand.
+A site on the minus strand is reverse-complemented before the
+substitution and again afterwards, so both stored sequences stay on
+the genomic strand.
+The function warns and returns \code{NULL} when nothing overlaps.
+Multi-allelic records are expanded to one allele each.
 }
 \examples{
 if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
@@ -69,7 +70,4 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
         vcfFile = file.path(workDir, "splice.vcf")
     )
 }
-}
-\author{
-Vasily V. Grinev, Nadzeya A. Boyeva.
 }

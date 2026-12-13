@@ -2,40 +2,35 @@
 % Please edit documentation in R/spliceSites.R
 \name{extractSpliceSiteSequences}
 \alias{extractSpliceSiteSequences}
-\title{Extract of splice site sequences from a reference genome}
+\title{Extract splice-site sequences from a reference genome}
 \usage{
 extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 }
 \arguments{
-\item{spliceSites}{genomic coordinates of 5' or 3' splice sites.
-It can be the name of an object of class GRanges (as output of
-extractSpliceSitesFromJunctions() or
-extractSpliceSitesFromGtf()) or a tab-delimited TXT file
-with the following fields:
-i) seqnames - name of chromosome or scaffold with prefix "chr";
-ii) start   - start coordinate of splice site;
-iii) end    - end coordinate of splice site;
-iv) strand  - strand information about splice site;
-v-...) ...  - (optionally) any metadata.
-If TXT file, it should be in work directory.}
+\item{spliceSites}{A \code{GRanges}, or the path of a tab-delimited file
+with columns \code{seqnames}, \code{start}, \code{end} and
+\code{strand}}
 
-\item{genome}{character string giving the name of the BSgenome data
-package to be used for reference sequence extraction. Default
-value is package BSgenome.Hsapiens.UCSC.hg38.}
+\item{genome}{A BSgenome, a DNAStringSet, or the name of a BSgenome
+package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}}
 }
 \value{
-object of class DNAStringSet containing splice site sequences.
+A \code{DNAStringSet} of the splice-site sequences
 }
 \description{
-Extraction of splice site sequences from the reference
-genome.
+Read the reference bases that cover each donor or acceptor range.
+}
+\details{
+\code{spliceSites} is a \code{GRanges} or the path of a tab-delimited
+file. The columns are \code{seqnames}, \code{start}, \code{end} and
+\code{strand}. Extra columns are kept. Pass \code{fiveSSs} or
+\code{threeSSs} from \code{extractSpliceSitesFromJunctions} or
+\code{extractSpliceSitesFromGtf}.
+Sequence names have the form \code{chr:start-end_str+}.
 }
 \examples{
 if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
     coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
     extractSpliceSiteSequences(spliceSites = coords)
 }
-}
-\author{
-Vasily V. Grinev, Nadzeya A. Boyeva.
 }

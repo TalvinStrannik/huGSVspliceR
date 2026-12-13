@@ -664,7 +664,6 @@
 #'     a file
 #' @return A \code{RangedSummarizedExperiment} with assays \code{A},
 #'     \code{C}, \code{G} and \code{T}
-#' @author Vasily V. Grinev, Dzianis D. Sarnatski, Mikalai M. Yatskou
 #' @examples
 #' bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
 #' if (nzchar(bam)) {

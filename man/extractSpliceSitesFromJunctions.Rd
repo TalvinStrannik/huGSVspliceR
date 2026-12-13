@@ -2,44 +2,37 @@
 % Please edit documentation in R/spliceSites.R
 \name{extractSpliceSitesFromJunctions}
 \alias{extractSpliceSitesFromJunctions}
-\title{Extract genomic coordinates of splice sites from exon-exon junctions}
+\title{Extract splice sites from exon-exon junctions}
 \usage{
 extractSpliceSitesFromJunctions(junctions, minReads = 5)
 }
 \arguments{
-\item{junctions}{character string specifying the name of the
-tab-delimited TXT file with experimentally detected exon-exon
-junctions. This file must contain the following fields:
-i) eej_id     - exon-exon junction ID;
-ii) gene_id   - gene ID;
-iii) seqnames - name of chromosome or scaffold with prefix "chr";
-iv) start     - start coordinate of exon-exon junction (genomic
-position of the last nucleotide in the upstream
-exon);
-v) end        - end coordinate of exon-exon junction (genomic
-position of the first nucleotide in the downstream
-exon);
-vi) strand    - strand information about exon-exon junction
-location;
-vii-...) ...  - (optionally) one or more samples with summarized
-raw RNA-Seq reads spanning exon-exon junction.}
+\item{junctions}{A data.frame or the path of a tab-delimited file.
+Columns are \code{eej_id}, \code{gene_id}, \code{seqnames},
+\code{start}, \code{end} and \code{strand}. Further columns are
+sample counts of reads that span the junction}
 
-\item{minReads}{an integer argument. It is a threshold for minimal coverage
-(sequencing depth) of exon-exon junction (in raw reads). Default
-value is 5 but can be specified by the user.}
+\item{minReads}{Minimum count in at least one sample column.
+\code{NULL} skips the filter. Default value is 5}
 }
 \value{
-object of class list containing two GRanges objects with
-genomic coordinates of 5' and 3' splice sites.
+A list with \code{fiveSSs} and \code{threeSSs}, each a
+\code{GRanges}
 }
 \description{
-Extraction of the genomic coordinates of splice sites
-using experimentally detected exon-exon junctions.
+Turn each junction into a donor window and an acceptor window.
+}
+\details{
+\code{start} is the last nucleotide of the upstream exon.
+\code{end} is the first nucleotide of the downstream exon.
+The donor window is 9 bp and the acceptor window is 23 bp, the widths
+\code{scoreSpliceSites} expects. The window is placed on the exon
+boundary and flipped for the minus strand.
+Columns after \code{strand} are sample counts. A junction is kept when
+at least one sample reaches \code{minReads}. A table with no count
+columns is not filtered.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromJunctions(junctions = file.path(ex, "test_eejs.txt"))
-}
-\author{
-Vasily V. Grinev, Nadzeya A. Boyeva.
 }

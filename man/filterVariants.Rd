@@ -2,7 +2,7 @@
 % Please edit documentation in R/variants.R
 \name{filterVariants}
 \alias{filterVariants}
-\title{Filter of single nucleotide variations}
+\title{Filter variants in a VCF object}
 \usage{
 filterVariants(
   vcfFile,
@@ -17,53 +17,49 @@ filterVariants(
 )
 }
 \arguments{
-\item{vcfFile}{character string giving the name of input VCF file.}
+\item{vcfFile}{A \code{VCF} object or the path of a VCF file}
 
-\item{regions}{character string specifying the name of the
-tab-delimited TXT file containing coordinates of genomic
-location(-s) of interest. The default value is NULL. If so,
-this file must contains the following four fields:
-i) seqnames - the name of chromosome or scaffold with prefix "chr";
-ii) start   - start coordinate of genomic interval of interest;
-iii) end    - end coordinate of genomic interval of interest;
-iv) strand  - (optionally) strand information about genomic interval
-of interest.
-TXT file with genomic location(-s) must be in working directory.}
+\item{regions}{A \code{GRanges}, or the path of a tab-delimited file
+with columns \code{seqnames}, \code{start} and \code{end}.
+\code{NULL}, the default, does not restrict the ranges}
 
-\item{depth}{integer value giving the threshold for the minimum sequencing
-depth (DP field). Default value is 1.}
+\item{depth}{Minimum INFO/DP. Default value is 1, which does not drop
+sites}
 
-\item{minAlleleFraction}{numeric value that specifies the threshold
-for the variant allele frequency calculated from the AD field
-(GENO). Default value is NULL.}
+\item{minAlleleFraction}{Minimum allele fraction from GENO/AD.
+\code{NULL}, the default, skips this filter}
 
-\item{score}{numeric value that specifies the threshold for the QUAL field.
-Default value is NULL.}
+\item{score}{Minimum QUAL. \code{NULL}, the default, skips this filter}
 
-\item{minHeterozygosity}{numeric value that specifies the threshold
-for the total heterozygosity calculated by the fields MMsum and
-DP. Default value is 0.}
+\item{minHeterozygosity}{Minimum INFO/MMsum divided by INFO/DP.
+Default value is 0}
 
-\item{minAlleleHeterozygosity}{numeric value that specifies the
-threshold for the heterozygosity of first alternative allele
-calculated by the fields MM and DP. Default value is 0.}
+\item{minAlleleHeterozygosity}{Minimum largest INFO/MM count divided by
+INFO/DP. Default value is 0}
 
-\item{index}{logical argument, whether to bgzip the output file and generate
-a tabix index. Used only when \code{file} is not \code{NULL}.}
+\item{index}{If \code{TRUE}, bgzip the file and write a tabix index.
+Used only when \code{file} is not \code{NULL}. Default value is
+\code{FALSE}}
 
-\item{file}{character string giving the path of the filtered VCF file.
-\code{NULL}, the default, does not write a file.}
+\item{file}{VCF path. \code{NULL}, the default, does not write a file}
 }
 \value{
-A \code{CollapsedVCF} with the variants that passed the filters.
-When \code{file} is not \code{NULL}, that object is also written.
+A \code{CollapsedVCF} of the variants that passed. The same
+object is written when \code{file} is not \code{NULL}
 }
 \description{
-This function performs multi-stage filtering of single
-nucleotide variations given in the standard VCF format. It supports
-VCF files produced by the callers in this package. Depth and
-heterozygosity filters are applied when the corresponding INFO
-field is present.
+Keep variants that pass region, score, depth and allele-fraction cuts.
+}
+\details{
+A depth filter uses INFO/DP and runs only when that field is present
+and \code{depth} is greater than 1.
+\code{minHeterozygosity} is INFO/MMsum divided by INFO/DP.
+\code{minAlleleHeterozygosity} uses the largest INFO/MM count divided
+by INFO/DP. A value of 0 skips either filter.
+\code{minAlleleFraction} uses the GENO/AD allele counts and runs only
+when that field is present.
+A FILTER value of \code{.} is replaced by \code{PASS}.
+\code{file = NULL} returns the object and does not write a file.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
@@ -77,7 +73,4 @@ filterVariants(
     vcfFile = file.path(workDir, "test.vcf"),
     depth = 5
 )
-}
-\author{
-Vasily V. Grinev.
 }

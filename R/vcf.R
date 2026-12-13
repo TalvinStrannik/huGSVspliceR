@@ -362,7 +362,6 @@
 #'     quality \eqn{-10 \log_{10}(1 - p)}. If \code{FALSE}, copy the score
 #'     as it is
 #' @return A \code{CollapsedVCF} object
-#' @author Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),

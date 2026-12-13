@@ -1,40 +1,37 @@
-#' Filter of single nucleotide variations
-#' @description This function performs multi-stage filtering of single
-#'     nucleotide variations given in the standard VCF format. It supports
-#'     VCF files produced by the callers in this package. Depth and
-#'     heterozygosity filters are applied when the corresponding INFO
-#'     field is present.
-#' @param vcfFile character string giving the name of input VCF file.
-#' @param regions character string specifying the name of the
-#'     tab-delimited TXT file containing coordinates of genomic
-#'     location(-s) of interest. The default value is NULL. If so,
-#'     this file must contains the following four fields:
-#'     i) seqnames - the name of chromosome or scaffold with prefix "chr";
-#'     ii) start   - start coordinate of genomic interval of interest;
-#'     iii) end    - end coordinate of genomic interval of interest;
-#'     iv) strand  - (optionally) strand information about genomic interval
-#'                   of interest.
-#'     TXT file with genomic location(-s) must be in working directory.
-#' @param depth integer value giving the threshold for the minimum sequencing
-#'     depth (DP field). Default value is 1.
-#' @param score numeric value that specifies the threshold for the QUAL field.
-#'     Default value is NULL.
-#' @param minHeterozygosity numeric value that specifies the threshold
-#'     for the total heterozygosity calculated by the fields MMsum and
-#'     DP. Default value is 0.
-#' @param minAlleleHeterozygosity numeric value that specifies the
-#'     threshold for the heterozygosity of first alternative allele
-#'     calculated by the fields MM and DP. Default value is 0.
-#' @param minAlleleFraction numeric value that specifies the threshold
-#'     for the variant allele frequency calculated from the AD field
-#'     (GENO). Default value is NULL.
-#' @param index logical argument, whether to bgzip the output file and generate
-#'     a tabix index. Used only when \code{file} is not \code{NULL}.
-#' @param file character string giving the path of the filtered VCF file.
-#'     \code{NULL}, the default, does not write a file.
-#' @return A \code{CollapsedVCF} with the variants that passed the filters.
-#'     When \code{file} is not \code{NULL}, that object is also written.
-#' @author Vasily V. Grinev.
+#' Filter variants in a VCF object
+#'
+#' Keep variants that pass region, score, depth and allele-fraction cuts.
+#'
+#' @details
+#' A depth filter uses INFO/DP and runs only when that field is present
+#' and \code{depth} is greater than 1.
+#' \code{minHeterozygosity} is INFO/MMsum divided by INFO/DP.
+#' \code{minAlleleHeterozygosity} uses the largest INFO/MM count divided
+#' by INFO/DP. A value of 0 skips either filter.
+#' \code{minAlleleFraction} uses the GENO/AD allele counts and runs only
+#' when that field is present.
+#' A FILTER value of \code{.} is replaced by \code{PASS}.
+#' \code{file = NULL} returns the object and does not write a file.
+#'
+#' @param vcfFile A \code{VCF} object or the path of a VCF file
+#' @param regions A \code{GRanges}, or the path of a tab-delimited file
+#'     with columns \code{seqnames}, \code{start} and \code{end}.
+#'     \code{NULL}, the default, does not restrict the ranges
+#' @param depth Minimum INFO/DP. Default value is 1, which does not drop
+#'     sites
+#' @param minAlleleFraction Minimum allele fraction from GENO/AD.
+#'     \code{NULL}, the default, skips this filter
+#' @param score Minimum QUAL. \code{NULL}, the default, skips this filter
+#' @param minHeterozygosity Minimum INFO/MMsum divided by INFO/DP.
+#'     Default value is 0
+#' @param minAlleleHeterozygosity Minimum largest INFO/MM count divided by
+#'     INFO/DP. Default value is 0
+#' @param index If \code{TRUE}, bgzip the file and write a tabix index.
+#'     Used only when \code{file} is not \code{NULL}. Default value is
+#'     \code{FALSE}
+#' @param file VCF path. \code{NULL}, the default, does not write a file
+#' @return A \code{CollapsedVCF} of the variants that passed. The same
+#'     object is written when \code{file} is not \code{NULL}
 #' @examples
 #' ex <- system.file("extdata", package = "huGSVspliceR")
 #' workDir <- tempdir()
@@ -93,11 +90,11 @@ filterVariants <- function(vcfFile,
     SNVs
 }
 
-#' Resolve working directory and VCF directory
-#' @description Internal helper for filterVariants(). Returns the absolute
-#'     paths to the working directory and the VCF directory.
-#' @return list with workDir and vcfDir.
-#' @author Vasily V. Grinev.
+#' Resolve the working directory and the VCF directory
+#'
+#' @param vcfDir Directory of the VCF file, or \code{NULL}
+#' @param workDir Working directory, or \code{NULL} for \code{getwd}
+#' @return A list with \code{workDir} and \code{vcfDir}
 #' @keywords internal
 #' @noRd
 .resolveVariantPaths <- function(vcfDir, workDir) {
@@ -115,26 +112,20 @@ filterVariants <- function(vcfFile,
 }
 
 #' Apply the requested variant filters
-#' @description Internal helper for filterVariants(). Applies each requested
-#'     filter in order, provided the required INFO or GENO field is present
-#'     in the VCF.
-#' @param SNVs CollapsedVCF object.
-#' @param gr character string or NULL.
-#' @param depth integer threshold.
-#' @param vaf numeric threshold or NULL.
-#' @param qd numeric threshold or NULL.
-#' @param mq numeric threshold or NULL.
-#' @param sor numeric threshold or NULL.
-#' @param fs numeric threshold or NULL.
-#' @param mqrs numeric threshold or NULL.
-#' @param rpps numeric threshold or NULL.
-#' @param score numeric threshold or NULL.
-#' @param heterozyg numeric threshold.
-#' @param heterozyg1 numeric threshold.
-#' @param info_fields character vector with available INFO fields.
-#' @param geno_fields character vector with available GENO fields.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#'
+#' Each cut runs only when its INFO or GENO field is present.
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param gr A \code{GRanges}, a region-file path, or \code{NULL}
+#' @param depth Minimum INFO/DP
+#' @param vaf Minimum allele fraction, or \code{NULL}
+#' @param score Minimum QUAL, or \code{NULL}
+#' @param heterozyg Minimum MMsum/DP
+#' @param heterozyg1 Minimum largest MM count divided by DP
+#' @param info_fields INFO field names present in \code{SNVs}
+#' @param geno_fields GENO field names present in \code{SNVs}
+#' @param workDir Unused. Kept so callers can pass a directory
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .applyVariantFilters <- function(
@@ -162,20 +153,19 @@ filterVariants <- function(vcfFile,
     SNVs
 }
 
-#' Apply GATK-specific INFO filters
-#' @description Internal helper for filterVariants(). Applies the
-#'     greater-than and less-than INFO filters that are specific to GATK
-#'     output, each only when the corresponding field is present.
-#' @param SNVs CollapsedVCF object.
-#' @param qd numeric threshold or NULL.
-#' @param mq numeric threshold or NULL.
-#' @param sor numeric threshold or NULL.
-#' @param fs numeric threshold or NULL.
-#' @param mqrs numeric threshold or NULL.
-#' @param rpps numeric threshold or NULL.
-#' @param info_fields character vector with available INFO fields.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Apply INFO filters used by GATK
+#'
+#' Each comparison runs only when that INFO field is present.
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param qd Minimum QD, or \code{NULL}
+#' @param mq Minimum MQ, or \code{NULL}
+#' @param sor Maximum SOR, or \code{NULL}
+#' @param fs Maximum FS, or \code{NULL}
+#' @param mqrs Minimum MQRankSum, or \code{NULL}
+#' @param rpps Minimum ReadPosRankSum, or \code{NULL}
+#' @param info_fields INFO field names present in \code{SNVs}
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .applyGatkInfoFilters <- function(
@@ -204,13 +194,11 @@ filterVariants <- function(vcfFile,
 }
 
 #' Write the filtered VCF
-#' @description Internal helper for filterVariants(). Writes the filtered
-#'     VCF to the path requested by the caller.
-#' @param SNVs CollapsedVCF object.
-#' @param file character string with the output VCF path.
-#' @param index logical, whether to bgzip and index the output.
-#' @return The path, invisibly.
-#' @author Vasily V. Grinev.
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param file Output VCF path
+#' @param index If \code{TRUE}, bgzip the file and write a tabix index
+#' @return The path, invisibly
 #' @keywords internal
 #' @noRd
 .writeFilteredVcf <- function(SNVs, file, index) {
@@ -218,13 +206,12 @@ filterVariants <- function(vcfFile,
     invisible(file)
 }
 
-#' Filter by genomic location
-#' @description Internal helper for filterVariants(). Keeps only the
-#'     variants that fall within the specified genomic intervals.
-#' @param SNVs CollapsedVCF object.
-#' @param gr character string with the intervals file name.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants that fall inside the requested intervals
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param gr A \code{GRanges} or the path of a region file
+#' @param workDir Unused
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByGenomicLocation <- function(SNVs, gr, workDir) {
@@ -249,13 +236,11 @@ filterVariants <- function(vcfFile,
     SNVs[queryHits(x = hits)]
 }
 
-#' Filter by QUAL
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with QUAL >= score.
-#' @param SNVs CollapsedVCF object.
-#' @param score numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose QUAL reaches the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param score Minimum QUAL
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByQual <- function(SNVs, score) {
@@ -264,13 +249,11 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by sequencing depth
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with DP >= depth.
-#' @param SNVs CollapsedVCF object.
-#' @param depth integer threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose INFO/DP reaches the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param depth Minimum DP
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByDepth <- function(SNVs, depth) {
@@ -279,13 +262,11 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by total heterozygosity
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with MMsum/DP >= heterozyg.
-#' @param SNVs CollapsedVCF object.
-#' @param heterozyg numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose MMsum/DP reaches the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param heterozyg Minimum MMsum divided by DP
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByTotalHeterozygosity <- function(SNVs, heterozyg) {
@@ -294,13 +275,11 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by first-allele heterozygosity
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with MM/DP >= heterozyg1.
-#' @param SNVs CollapsedVCF object.
-#' @param heterozyg1 numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose largest MM count divided by DP reaches the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param heterozyg1 Minimum largest MM count divided by DP
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByFirstAlleleHeterozygosity <- function(SNVs, heterozyg1) {
@@ -314,13 +293,11 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by variant allele frequency
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with AD-based allele frequency >= vaf.
-#' @param SNVs CollapsedVCF object.
-#' @param vaf numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose GENO/AD allele fraction reaches the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param vaf Minimum allele fraction
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByVaf <- function(SNVs, vaf) {
@@ -337,14 +314,12 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by INFO field with greater-than comparison
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with INFO field value >= threshold.
-#' @param SNVs CollapsedVCF object.
-#' @param field character string with the INFO field name.
-#' @param threshold numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose INFO field is at least the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param field INFO field name
+#' @param threshold Minimum value
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByInfoGreater <- function(SNVs, field, threshold) {
@@ -353,14 +328,12 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Filter by INFO field with less-than comparison
-#' @description Internal helper for filterVariants(). Keeps only the variants
-#'     with INFO field value <= threshold.
-#' @param SNVs CollapsedVCF object.
-#' @param field character string with the INFO field name.
-#' @param threshold numeric threshold.
-#' @return filtered CollapsedVCF object.
-#' @author Vasily V. Grinev.
+#' Keep variants whose INFO field is at most the threshold
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @param field INFO field name
+#' @param threshold Maximum value
+#' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByInfoLess <- function(SNVs, field, threshold) {
@@ -369,12 +342,10 @@ filterVariants <- function(vcfFile,
     SNVs[keep]
 }
 
-#' Replace "." with "PASS" in FILTER field
-#' @description Internal helper for filterVariants(). Replaces the "." value
-#'     in the FILTER field with "PASS".
-#' @param SNVs CollapsedVCF object.
-#' @return CollapsedVCF object with FILTER updated.
-#' @author Vasily V. Grinev.
+#' Replace a missing FILTER value with PASS
+#'
+#' @param SNVs A \code{CollapsedVCF}
+#' @return The same object with \code{.} written as \code{PASS}
 #' @keywords internal
 #' @noRd
 .replaceFilterPass <- function(SNVs) {
@@ -385,42 +356,37 @@ filterVariants <- function(vcfFile,
 }
 
 
-#' Benchmark called variants against reference variants
-#' @description This function performs benchmarking of called variants against
-#'    reference variants based on chromosome, position and allele identity.
-#' @param refVcf A VCF object or the path of the truth VCF
-#'    variants. Valid data format is *.vcf.
-#' @param queryVcf A VCF object or the path of the called VCF
-#' @param nPositions Number of positions at which a variant could have been
-#'     called. Used for true negatives and MCC. \code{NULL}, the default,
-#'     leaves \code{TN} and \code{MCC} as \code{NA}
-#' @param featureTable logical argument, whether to build the feature table
-#'    that links each variant to its predicted classification outcome
-#'    (TP - true positive, FP - false positive, FN - false negative). Default
-#'    value is FALSE. The table is attached as the \code{featureTable}
-#'    attribute of the returned metrics.
-#' @param file character string giving the CSV path for the feature table.
-#'    \code{NULL}, the default, does not write that table. A path also builds
-#'    the table when \code{featureTable} is FALSE.
-#' @return A data frame of benchmarking metrics. When the feature table is
-#'     built, it is attached as the \code{featureTable} attribute.
+#' Compare called variants with a truth set
+#'
+#' Count true positives, false positives and false negatives by chromosome,
+#' position and allele.
+#'
 #' @details
-#'     The function splits variants into two classes (SNV and INDEL)
-#'     based on the length of REF and ALT alleles and reports metrics
-#'     separately for each class and for all variants together.
-#'     \strong{Precision} is calculated as \code{TP / (TP + FP)}.
-#'     \strong{Recall} is calculated as \code{TP / (TP + FN)}.
-#'     \strong{F1} is the harmonic mean of precision and recall.
-#'     When no variants of a given class were found by the query
-#'     (\code{TP + FP = 0}), \strong{Precision} and \strong{F1} are
-#'     reported as \code{NA}, because they are undefined in this case.
-#'     \strong{Recall} is reported as 0 in this case, because all
-#'     truth variants of this class were missed.
-#'     \strong{MCC} needs the number of positions that were eligible for a
-#'     call. Pass that count as \code{nPositions}. True negatives are
-#'     \code{nPositions - TP - FP - FN}. Without \code{nPositions},
-#'     \code{TN} and \code{MCC} are \code{NA}
-#' @author Liudmila S. Varaniuk.
+#' Records are split into SNV and indel classes by the length of REF and
+#' ALT. Metrics are reported for each class and for all records together.
+#' Precision is \code{TP / (TP + FP)}. Recall is \code{TP / (TP + FN)}.
+#' F1 is their harmonic mean.
+#' Precision and F1 are \code{NA} when the query has no variants of that
+#' class. Recall is 0 in that case when the truth set is not empty.
+#' MCC needs \code{nPositions}, the number of positions that could have
+#' been called. True negatives are \code{nPositions - TP - FP - FN}.
+#' Without \code{nPositions}, \code{TN} and \code{MCC} are \code{NA}.
+#'
+#' @param refVcf A \code{VCF} object or the path of the truth VCF
+#' @param queryVcf A \code{VCF} object or the path of the called VCF
+#' @param featureTable If \code{TRUE}, attach a per-variant table as the
+#'     \code{featureTable} attribute. Default value is \code{FALSE}
+#' @param nPositions Number of positions at which a variant could have been
+#'     called. \code{NULL}, the default, leaves \code{TN} and \code{MCC}
+#'     as \code{NA}
+#' @param file CSV path for the per-variant table. \code{NULL}, the default,
+#'     does not write that table. A path also builds the table when
+#'     \code{featureTable} is \code{FALSE}
+#' @return A data.frame with rows \code{SNVs}, \code{INDELs} and \code{ALL}.
+#'     Columns are \code{TP}, \code{FP}, \code{FN}, \code{TN},
+#'     \code{Precision}, \code{Recall}, \code{F1} and \code{MCC}.
+#'     The per-variant table is the \code{featureTable} attribute when it
+#'     is built
 #' @examples
 #' ex <- system.file("extdata", package = "huGSVspliceR")
 #' workDir <- tempdir()
@@ -505,13 +471,14 @@ benchmarkVariants <- function(
     .readVcfAsDataTable(input)
 }
 
-#' Read VCF file into a data.table
-#' @description Internal helper for benchmarkVariants(). Reads a VCF file into
-#'     a data.table, splits multi-allelic ALT, classifies variant types, and
-#'     builds a unique matching key.
-#' @param input character string with the VCF file name.
-#' @return data.table with the VCF records.
-#' @author Liudmila S. Varaniuk.
+#' Read VCF records into a matching table
+#'
+#' Multi-allelic ALT values are split. A record is an SNV when both REF
+#' and ALT are one base, and an indel otherwise. The match key is
+#' \code{chrom:pos_REF>ALT}.
+#'
+#' @param input A VCF path or a data.frame with the VCF columns
+#' @return A data.table with \code{key} and \code{type}
 #' @keywords internal
 #' @noRd
 .readVcfAsDataTable <- function(input) {
@@ -548,13 +515,13 @@ benchmarkVariants <- function(
     vcf
 }
 
-#' Compute benchmark metrics
-#' @description Internal helper for benchmarkVariants(). Computes TP, FP, FN,
-#'     Precision, Recall and F1 for a given set of truth and test keys.
-#' @param truth_keys character vector with truth keys.
-#' @param test_keys character vector with test keys.
-#' @return data.frame with the metrics.
-#' @author Liudmila S. Varaniuk.
+#' Count overlap between truth keys and called keys
+#'
+#' @param truth_keys Character vector of truth keys
+#' @param test_keys Character vector of called keys
+#' @param nPositions Number of eligible positions, or \code{NULL}
+#' @return A one-row data.frame of TP, FP, FN, TN, precision, recall, F1
+#'     and MCC
 #' @keywords internal
 #' @noRd
 .getBenchmarkMetrics <- function(truth_keys, test_keys, nPositions = NULL) {
@@ -601,14 +568,11 @@ benchmarkVariants <- function(
     )
 }
 
-#' Build the benchmark feature table
-#' @description Internal helper for benchmarkVariants(). Builds the feature
-#'     table that links each variant to its predicted classification (TP, FP,
-#'     or FN).
-#' @param truth data.table with truth variants.
-#' @param test data.table with test variants.
-#' @return data.frame with the per-variant classification.
-#' @author Liudmila S. Varaniuk.
+#' Label each variant as TP, FP or FN
+#'
+#' @param truth data.table of truth variants
+#' @param test data.table of called variants
+#' @return A data.frame with a \code{tag} column
 #' @keywords internal
 #' @noRd
 .benchmarkFeatureTable <- function(truth, test) {

@@ -2,29 +2,29 @@
 % Please edit documentation in R/spliceSites.R
 \name{extractSpliceSitesFromGtf}
 \alias{extractSpliceSitesFromGtf}
-\title{Extract genomic coordinates of splice sites from annotations}
+\title{Extract splice sites from a GTF or GFF file}
 \usage{
 extractSpliceSitesFromGtf(exons)
 }
 \arguments{
-\item{exons}{character string specifying the name of file with input data.
-Accepted formats: GFF2.5/GTF or GFF3 (the gz archive of GFF2.5/GTF
-or GFF3 file is also accepted). The file should include models of
-genes in general/generic feature format with mandatory field
-"transcript_id".}
+\item{exons}{A \code{GRanges} of exons, or the path of a GTF, GFF3 or
+gzipped annotation file. Exon rows need a \code{transcript_id}}
 }
 \value{
-object of class list containing two GRanges objects with
-genomic coordinates of 5' and 3' splice sites.
+A list with \code{fiveSSs} and \code{threeSSs}, each a
+\code{GRanges}. Both ranges are sorted
 }
 \description{
-Extraction of the genomic coordinates of splice sites
-using genomic/transcriptomic annotations.
+Turn exon annotations into donor and acceptor ranges.
+}
+\details{
+Exons are grouped by \code{transcript_id}, or by \code{Name} when that
+column is missing. The gaps between those exons become the junctions.
+Donor ranges are 9 bp and acceptor ranges are 23 bp.
+Chromosome names are written in UCSC style. Only chromosomes 1-22, X,
+Y and M are kept. \code{chrMT} is renamed to \code{chrM}.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromGtf(exons = file.path(ex, "test_annotation.gtf"))
-}
-\author{
-Vasily V. Grinev, Nadzeya A. Boyeva.
 }

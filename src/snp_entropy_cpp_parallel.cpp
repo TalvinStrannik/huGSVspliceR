@@ -89,56 +89,19 @@ struct SNPEntropyWorker : public Worker
   }
 };
 
-//' Parallel SNP Entropy and P-value Calculation
-//' @name snp_entropy_cpp_parallel
-//' @description
-//' This function calculates the entropy and/or p-value for each SNP
-//' (single nucleotide polymorphism) position in the provided genomic
-//' data. Entropy quantifies the variability in nucleotide distributions,
-//' while the p-value assesses the statistical significance of the
-//' entropy using a chi-square test. The function supports optional
-//' calculation of either entropy or p-values and utilizes parallel
-//' processing for efficiency on large datasets.
+//' Entropy of the base counts, or its chi-square p-value
 //'
-//' @param df_d A data frame containing the following columns:
-//'   - reference: A character vector specifying the reference allele for
-//'     each position (values: "A", "C", "G", "T").
-//'   - A, C, G, T: Integer vectors representing the observed counts of
-//'     each nucleotide at each SNP position.
-//' @param p_value A boolean flag (default: TRUE) indicating whether to
-//'   calculate p-values. If FALSE, the function returns entropy values
-//'   instead.
+//' A site with no reads returns 1. When the reference base is not the
+//' most frequent base, half of that count is moved to the reference
+//' before the entropy is calculated. \code{p_value = TRUE} returns the
+//' upper tail of a chi-square with 3 degrees of freedom. The statistic
+//' is \code{2 * depth * entropy}.
 //'
-//' @return
-//' A numeric vector containing either:
-//'   - Entropy values (if p_value = FALSE).
-//'   - P-values of the chi-square tests for the entropy values (if
-//'     p_value = TRUE).
-//'   A p-value of 1 indicates no significant variation, while smaller
-//'   values suggest greater variation and statistical significance.
-//'
-//' @details
-//' The function performs the following steps:
-//' 1. Retrieves the nucleotide counts (A, C, G, T) for each SNP position.
-//' 2. Computes the total coverage (sum of counts for all nucleotides).
-//' 3. If the total coverage is zero, assigns a p-value or entropy value
-//'    of 1.
-//' 4. Adjusts the nucleotide distribution if the reference allele does
-//'    not match the most frequent nucleotide:
-//'    - Splits the count of the most frequent nucleotide between it and
-//'      the reference allele.
-//' 5. Normalizes nucleotide counts to probabilities.
-//' 6. Computes entropy using the formula:
-//'    Entropy = -sum(p_i * log(p_i))
-//'    where p_i is the normalized count of nucleotide i.
-//' 7. If p_value = TRUE, computes the chi-square statistic using the
-//'    entropy and total coverage, then derives the p-value:
-//'    chi^2 = 2 * total coverage * Entropy
-//'    The p-value is calculated using the chi-square distribution with
-//'    3 degrees of freedom.
-//' 8. Executes the calculations in parallel across multiple cores for
-//'    faster processing of large datasets.
-//'
+//' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+//'     \code{G} and \code{T}
+//' @param p_value If \code{TRUE}, return the chi-square p-value.
+//'     Default value is \code{FALSE}, which returns the entropy
+//' @return A numeric vector, one value per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]

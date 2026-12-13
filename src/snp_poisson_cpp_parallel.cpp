@@ -43,41 +43,15 @@
   }
 };
 
-//' Parallel Poisson Test for SNP Detection
-//' @name snp_poisson_cpp_parallel
-//' @description
-//' This function calculates the Poisson-based probability for detecting
-//' SNPs at each position in genomic data. The probability is computed
-//' for observing the non-reference allele count under a Poisson
-//' distribution. Parallel processing is employed to accelerate
-//' computation across large datasets.
+//' Upper tail of the non-reference read count
 //'
-//' @param df_d A data frame containing the following columns:
-//'   - `reference`: A character vector with the reference alleles
-//'     ("A", "C", "G", "T").
-//'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-//'     each nucleotide at each position.
+//' The probability is the binomial upper tail at rate \code{p}, starting
+//' at the observed non-reference count.
 //'
-//' @return A numeric vector containing the Poisson-based probability for
-//'         each position. This probability represents the likelihood of
-//'         observing the non-reference allele count under the Poisson
-//'         model with a fixed mutation rate of 1/1000
-//'
-//' @details
-//' The function performs the following steps:
-//' 1. For each position, the total number of nucleotide counts
-//'    (`A[i]`, `C[i]`, `G[i]`, `T[i]`) is computed.
-//' 2. The count of the reference allele is determined based on the
-//'    `reference` column.
-//' 3. The non-reference allele count is calculated as the total count
-//'    minus the reference allele count.
-//' 4. Using the Poisson distribution, the probability of observing at
-//'    least the non-reference allele count is computed.
-//' 5. The calculations are performed in parallel for efficiency on large
-//'    datasets.
-//'
-//' @note The mutation rate used in the Poisson model is fixed at 1/1000
-//' The reported probability is the binomial upper tail at that rate
+//' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+//'     \code{G} and \code{T}
+//' @param p Probability of a non-reference read
+//' @return A numeric vector, one probability per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]

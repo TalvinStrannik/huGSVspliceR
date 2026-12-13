@@ -240,7 +240,6 @@ utils::globalVariables(c(
 #' @return A \code{RangedSummarizedExperiment} with assays \code{A},
 #'     \code{C}, \code{G} and \code{T}. The reference base is a column of
 #'     \code{rowData}
-#' @author Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
 #' @examples
 #' sites <- data.frame(
 #'     position = c("chr1:1", "chr1:2"),

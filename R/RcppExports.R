@@ -18,215 +18,78 @@ extract_features <- function(A, C, G, countT, refIndex, threads = 1L) {
     .Call(`_huGSVspliceR_extract_features`, A, C, G, countT, refIndex, threads)
 }
 
-#' Parallel Calculation of Binomial Probabilities for SNPs
-#' @name snp_binomial_cpp_parallel
-#' @description
-#' This function calculates the cumulative binomial probability for each
-#' SNP in the provided dataset. It takes into account the reference
-#' allele at each position and computes the binomial probability for
-#' observing a certain number of non-reference alleles, given a
-#' probability of mutation `p`. The function utilizes parallel
-#' computation to speed up the process for large datasets.
+#' Upper tail of a binomial count of non-reference reads
 #'
-#' @param df_d A data frame with the following columns:
-#'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-#'     each nucleotide at each position.
-#'   - `reference`: A character vector containing the reference alleles
-#'     ("A", "C", "G", "T") at each position.
+#' The tail starts at the observed non-reference count. \code{p} is the
+#' probability of a non-reference read.
 #'
-#' @return A numeric vector of binomial probabilities, where each
-#'   element corresponds to a SNP and represents the cumulative binomial
-#'   probability of observing the reference allele count given a
-#'   mutation probability `p`.
-#'
-#' @details
-#' The function works by first determining the total number of alleles
-#' (`A[i]`, `C[i]`, `G[i]`, `T[i]`) for each SNP, and calculating how
-#' many of those are the reference allele. The binomial probability is
-#' computed for different possible outcomes, considering the mutation
-#' probability `p` and the number of non-reference alleles. The
-#' calculation is performed in parallel for faster execution on large
-#' datasets.
-#'
-#' The binomial probability for each SNP is calculated as the sum of
-#' binomial probabilities for each possible count of non-reference
-#' alleles (`k`), using the binomial coefficient formula and the
-#' probability mass function for the binomial distribution.
-#'
-#' @note The mutation probability p is fixed at 1/1000, the same average
-#' polymorphism rate as the Poisson test
-#' @author Dzianis D. Sarnatski, Mikalai M. Yatskou
+#' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+#'     \code{G} and \code{T}
+#' @param p Probability of a non-reference read
+#' @return A numeric vector, one probability per row
 #' @keywords internal
 #' @noRd
 snp_binomial_cpp_parallel <- function(df_d, p) {
     .Call(`_huGSVspliceR_snp_binomial_cpp_parallel`, df_d, p)
 }
 
-#' Parallel SNP Counting in a DataFrame
-#' @name snp_counting_cpp_parallel
-#' @description
-#' This function calculates the reference allele count ratio for each
-#' position in the provided genomic data. It uses parallel processing
-#' for faster execution by distributing the computation across multiple
-#' cores. The ratio is computed as the reference allele count divided by
-#' the total allele count at each position. The function uses the Rcpp
-#' and RcppParallel libraries to efficiently handle the calculations in
-#' parallel.
+#' Reference-read fraction at each site
 #'
-#' @param df_d A data frame containing the following columns:
-#'   - `reference`: A character vector with the reference alleles
-#'     ("A", "C", "G", "T").
-#'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-#'     each nucleotide at each position.
+#' The fraction is the reference count divided by the sum of A, C, G and
+#' T. A site with no reads is \code{NA}.
 #'
-#' @return A numeric vector containing the ratio of the reference allele
-#'   count to the total allele count for each position. If the total
-#'   count is zero, the result will be `NA`.
-#'
-#' @details
-#' The function performs the following steps:
-#' 1. For each position, the total number of nucleotide counts
-#'    (`A[i]`, `C[i]`, `G[i]`, `T[i]`) is computed.
-#' 2. The reference allele count is determined based on the `reference`
-#'    column, comparing it to the nucleotide counts.
-#' 3. The ratio of the reference allele count to the total count is
-#'    calculated for each position.
-#' 4. The calculation is performed in parallel across multiple cores to
-#'    speed up the process for large datasets.
-#'
-#' @author Dzianis D. Sarnatski, Mikalai M. Yatskou
+#' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+#'     \code{G} and \code{T}
+#' @return A numeric vector, one fraction per row
 #' @keywords internal
 #' @noRd
 snp_counting_cpp_parallel <- function(df_d) {
     .Call(`_huGSVspliceR_snp_counting_cpp_parallel`, df_d)
 }
 
-#' Parallel SNP Entropy and P-value Calculation
-#' @name snp_entropy_cpp_parallel
-#' @description
-#' This function calculates the entropy and/or p-value for each SNP
-#' (single nucleotide polymorphism) position in the provided genomic
-#' data. Entropy quantifies the variability in nucleotide distributions,
-#' while the p-value assesses the statistical significance of the
-#' entropy using a chi-square test. The function supports optional
-#' calculation of either entropy or p-values and utilizes parallel
-#' processing for efficiency on large datasets.
+#' Entropy of the base counts, or its chi-square p-value
 #'
-#' @param df_d A data frame containing the following columns:
-#'   - reference: A character vector specifying the reference allele for
-#'     each position (values: "A", "C", "G", "T").
-#'   - A, C, G, T: Integer vectors representing the observed counts of
-#'     each nucleotide at each SNP position.
-#' @param p_value A boolean flag (default: TRUE) indicating whether to
-#'   calculate p-values. If FALSE, the function returns entropy values
-#'   instead.
+#' A site with no reads returns 1. When the reference base is not the
+#' most frequent base, half of that count is moved to the reference
+#' before the entropy is calculated. \code{p_value = TRUE} returns the
+#' upper tail of a chi-square with 3 degrees of freedom. The statistic
+#' is \code{2 * depth * entropy}.
 #'
-#' @return
-#' A numeric vector containing either:
-#'   - Entropy values (if p_value = FALSE).
-#'   - P-values of the chi-square tests for the entropy values (if
-#'     p_value = TRUE).
-#'   A p-value of 1 indicates no significant variation, while smaller
-#'   values suggest greater variation and statistical significance.
-#'
-#' @details
-#' The function performs the following steps:
-#' 1. Retrieves the nucleotide counts (A, C, G, T) for each SNP position.
-#' 2. Computes the total coverage (sum of counts for all nucleotides).
-#' 3. If the total coverage is zero, assigns a p-value or entropy value
-#'    of 1.
-#' 4. Adjusts the nucleotide distribution if the reference allele does
-#'    not match the most frequent nucleotide:
-#'    - Splits the count of the most frequent nucleotide between it and
-#'      the reference allele.
-#' 5. Normalizes nucleotide counts to probabilities.
-#' 6. Computes entropy using the formula:
-#'    Entropy = -sum(p_i * log(p_i))
-#'    where p_i is the normalized count of nucleotide i.
-#' 7. If p_value = TRUE, computes the chi-square statistic using the
-#'    entropy and total coverage, then derives the p-value:
-#'    chi^2 = 2 * total coverage * Entropy
-#'    The p-value is calculated using the chi-square distribution with
-#'    3 degrees of freedom.
-#' 8. Executes the calculations in parallel across multiple cores for
-#'    faster processing of large datasets.
-#'
+#' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+#'     \code{G} and \code{T}
+#' @param p_value If \code{TRUE}, return the chi-square p-value.
+#'     Default value is \code{FALSE}, which returns the entropy
+#' @return A numeric vector, one value per row
 #' @keywords internal
 #' @noRd
 snp_entropy_cpp_parallel <- function(df_d, p_value = FALSE) {
     .Call(`_huGSVspliceR_snp_entropy_cpp_parallel`, df_d, p_value)
 }
 
-#' Parallel SNP Fisher's Exact Test Calculation
-#' @name snp_fisher_cpp_parallel
-#' @description
-#' This function performs a parallel computation of Fisher's Exact Test
-#' for SNP (single nucleotide polymorphism) data. It calculates the
-#' Fisher's exact test statistic based on nucleotide counts (A, C, G, T)
-#' at each SNP position. The function utilizes parallel processing to
-#' efficiently handle large datasets by distributing the computation
-#' across multiple CPU cores using RcppParallel.
+#' Two-sided Fisher p-value for the reference count
 #'
-#' @param df_d A data frame containing the following columns:
-#'   - `reference`: A character vector with the reference alleles
-#'     ("A", "C", "G", "T").
-#'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-#'     each nucleotide (A, C, G, T) at each SNP position.
+#' The sample row is the reference count against every other base. The
+#' control row has the same depth and only the reference base. A site
+#' with no non-reference read returns 1.
 #'
-#' @return A numeric vector containing the p-values from Fisher's Exact
-#'   Test for each SNP position. A p-value of 1 indicates no variation,
-#'   while smaller values suggest greater variation and statistical
-#'   significance.
-#'
-#' @details
-#' The sample row is the reference count versus all other bases. The
-#' control row has the same depth and contains only the reference base
-#' The p-value is the two-sided hypergeometric probability, with the
-#' ordinary denominator C(n, column total). It does not depend on a
-#' random draw
-#'
-#' @author Dzianis D. Sarnatski, Mikalai M. Yatskou
+#' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+#'     \code{G} and \code{T}
+#' @return A numeric vector of p-values
 #' @keywords internal
 #' @noRd
 snp_fisher_cpp_parallel <- function(df_d) {
     .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d)
 }
 
-#' Parallel Poisson Test for SNP Detection
-#' @name snp_poisson_cpp_parallel
-#' @description
-#' This function calculates the Poisson-based probability for detecting
-#' SNPs at each position in genomic data. The probability is computed
-#' for observing the non-reference allele count under a Poisson
-#' distribution. Parallel processing is employed to accelerate
-#' computation across large datasets.
+#' Upper tail of the non-reference read count
 #'
-#' @param df_d A data frame containing the following columns:
-#'   - `reference`: A character vector with the reference alleles
-#'     ("A", "C", "G", "T").
-#'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-#'     each nucleotide at each position.
+#' The probability is the binomial upper tail at rate \code{p}, starting
+#' at the observed non-reference count.
 #'
-#' @return A numeric vector containing the Poisson-based probability for
-#'         each position. This probability represents the likelihood of
-#'         observing the non-reference allele count under the Poisson
-#'         model with a fixed mutation rate of 1/1000
-#'
-#' @details
-#' The function performs the following steps:
-#' 1. For each position, the total number of nucleotide counts
-#'    (`A[i]`, `C[i]`, `G[i]`, `T[i]`) is computed.
-#' 2. The count of the reference allele is determined based on the
-#'    `reference` column.
-#' 3. The non-reference allele count is calculated as the total count
-#'    minus the reference allele count.
-#' 4. Using the Poisson distribution, the probability of observing at
-#'    least the non-reference allele count is computed.
-#' 5. The calculations are performed in parallel for efficiency on large
-#'    datasets.
-#'
-#' @note The mutation rate used in the Poisson model is fixed at 1/1000
-#' The reported probability is the binomial upper tail at that rate
+#' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+#'     \code{G} and \code{T}
+#' @param p Probability of a non-reference read
+#' @return A numeric vector, one probability per row
 #' @keywords internal
 #' @noRd
 snp_poisson_cpp_parallel <- function(df_d, p) {

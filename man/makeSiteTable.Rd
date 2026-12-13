@@ -43,6 +43,3 @@ sites <- data.frame(
 )
 makeSiteTable(sites)
 }
-\author{
-Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
-}

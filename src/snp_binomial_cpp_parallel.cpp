@@ -47,44 +47,15 @@ struct SNPBinomialWorker : public Worker
   }
 };
 
-//' Parallel Calculation of Binomial Probabilities for SNPs
-//' @name snp_binomial_cpp_parallel
-//' @description
-//' This function calculates the cumulative binomial probability for each
-//' SNP in the provided dataset. It takes into account the reference
-//' allele at each position and computes the binomial probability for
-//' observing a certain number of non-reference alleles, given a
-//' probability of mutation `p`. The function utilizes parallel
-//' computation to speed up the process for large datasets.
+//' Upper tail of a binomial count of non-reference reads
 //'
-//' @param df_d A data frame with the following columns:
-//'   - `A`, `C`, `G`, `T`: Integer vectors representing the counts of
-//'     each nucleotide at each position.
-//'   - `reference`: A character vector containing the reference alleles
-//'     ("A", "C", "G", "T") at each position.
+//' The tail starts at the observed non-reference count. \code{p} is the
+//' probability of a non-reference read.
 //'
-//' @return A numeric vector of binomial probabilities, where each
-//'   element corresponds to a SNP and represents the cumulative binomial
-//'   probability of observing the reference allele count given a
-//'   mutation probability `p`.
-//'
-//' @details
-//' The function works by first determining the total number of alleles
-//' (`A[i]`, `C[i]`, `G[i]`, `T[i]`) for each SNP, and calculating how
-//' many of those are the reference allele. The binomial probability is
-//' computed for different possible outcomes, considering the mutation
-//' probability `p` and the number of non-reference alleles. The
-//' calculation is performed in parallel for faster execution on large
-//' datasets.
-//'
-//' The binomial probability for each SNP is calculated as the sum of
-//' binomial probabilities for each possible count of non-reference
-//' alleles (`k`), using the binomial coefficient formula and the
-//' probability mass function for the binomial distribution.
-//'
-//' @note The mutation probability p is fixed at 1/1000, the same average
-//' polymorphism rate as the Poisson test
-//' @author Dzianis D. Sarnatski, Mikalai M. Yatskou
+//' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
+//'     \code{G} and \code{T}
+//' @param p Probability of a non-reference read
+//' @return A numeric vector, one probability per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
