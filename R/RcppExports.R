@@ -49,13 +49,13 @@ snp_counting_cpp_parallel <- function(df_d, threads = 1L) {
     .Call(`_huGSVspliceR_snp_counting_cpp_parallel`, df_d, threads)
 }
 
-#' Entropy of the base counts, or its chi-square p-value
+#' Entropy of the base counts, or its chi-square tail
 #'
-#' A site with no reads returns 1. When the reference base is not the
-#' most frequent base, half of that count is moved to the reference
-#' before the entropy is calculated. \code{p_value = TRUE} returns the
-#' upper tail of a chi-square with 3 degrees of freedom. The statistic
-#' is \code{2 * depth * entropy}.
+#' The entropy is the Shannon entropy of the four base fractions, in
+#' nats. A site with no reads returns 1. A site whose reads are a
+#' single base has entropy 0. \code{p_value = TRUE} returns the upper
+#' tail of a chi-square with 3 degrees of freedom. The statistic is
+#' \code{2 * depth * entropy}. The reference base is not used.
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}

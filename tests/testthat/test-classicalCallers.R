@@ -58,22 +58,39 @@ test_that("poisson is a Poisson tail and differs from binomial", {
     expect_equal(pois[1], 1)
 })
 
-test_that("a homozygous alternate matches the 50/50 entropy value", {
+test_that("a homozygous alternate is scored as one base", {
     counts <- data.frame(
-        reference = c("A", "A", "A"),
-        A = c(100L, 50L, 0L),
-        C = c(0L, 50L, 100L),
-        G = c(0L, 0L, 0L),
-        T = c(0L, 0L, 0L)
+        reference = c("A", "A", "A", "A"),
+        A = c(100L, 50L, 0L, 90L),
+        C = c(0L, 50L, 100L, 10L),
+        G = c(0L, 0L, 0L, 0L),
+        T = c(0L, 0L, 0L, 0L)
     )
     got <- as.numeric(
         huGSVspliceR:::snp_entropy_cpp_parallel(counts, p_value = TRUE)
     )
     expect_equal(got[1], 1)
-    expect_equal(got[3], got[2])
-    entropy <- -2 * 0.5 * log(0.5)
-    expected <- pchisq(2 * 100 * entropy, df = 3, lower.tail = FALSE)
-    expect_equal(got[3], expected, tolerance = 1e-8)
+    expect_equal(got[3], 1)
+    expect_false(isTRUE(all.equal(got[3], got[2])))
+    mixture <- -2 * 0.5 * log(0.5)
+    expect_equal(
+        got[2],
+        pchisq(2 * 100 * mixture, df = 3, lower.tail = FALSE),
+        tolerance = 1e-8
+    )
+    shares <- c(0.9, 0.1)
+    uneven <- -sum(shares * log(shares))
+    expect_equal(
+        got[4],
+        pchisq(2 * 100 * uneven, df = 3, lower.tail = FALSE),
+        tolerance = 1e-8
+    )
+    swapped <- counts
+    swapped$reference <- "C"
+    got_swapped <- as.numeric(
+        huGSVspliceR:::snp_entropy_cpp_parallel(swapped, p_value = TRUE)
+    )
+    expect_equal(got_swapped, got)
 })
 
 test_that("entropy p-values use the natural log and 3 degrees of freedom", {

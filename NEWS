@@ -8,6 +8,7 @@ Changes in version 0.99.0 (2026-12-13)
 + Read QC, alignment, GATK wrappers and dbSNP annotation stay in huGSVcalleR
 + callSnvs() exposes the substitution rate and a Benjamini-Hochberg adjustment
 + The Poisson caller is a Poisson tail with mean equal to depth times rate
++ The entropy score uses the observed base counts, without moving reads onto the reference
 + An SNPModel saved by SNPSimulatoR can be loaded for criteria = "ml"
 + The bundled caller is the chromosome 22 rpart model from SNPSimulatoR
 + benchmarkVariants() reports TN and MCC when nPositions is set

@@ -150,14 +150,15 @@ sites
 
 `callSnvs()` scores each row. `criteria` selects the score:
 
-- `entropy`, the default, moves half of the majority count onto the
-    reference when that base is not the reference, then computes
-    `2 * depth * entropy` on the natural log. The reported value is the
-    upper tail of a chi-square distribution with 3 degrees of freedom
-    (Yatskou et al., 2023). A homozygous alternate allele is rewritten
-    as an even mixture, so it receives the same value as a 50/50 site.
-    The chi-square tail ranks sites. A cutoff of 0.05 does not estimate
-    the false-positive rate of a sequencing-error model.
+- `entropy`, the default, is the Shannon entropy of the A, C, G and T
+    fractions, on the natural log. The statistic is `2 * depth * entropy`.
+    The reported value is the upper tail of a chi-square distribution
+    with 3 degrees of freedom (Yatskou et al., 2023). The reference
+    distribution is a single base. A homozygous reference site and a
+    homozygous alternate site both have entropy 0 and a value of 1. A
+    50/50 site has a larger statistic and a smaller value. The
+    chi-square tail ranks that mixture. A cutoff of 0.05 does not
+    estimate the false-positive rate of a sequencing-error model.
 - `binomial` is the upper tail of a binomial count of non-reference
     reads. `rate` is the probability that one read does not match the
     reference. The default `0.001` is that per-read probability.
@@ -198,8 +199,8 @@ The chunk below draws 500 sites of depth 100 from a pure reference.
 Each read is substituted with probability 0.001. The printed fraction
 is how often the entropy value falls below 0.05. The three values after
 it are a pure reference, a 50/50 site and a homozygous alternate allele.
-The last two match, because the homozygous alternate allele is rewritten
-as an even mixture before the entropy is calculated.
+The first and the third are 1, because each of those sites is a single
+base. The middle value is the 50/50 mixture.
 
 ```{r entropy-null}
 set.seed(1)

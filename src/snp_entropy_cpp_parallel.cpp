@@ -10,16 +10,14 @@ struct SNPEntropyWorker : public Worker
   const std::vector<int>& G;
   const std::vector<int>& T;
   const bool p_value;
-  const std::vector<std::string>& reference;
   RVector<double> results;
   std::vector<double>& chi;
 
-  SNPEntropyWorker(const std::vector<std::string>& reference,
-                   const std::vector<int>& A, const std::vector<int>& C,
+  SNPEntropyWorker(const std::vector<int>& A, const std::vector<int>& C,
                    const std::vector<int>& G, const std::vector<int>& T,
                    const bool& p_value_arg, NumericVector& results,
                    std::vector<double>& chi)
-    : A(A), C(C), G(G), T(T), p_value(p_value_arg), reference(reference),
+    : A(A), C(C), G(G), T(T), p_value(p_value_arg),
       results(results), chi(chi) {}
 
   void operator()(std::size_t begin, std::size_t end)
@@ -40,31 +38,6 @@ struct SNPEntropyWorker : public Worker
       {
         results[i] = 1.0;
         continue;
-      }
-
-      // Find the index of the maximum value
-      int maxIndex = 0;
-      double max = SampleCite[0];
-      for (int j = 1; j < 4; ++j)
-      {
-       if (SampleCite[j] > max)
-       {
-         max = SampleCite[j];
-         maxIndex = j;
-        }
-      }
-
-      static const char* nucleotides[] = {"A", "C", "G", "T"};
-      std::string refCite = reference[i];
-
-      // Correct SampleCite if the reference does not match the maximum
-      if (refCite != nucleotides[maxIndex])
-      {
-         double m = SampleCite[maxIndex];
-         SampleCite[maxIndex] = m / 2;
-         SampleCite[refCite == "A" ? 0 :
-           refCite == "C" ? 1 :
-           refCite == "G" ? 2 : 3] += m / 2;
       }
 
        // Normalize SampleCite and compute entropy
@@ -90,13 +63,13 @@ struct SNPEntropyWorker : public Worker
   }
 };
 
-//' Entropy of the base counts, or its chi-square p-value
+//' Entropy of the base counts, or its chi-square tail
 //'
-//' A site with no reads returns 1. When the reference base is not the
-//' most frequent base, half of that count is moved to the reference
-//' before the entropy is calculated. \code{p_value = TRUE} returns the
-//' upper tail of a chi-square with 3 degrees of freedom. The statistic
-//' is \code{2 * depth * entropy}.
+//' The entropy is the Shannon entropy of the four base fractions, in
+//' nats. A site with no reads returns 1. A site whose reads are a
+//' single base has entropy 0. \code{p_value = TRUE} returns the upper
+//' tail of a chi-square with 3 degrees of freedom. The statistic is
+//' \code{2 * depth * entropy}. The reference base is not used.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}
@@ -115,8 +88,8 @@ NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value = false,
   std::vector<double> chi(n, NA_REAL);
   BaseCounts counts = read_base_counts(df_d);
 
-  SNPEntropyWorker worker(counts.reference, counts.A, counts.C,
-                           counts.G, counts.T, p_value, results, chi);
+  SNPEntropyWorker worker(counts.A, counts.C, counts.G, counts.T,
+                           p_value, results, chi);
   run_parallel(0, n, worker, threads);
 
   if (p_value) {
