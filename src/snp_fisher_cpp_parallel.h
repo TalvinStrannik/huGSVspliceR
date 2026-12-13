@@ -1,5 +1,5 @@
 #ifndef SNP_FISHER_H
-#define SNP_FISHER_Hs
+#define SNP_FISHER_H
 
 #include <Rcpp.h>
 #include <RcppParallel.h>

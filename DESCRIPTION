@@ -34,7 +34,8 @@ Description: Calls single-nucleotide variants from A, C, G and T base
 License: MIT + file LICENSE
 Encoding: UTF-8
 biocViews: Software, SNP, VariantDetection, VariantAnnotation,
-        Sequencing, GeneticVariability, AlternativeSplicing, Coverage
+        Sequencing, GeneticVariability, AlternativeSplicing, Coverage,
+	ATACSeq
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.6.0)
 Imports:
