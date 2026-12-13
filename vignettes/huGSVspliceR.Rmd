@@ -172,13 +172,18 @@ sites
 The size of the Fisher error sample is described in `?callSnvs`.
 
 `adjust = "BH"` is the Benjamini-Hochberg correction. It adds a
-`p_adjust` column for entropy, binomial, poisson and fisher.
+`p_adjust` column for binomial, poisson, fisher and entropy.
 `adjust = "none"` keeps the raw p-values. Counting and the classifier
 are not p-values, so they are not adjusted. `file` is an optional VCF
 path. The table is returned either way.
 
 ```{r call}
-called <- callSnvs(sites, criteria = "entropy", rate = 0.001, adjust = "BH")
+called <- callSnvs(
+    sites,
+    criteria = "binomial",
+    rate = 0.001,
+    adjust = "BH"
+)
 significant <- as.vector(
     SummarizedExperiment::rowData(called)$p_adjust
 ) < 0.05
@@ -186,10 +191,10 @@ sum(significant)
 head(SummarizedExperiment::rowData(called)[significant, ])
 ```
 
-Most counted sites match the reference, so their entropy value is 1.
-Twenty-six sites stay below the rank cutoff 0.05 after
-Benjamini-Hochberg correction across the window. At those positions
-about half the reads are not the reference base.
+The call above is the default: a binomial test at `rate = 0.001`, with
+Benjamini-Hochberg correction. Most counted sites have no
+non-reference read, so the binomial value is 1. Twenty-seven sites
+stay below 0.05 after correction across the window.
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
@@ -237,14 +242,14 @@ missing field is skipped. `regions` is a `GRanges` or the path of an
 interval file. `index = TRUE` bgzips the file written by `file` and
 builds a tabix index.
 
-The call set written below is the entropy calls that pass the
+The call set written below is the binomial calls that pass the
 correction. These records have no sample genotypes, so the variant
 fields are shown as a table. `depth = 40` keeps the deeper records and
 drops the shallower ones.
 
 ```{r vcf}
 vcf <- exportSnvsToVcf(
-    called[significant], score = "entropy"
+    called[significant], score = "binomial"
 )
 kept <- filterVariants(vcfFile = vcf, depth = 40)
 S4Vectors::DataFrame(
@@ -267,7 +272,7 @@ false positives and false negatives, and `MCC` is the Matthews
 correlation. Without `nPositions`, `TN` and `MCC` are `NA`.
 `featureTable = TRUE` adds the per-site label, and `file` writes that
 table. Here `refVcf` is the logistic-regression calls and `queryVcf`
-is the entropy calls that pass the correction. `nPositions` is the
+is the binomial calls that pass the correction. `nPositions` is the
 number of counted sites, so a site that neither method called is a
 true negative. The function also returns an indel row. Both call sets
 are single-nucleotide, so that row is empty and is left out below.
@@ -354,9 +359,8 @@ one <- makeSiteTable(data.frame(
     stringsAsFactors = FALSE
 ))
 oneVcf <- exportSnvsToVcf(
-    callSnvs(one, criteria = "entropy", adjust = "none"),
-    score = "entropy",
-    phred = FALSE
+    callSnvs(one),
+    score = "binomial"
 )
 applySnvsToSpliceSites(spliceSites = donor, vcfFile = oneVcf, genome = toy)
 summarizeSnvEffects(calls = oneVcf, sites = sitesFromExons, genome = toy)
