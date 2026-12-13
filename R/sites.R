@@ -1,6 +1,10 @@
+# Symbols used by data.table non-standard evaluation
 utils::globalVariables(c(
+    ".", ":=",
     "reference", "DP", "score", "ALT", "MM", "position",
-    "seqnames", "pos", "nucleotide", "nforms", ".SD"
+    "seqnames", "pos", "nucleotide", "nforms", ".SD",
+    "key", "CHROM", "POS", "REF", "type", "tag",
+    "CHROM.truth", "CHROM.test"
 ))
 
 #' Sample name stored on a one-column site table

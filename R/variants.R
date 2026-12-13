@@ -5,9 +5,10 @@
 #'     heterozygosity filters are applied when the corresponding INFO
 #'     field is present.
 #' @param vcfFile character string giving the name of input VCF file.
-#' @param regions character string specifying the name of the tab-delimited TXT file
-#'     containing coordinates of genomic location(-s) of interest. The default
-#'     value is NULL. If so, this file must contains the following four fields:
+#' @param regions character string specifying the name of the
+#'     tab-delimited TXT file containing coordinates of genomic
+#'     location(-s) of interest. The default value is NULL. If so,
+#'     this file must contains the following four fields:
 #'     i) seqnames - the name of chromosome or scaffold with prefix "chr";
 #'     ii) start   - start coordinate of genomic interval of interest;
 #'     iii) end    - end coordinate of genomic interval of interest;
@@ -18,13 +19,15 @@
 #'     depth (DP field). Default value is 1.
 #' @param score numeric value that specifies the threshold for the QUAL field.
 #'     Default value is NULL.
-#' @param minHeterozygosity numeric value that specifies the threshold for the total
-#'     heterozygosity calculated by the fields MMsum and DP. Default value is 0.
-#' @param minAlleleHeterozygosity numeric value that specifies the threshold for the
-#'     heterozygosity of first alternative allele calculated by the fields MM
-#'     and DP. Default value is 0.
-#' @param minAlleleFraction numeric value that specifies the threshold for the variant allele
-#'     frequency calculated from the AD field (GENO). Default value is NULL.
+#' @param minHeterozygosity numeric value that specifies the threshold
+#'     for the total heterozygosity calculated by the fields MMsum and
+#'     DP. Default value is 0.
+#' @param minAlleleHeterozygosity numeric value that specifies the
+#'     threshold for the heterozygosity of first alternative allele
+#'     calculated by the fields MM and DP. Default value is 0.
+#' @param minAlleleFraction numeric value that specifies the threshold
+#'     for the variant allele frequency calculated from the AD field
+#'     (GENO). Default value is NULL.
 #' @param index logical argument, whether to bgzip the output file and generate
 #'     a tabix index. Used only when \code{file} is not \code{NULL}.
 #' @param file character string giving the path of the filtered VCF file.
@@ -135,8 +138,8 @@ filterVariants <- function(vcfFile,
 #' @keywords internal
 #' @noRd
 .applyVariantFilters <- function(
-      SNVs, gr, depth, vaf, score, heterozyg, heterozyg1,
-      info_fields, geno_fields, workDir
+    SNVs, gr, depth, vaf, score, heterozyg, heterozyg1,
+    info_fields, geno_fields, workDir
 ) {
     if (!is.null(x = gr)) {
         SNVs <- .filterByGenomicLocation(SNVs, gr, workDir)
@@ -176,8 +179,8 @@ filterVariants <- function(vcfFile,
 #' @keywords internal
 #' @noRd
 .applyGatkInfoFilters <- function(
-      SNVs, qd, mq, sor, fs, mqrs, rpps,
-      info_fields
+    SNVs, qd, mq, sor, fs, mqrs, rpps,
+    info_fields
 ) {
     if (!is.null(x = qd) && "QD" %in% info_fields) {
         SNVs <- .filterByInfoGreater(SNVs, "QD", qd)
@@ -228,7 +231,7 @@ filterVariants <- function(vcfFile,
     if (inherits(gr, "GRanges")) {
         intervals <- gr
     } else {
-        intervals <- read.table(
+        intervals <- utils::read.table(
             file = gr,
             sep = "\t",
             header = TRUE,
@@ -438,11 +441,11 @@ filterVariants <- function(vcfFile,
 #' @export
 #' @importFrom data.table fread as.data.table data.table fifelse
 benchmarkVariants <- function(
-      refVcf,
-      queryVcf,
-      featureTable = FALSE,
-      nPositions = NULL,
-      file = NULL
+    refVcf,
+    queryVcf,
+    featureTable = FALSE,
+    nPositions = NULL,
+    file = NULL
 ) {
     ### A VCF object is converted in memory. A path is read from disk.
     truth <- .benchmarkInput(refVcf)

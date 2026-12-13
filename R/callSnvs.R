@@ -57,7 +57,10 @@ callSnvs <- function(sites,
     probability = FALSE,
     file = NULL) {
     if (missing(sites)) {
-        stop("sites is required. Build it with pileupBaseCounts() or makeSiteTable()")
+        stop(
+            "sites is required. ",
+            "Build it with pileupBaseCounts() or makeSiteTable()"
+        )
     }
     criteria <- match.arg(criteria, SUPPORTED_CALLERS)
     adjust <- match.arg(adjust, c("BH", "none"))

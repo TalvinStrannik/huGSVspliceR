@@ -3,10 +3,11 @@
 #' Extract of splice site sequences from a reference genome
 #' @description Extraction of splice site sequences from the reference
 #'     genome.
-#' @param spliceSites genomic coordinates of 5' or 3' splice sites. It can be the
-#'     name of object of class GRanges (as output of
-#'     extractSpliceSitesFromJunctions() or extractSpliceSitesFromGtf() function) or
-#'     tab-delimited TXT file with the following fields:
+#' @param spliceSites genomic coordinates of 5' or 3' splice sites.
+#'     It can be the name of an object of class GRanges (as output of
+#'     extractSpliceSitesFromJunctions() or
+#'     extractSpliceSitesFromGtf()) or a tab-delimited TXT file
+#'     with the following fields:
 #'     i) seqnames - name of chromosome or scaffold with prefix "chr";
 #'     ii) start   - start coordinate of splice site;
 #'     iii) end    - end coordinate of splice site;
@@ -40,9 +41,9 @@ extractSpliceSiteSequences <- function(spliceSites,
 }
 
 #' Load splice site coordinates
-#' @description Internal helper for extractSpliceSiteSequences(). Returns a GRanges
-#'     object either directly (when x is already an object) or by reading
-#'     a tab-delimited TXT file.
+#' @description Internal helper for extractSpliceSiteSequences().
+#'     Returns a GRanges object either directly (when x is already an
+#'     object) or by reading a tab-delimited TXT file.
 #' @param x GRanges object or character string with the file name.
 #' @return GRanges object with splice site coordinates.
 #' @author Vasily V. Grinev, Nadzeya A. Boyeva.
@@ -56,7 +57,7 @@ extractSpliceSiteSequences <- function(spliceSites,
     if (!frt %in% "txt") {
         stop("Invalid file format")
     }
-    coordsSSs <- read.table(
+    coordsSSs <- utils::read.table(
         file = x,
         sep = "\t",
         header = TRUE,
@@ -70,8 +71,8 @@ extractSpliceSiteSequences <- function(spliceSites,
 }
 
 #' Build splice site sequence names
-#' @description Internal helper for extractSpliceSiteSequences(). Builds the sequence
-#'     names in the form "chr:start-end_strand".
+#' @description Internal helper for extractSpliceSiteSequences().
+#'     Builds the sequence names in the form "chr:start-end_strand".
 #' @param coordsSSs GRanges object with splice site coordinates.
 #' @return character vector with sequence names.
 #' @author Vasily V. Grinev, Nadzeya A. Boyeva.
@@ -94,9 +95,9 @@ extractSpliceSiteSequences <- function(spliceSites,
 #' Extract genomic coordinates of splice sites from exon-exon junctions
 #' @description Extraction of the genomic coordinates of splice sites
 #'     using experimentally detected exon-exon junctions.
-#' @param junctions character string specifying the name of the tab-delimited TXT
-#'     file with experimentally detected exon-exon junctions. This file
-#'     must contain the following fields:
+#' @param junctions character string specifying the name of the
+#'     tab-delimited TXT file with experimentally detected exon-exon
+#'     junctions. This file must contain the following fields:
 #'     i) eej_id     - exon-exon junction ID;
 #'     ii) gene_id   - gene ID;
 #'     iii) seqnames - name of chromosome or scaffold with prefix "chr";
@@ -145,7 +146,7 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
         stop("Invalid file format")
     }
     ### Loading of exon-exon junctions as an object of class GRanges.
-    EEJs <- read.table(
+    EEJs <- utils::read.table(
         file = junctions,
         sep = "\t",
         header = TRUE,
@@ -357,6 +358,7 @@ extractSpliceSitesFromGtf <- function(exons) {
 #'     gr <- cds[[which(ok)[1]]]
 #'     pos <- BiocGenerics::start(gr)[1]
 #'     chr <- as.character(GenomicRanges::seqnames(gr)[1])
+#'     chrLen <- unname(Seqinfo::seqlengths(genome)[chr])
 #'     ref <- as.character(BSgenome::getSeq(
 #'         genome,
 #'         GenomicRanges::GRanges(chr, IRanges::IRanges(pos, pos))
@@ -366,7 +368,7 @@ extractSpliceSitesFromGtf <- function(exons) {
 #'     writeLines(
 #'         c(
 #'             "##fileformat=VCFv4.2",
-#'             sprintf("##contig=<ID=%s,length=%s>", chr, pos + 10),
+#'             sprintf("##contig=<ID=%s,length=%s>", chr, chrLen),
 #'             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
 #'             paste(chr, pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
 #'         ),
@@ -399,11 +401,11 @@ extractSpliceSitesFromGtf <- function(exons) {
 #' @importFrom BiocGenerics "%in%" match
 #' @importFrom AnnotationDbi mapIds
 predictCodingChanges <- function(
-      vcfFile,
-      proteins,
-      OrgDb = "org.Hs.eg.db",
-      TxDb = "TxDb.Hsapiens.UCSC.hg38.knownGene",
-      genome = "BSgenome.Hsapiens.UCSC.hg38"
+    vcfFile,
+    proteins,
+    OrgDb = "org.Hs.eg.db",
+    TxDb = "TxDb.Hsapiens.UCSC.hg38.knownGene",
+    genome = "BSgenome.Hsapiens.UCSC.hg38"
 ) {
     ### Checking of required packages.
     models <- .loadPreTrainedModels(OrgDb, TxDb, genome)
@@ -472,7 +474,7 @@ predictCodingChanges <- function(
 #' @keywords internal
 #' @noRd
 .loadProteinAnnotations <- function(proteins) {
-    pr <- read.table(
+    pr <- utils::read.table(
         file = proteins,
         sep = "\t",
         header = TRUE,
@@ -622,10 +624,11 @@ predictCodingChanges <- function(
 #' Introduce single nucleotide variant(-s) to splice site(-s)
 #' @description Introduction of single nucleotide variant(-s) into the
 #'     splice site sequence(-s).
-#' @param spliceSites genomic coordinates of 5' or 3' splice sites. It can be the
-#'     name of object of class GRanges (as output of
-#'     extractSpliceSitesFromJunctions() or extractSpliceSitesFromGtf() function) or
-#'     tab-delimited TXT file with the following fields:
+#' @param spliceSites genomic coordinates of 5' or 3' splice sites.
+#'     It can be the name of an object of class GRanges (as output of
+#'     extractSpliceSitesFromJunctions() or
+#'     extractSpliceSitesFromGtf()) or a tab-delimited TXT file
+#'     with the following fields:
 #'     i) seqnames - name of chromosome or scaffold with prefix "chr";
 #'     ii) start   - start coordinate of splice site;
 #'     iii) end    - end coordinate of splice site;
@@ -662,7 +665,7 @@ predictCodingChanges <- function(
 #'         file.path(workDir, "splice.vcf")
 #'     )
 #'     applySnvsToSpliceSites(
-#'         x = GenomicRanges::GRanges(
+#'         spliceSites = GenomicRanges::GRanges(
 #'             "chr1:99995-100010:+",
 #'             ss_id = "ss1",
 #'             gene_id = "GENE1",
@@ -726,7 +729,7 @@ applySnvsToSpliceSites <- function(spliceSites,
     if (!frt %in% "txt") {
         stop("Invalid file format")
     }
-    spl.sites <- read.table(
+    spl.sites <- utils::read.table(
         file = x,
         sep = "\t",
         header = TRUE,
@@ -849,8 +852,8 @@ applySnvsToSpliceSites <- function(spliceSites,
 #'     splice sites, splice site sequences and MaxEntScan scores.
 #' @author Vasily V. Grinev, Nadzeya A. Boyeva.
 #' @param alt Optional alternate-allele sequences of the same length as
-#'     \code{sequences}. When supplied, the result also contains \code{score_alt}
-#'     and \code{delta}
+#'     \code{sequences}. When supplied, the result also contains
+#'     \code{score_alt} and \code{delta}
 #' @examples
 #' if (requireNamespace("VarCon", quietly = TRUE)) {
 #'     donor <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))
@@ -900,8 +903,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 }
 
 #' Validate splice site sequences
-#' @description Internal helper for scoreSpliceSites(). Checks the splice site type
-#'     and the length and content of the input sequences.
+#' @description Internal helper for scoreSpliceSites().
+#'     Checks the splice site type and the length and content of the
+#'     input sequences.
 #' @param seqSSs DNAStringSet object with splice site sequences.
 #' @param type integer value 5 or 3.
 #' @return invisible(NULL). Stops on error.
@@ -932,11 +936,11 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
         c("a", "c", "g", "t", "G", "C", "T", "A"))) {
         hasN <- grepl("[^acgtACGT]", as.character(seqSSs))
         if (any(hasN)) {
-          stop(
-            "Sequences contain invalid characters (N or other): ",
-            paste(names(seqSSs)[hasN], collapse = ", "),
-            ". Remove these sequences before scoring."
-          )
+            stop(
+                "Sequences contain invalid characters (N or other): ",
+                paste(names(seqSSs)[hasN], collapse = ", "),
+                ". Remove these sequences before scoring."
+            )
         }
     }
     invisible(NULL)
@@ -959,7 +963,10 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
         genome <- get(genome, envir = asNamespace(genome))
     }
     if (!is(genome, "BSgenome") && !is(genome, "DNAStringSet")) {
-        stop("genome must be a BSgenome, a DNAStringSet, or a BSgenome package name")
+        stop(
+            "genome must be a BSgenome, a DNAStringSet, ",
+            "or a BSgenome package name"
+        )
     }
     genome
 }
@@ -1055,7 +1062,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 #'     \code{delta}. An empty range is returned when nothing overlaps
 #' @examples
 #' if (requireNamespace("VarCon", quietly = TRUE)) {
-#'     genome <- Biostrings::DNAStringSet(c(chr1 = paste(rep("A", 30), collapse = "")))
+#'     genome <- Biostrings::DNAStringSet(
+#'         c(chr1 = paste(rep("A", 30), collapse = ""))
+#'     )
 #'     Biostrings::subseq(genome, start = 10, width = 9) <- "CAGGTAAGT"
 #'     sites <- GenomicRanges::GRanges("chr1:10-18:+")
 #'     vcf <- exportSnvsToVcf(makeSiteTable(data.frame(
@@ -1092,10 +1101,14 @@ summarizeSnvEffects <- function(calls, sites, genome) {
     if (is.list(sites) && !is(sites, "GRanges")) {
         groups <- list()
         if (!is.null(sites$fiveSSs)) {
-            groups[[length(groups) + 1L]] <- list(sites = sites$fiveSSs, type = 5L)
+            groups[[length(groups) + 1L]] <- list(
+                sites = sites$fiveSSs, type = 5L
+            )
         }
         if (!is.null(sites$threeSSs)) {
-            groups[[length(groups) + 1L]] <- list(sites = sites$threeSSs, type = 3L)
+            groups[[length(groups) + 1L]] <- list(
+                sites = sites$threeSSs, type = 3L
+            )
         }
         if (length(groups) == 0L) {
             stop("sites must contain fiveSSs, threeSSs, or be a GRanges")

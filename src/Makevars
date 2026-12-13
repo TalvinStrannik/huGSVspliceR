@@ -1,1 +1,2 @@
-PKG_LIBS += $(shell "${R_HOME}/bin/Rscript" -e "RcppParallel::RcppParallelLibs()")
+# POSIX command substitution, Windows uses Makevars.win
+PKG_LIBS = `$(R_HOME)/bin/Rscript -e "RcppParallel::RcppParallelLibs()"`

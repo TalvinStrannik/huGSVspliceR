@@ -69,6 +69,7 @@ if (ready) {
     gr <- cds[[which(ok)[1]]]
     pos <- BiocGenerics::start(gr)[1]
     chr <- as.character(GenomicRanges::seqnames(gr)[1])
+    chrLen <- unname(Seqinfo::seqlengths(genome)[chr])
     ref <- as.character(BSgenome::getSeq(
         genome,
         GenomicRanges::GRanges(chr, IRanges::IRanges(pos, pos))
@@ -78,7 +79,7 @@ if (ready) {
     writeLines(
         c(
             "##fileformat=VCFv4.2",
-            sprintf("##contig=<ID=\%s,length=\%s>", chr, pos + 10),
+            sprintf("##contig=<ID=\%s,length=\%s>", chr, chrLen),
             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
             paste(chr, pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
         ),

@@ -59,7 +59,7 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
         file.path(workDir, "splice.vcf")
     )
     applySnvsToSpliceSites(
-        x = GenomicRanges::GRanges(
+        spliceSites = GenomicRanges::GRanges(
             "chr1:99995-100010:+",
             ss_id = "ss1",
             gene_id = "GENE1",

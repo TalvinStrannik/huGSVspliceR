@@ -91,7 +91,8 @@ loadSnvModel <- function(file) {
 #' @keywords internal
 #' @noRd
 .resolveSnvModel <- function(model) {
-    if (is.character(model) && length(model) == 1L && identical(model, "log_reg")) {
+    if (is.character(model) && length(model) == 1L &&
+        identical(model, "log_reg")) {
         model <- system.file("extdata", "log_reg.rds", package = "huGSVspliceR")
         if (!nzchar(model)) {
             stop("The bundled logistic regression caller is not installed")

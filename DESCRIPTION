@@ -33,8 +33,8 @@ Description: Calls single-nucleotide variants from A, C, G and T base
     Any BSgenome or DNAStringSet can be supplied instead.
 License: MIT + file LICENSE
 Encoding: UTF-8
-biocViews: Software, SNP, VariantDetection, Sequencing,
-        GeneticVariability, AlternativeSplicing, Coverage
+biocViews: Software, SNP, VariantDetection, VariantAnnotation,
+        Sequencing, GeneticVariability, AlternativeSplicing, Coverage
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.6.0)
 Imports:
@@ -47,7 +47,6 @@ Imports:
     GenomicRanges,
     IRanges,
     methods,
-    parallel,
     Rcpp,
     RcppParallel,
     rpart,

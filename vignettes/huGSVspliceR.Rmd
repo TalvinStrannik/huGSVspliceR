@@ -1,6 +1,8 @@
 ---
 title: "The huGSVspliceR package: User's manual"
-author: Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Ludmila S. Varaniuk, Mikalai M. Yatskou, Victor V. Skakun
+author: >-
+  Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak,
+  Ludmila S. Varaniuk, Mikalai M. Yatskou, Victor V. Skakun
 date: "`r Sys.Date()`"
 output: BiocStyle::html_document
 package: huGSVspliceR
@@ -59,7 +61,7 @@ package ships only this window, its index and the matching reference
 bases.
 `inst/scripts/prepare-package-data.R` rebuilds them from
 `NA12878_phased_possorted_bam.bam` at
-<https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
+<https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
 help pages.
@@ -143,14 +145,14 @@ sites
 `callSnvs()` scores each row. `criteria` selects the score:
 
 - `entropy`, the default, is a tail probability from the base-count
-  entropy. A small value means the counts look unlike one base.
+    entropy. A small value means the counts look unlike one base.
 - `binomial` and `poisson` are tail probabilities under `rate`, the
-  null probability of a non-reference read. The default `0.001` is a
-  human polymorphism scale.
+    null probability of a non-reference read. The default `0.001` is a
+    human polymorphism scale.
 - `fisher` is a Fisher exact test of the same counts. It does not use
-  `rate`.
+    `rate`.
 - `counting` stores the fraction of reads that match the reference. It
-  is not a p-value.
+    is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
 
 `adjust = "BH"` is the Benjamini-Hochberg correction. It adds a
