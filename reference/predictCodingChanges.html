@@ -125,6 +125,7 @@ acid coding changes for single nucleotide variants.</p>
 <span class="r-in"><span>    <span class="va">gr</span> <span class="op">&lt;-</span> <span class="va">cds</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">ok</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-in"><span>    <span class="va">pos</span> <span class="op">&lt;-</span> <span class="fu">BiocGenerics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">start</a></span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>
 <span class="r-in"><span>    <span class="va">chr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">seqnames</span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">chrLen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">Seqinfo</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Seqinfo/man/seqinfo.html" class="external-link">seqlengths</a></span><span class="op">(</span><span class="va">genome</span><span class="op">)</span><span class="op">[</span><span class="va">chr</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">BSgenome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/getSeq.html" class="external-link">getSeq</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>        <span class="va">genome</span>,</span></span>
 <span class="r-in"><span>        <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span><span class="va">chr</span>, <span class="fu">IRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/IRanges/man/IRanges-constructor.html" class="external-link">IRanges</a></span><span class="op">(</span><span class="va">pos</span>, <span class="va">pos</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -134,7 +135,7 @@ acid coding changes for single nucleotide variants.</p>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>            <span class="st">"##fileformat=VCFv4.2"</span>,</span></span>
-<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"##contig=&lt;ID=%s,length=%s&gt;"</span>, <span class="va">chr</span>, <span class="va">pos</span> <span class="op">+</span> <span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"##contig=&lt;ID=%s,length=%s&gt;"</span>, <span class="va">chr</span>, <span class="va">chrLen</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>            <span class="st">"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"</span>,</span></span>
 <span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">chr</span>, <span class="va">pos</span>, <span class="st">"."</span>, <span class="va">ref</span>, <span class="va">alt</span>, <span class="st">"10"</span>, <span class="st">"PASS"</span>, <span class="st">"."</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>        <span class="op">)</span>,</span></span>
@@ -159,9 +160,18 @@ acid coding changes for single nucleotide variants.</p>
 <span class="r-in"><span>        proteins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"proteins.txt"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in mergeNamedAtomicVectors(seqlengths(x), seqlengths(y), what = c("sequence",     "seqlengths")):</span> sequence chr1 has incompatible seqlengths:</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span>   - in 'x': 65575</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span>   - in 'y': 248956422</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'optional' argument was ignored</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           snv_id snv_ref snv_alt snv_qual seqnames start   end width strand</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 chr1:65565_A/C       A       G       10     chr1 65565 65565     1      +</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols Ensembl_tx_names</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  ENSG00000186092           79501             OR4F5  ENST00000641515</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SNV_CDS_loc ref_codon alt_codon protein_id pdb_id uniprot.swissprot_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1       ATG       GTG                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   uniprot.trembl_id SNV_prot_loc ref_aa alt_aa</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                              1      M      V</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -42,7 +42,7 @@ and coverage is at least 10. The full BAM is several gigabytes, so the
 package ships only this window, its index and the matching reference
 bases. `inst/scripts/prepare-package-data.R` rebuilds them from
 `NA12878_phased_possorted_bam.bam` at
-<https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
+<https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
 help pages.
@@ -487,6 +487,24 @@ citation("huGSVspliceR")
 ```
 
 ## References
+
+Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. Detection of
+single nucleotide genetic polymorphism sites based on entropy. In:
+Applied Problems of Optics, Informatics, Radiophysics and Condensed
+Matter Physics: Proceedings of the Seventh International Scientific and
+Practical Conference, 18-19 May 2023, Minsk, Belarus. Minsk: A. N.
+Sevchenko Institute of Applied Physical Problems, Belarusian State
+University, 2023. pp. 191-193.
+
+Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V.
+Identification of single nucleotide genetic polymorphism sites using
+machine learning methods. Advances in Transdisciplinary Engineering.
+2023;42:1031-1037. DOI: 10.3233/ATDE231044.
+
+Yatskou M. M., Sarnatski D. D., Skakun V. V., Grinev V. V. Software
+complex for simulation modelling of single nucleotide genetic
+polymorphism sites. Informatika. 2025;22(2):81-94. DOI:
+10.37661/1816-0301-2025-22-2-81-94.
 
 Grinev V. V., Ilyushonak I. M., Sarnatski D. D., Boyeva N. A., Varaniuk
 L. S., Yatskou M. M., Skakun V. V. Development of the R-package

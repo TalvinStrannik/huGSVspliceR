@@ -110,7 +110,7 @@ splice sites and DNAStringSet with corrected splice site sequences.</p>
 <span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"splice.vcf"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu">applySnvsToSpliceSites</span><span class="op">(</span></span></span>
-<span class="r-in"><span>        x <span class="op">=</span> <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>        spliceSites <span class="op">=</span> <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>            <span class="st">"chr1:99995-100010:+"</span>,</span></span>
 <span class="r-in"><span>            ss_id <span class="op">=</span> <span class="st">"ss1"</span>,</span></span>
 <span class="r-in"><span>            gene_id <span class="op">=</span> <span class="st">"GENE1"</span>,</span></span>
@@ -119,7 +119,17 @@ splice sites and DNAStringSet with corrected splice site sequences.</p>
 <span class="r-in"><span>        vcfFile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"splice.vcf"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in applySnvsToSpliceSites(x = GenomicRanges::GRanges("chr1:99995-100010:+",     ss_id = "ss1", gene_id = "GENE1", transcript_id = "TX1"),     vcfFile = file.path(workDir, "splice.vcf")):</span> unused argument (x = GenomicRanges::GRanges("chr1:99995-100010:+", ss_id = "ss1", gene_id = "GENE1", transcript_id = "TX1"))</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $annotation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   seqnames start    end width strand ss_id gene_id     seq_original</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     chr1 99995 100010    16      +   ss1   GENE1 ACACTCACTAAGCACA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      seq_corrected transcript_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ACACTAACTAAGCACA           TX1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $sequences</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> DNAStringSet object of length 1:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     width seq                                               names               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]    16 ACACTAACTAAGCACA                                  chr1:99995-100010...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

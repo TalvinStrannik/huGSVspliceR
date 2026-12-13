@@ -85,6 +85,7 @@ if (ready) {
     gr <- cds[[which(ok)[1]]]
     pos <- BiocGenerics::start(gr)[1]
     chr <- as.character(GenomicRanges::seqnames(gr)[1])
+    chrLen <- unname(Seqinfo::seqlengths(genome)[chr])
     ref <- as.character(BSgenome::getSeq(
         genome,
         GenomicRanges::GRanges(chr, IRanges::IRanges(pos, pos))
@@ -94,7 +95,7 @@ if (ready) {
     writeLines(
         c(
             "##fileformat=VCFv4.2",
-            sprintf("##contig=<ID=%s,length=%s>", chr, pos + 10),
+            sprintf("##contig=<ID=%s,length=%s>", chr, chrLen),
             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
             paste(chr, pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
         ),
@@ -119,7 +120,16 @@ if (ready) {
         proteins = file.path(workDir, "proteins.txt")
     )
 }
-#> Error in mergeNamedAtomicVectors(seqlengths(x), seqlengths(y), what = c("sequence",     "seqlengths")): sequence chr1 has incompatible seqlengths:
-#>   - in 'x': 65575
-#>   - in 'y': 248956422
+#> 'select()' returned 1:1 mapping between keys and columns
+#> 'select()' returned 1:1 mapping between keys and columns
+#> 'select()' returned 1:1 mapping between keys and columns
+#> Warning: 'optional' argument was ignored
+#>           snv_id snv_ref snv_alt snv_qual seqnames start   end width strand
+#> 1 chr1:65565_A/C       A       G       10     chr1 65565 65565     1      +
+#>   Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols Ensembl_tx_names
+#> 1  ENSG00000186092           79501             OR4F5  ENST00000641515
+#>   SNV_CDS_loc ref_codon alt_codon protein_id pdb_id uniprot.swissprot_id
+#> 1           1       ATG       GTG                                       
+#>   uniprot.trembl_id SNV_prot_loc ref_aa alt_aa
+#> 1                              1      M      V
 ```

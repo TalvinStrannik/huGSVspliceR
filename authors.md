@@ -32,7 +32,7 @@ https://github.com/TalvinStrannik/huGSVspliceR
 
     @Manual{,
       title = {huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites},
-      author = {Vasiliy V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Mikalai M. Yatskou},
+      author = {Vasiliy V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Mikalai M. Yatskou and Liudmila S. Varaniuk and Viktor V. Skakun},
       year = {2026},
       note = {R package version 0.99.0},
       url = {https://github.com/TalvinStrannik/huGSVspliceR},

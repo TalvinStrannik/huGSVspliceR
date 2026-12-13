@@ -71,7 +71,7 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
         file.path(workDir, "splice.vcf")
     )
     applySnvsToSpliceSites(
-        x = GenomicRanges::GRanges(
+        spliceSites = GenomicRanges::GRanges(
             "chr1:99995-100010:+",
             ss_id = "ss1",
             gene_id = "GENE1",
@@ -80,5 +80,15 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
         vcfFile = file.path(workDir, "splice.vcf")
     )
 }
-#> Error in applySnvsToSpliceSites(x = GenomicRanges::GRanges("chr1:99995-100010:+",     ss_id = "ss1", gene_id = "GENE1", transcript_id = "TX1"),     vcfFile = file.path(workDir, "splice.vcf")): unused argument (x = GenomicRanges::GRanges("chr1:99995-100010:+", ss_id = "ss1", gene_id = "GENE1", transcript_id = "TX1"))
+#> $annotation
+#>   seqnames start    end width strand ss_id gene_id     seq_original
+#> 1     chr1 99995 100010    16      +   ss1   GENE1 ACACTCACTAAGCACA
+#>      seq_corrected transcript_id
+#> 1 ACACTAACTAAGCACA           TX1
+#> 
+#> $sequences
+#> DNAStringSet object of length 1:
+#>     width seq                                               names               
+#> [1]    16 ACACTAACTAAGCACA                                  chr1:99995-100010...
+#> 
 ```
