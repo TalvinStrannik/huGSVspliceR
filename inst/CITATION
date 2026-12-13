@@ -23,7 +23,9 @@ bibentry(
             "Mikalai M.", "Yatskou",
             email = "Yatskou@bsu.by",
             comment = c(ORCID = "0009-0008-9734-2096")
-        )
+        ),
+	person("Liudmila S.", "Varaniuk"),
+	person("Viktor V.", "Skakun", email = "skakun@bsu.by")
     ),
     year = substr(meta$Date, 1, 4),
     note = paste("R package version", meta$Version),
