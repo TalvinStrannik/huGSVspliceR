@@ -88,6 +88,66 @@
     rank
 }
 
+#' Caller columns that can be written into QUAL
+#'
+#' \code{p_adjust} and \code{ML_Probability} are not chosen on their own
+#'
+#' @return Column names
+#' @keywords internal
+#' @noRd
+.callerScoreColumns <- function() {
+    c(PVALUE_CALLERS, "counting", "ML_Prediction")
+}
+
+#' Column names visible on a site table
+#'
+#' @param calls A site table or another object
+#' @return A character vector, or NULL when the object has no columns
+#' @keywords internal
+#' @noRd
+.columnNames <- function(calls) {
+    if (inherits(calls, "SummarizedExperiment")) {
+        return(colnames(SummarizedExperiment::rowData(calls)))
+    }
+    if (is.data.frame(calls)) {
+        return(colnames(calls))
+    }
+    NULL
+}
+
+#' Score column written by one call to callSnvs
+#'
+#' One caller column is used. Several caller columns need \code{score}
+#'
+#' @param calls A site table
+#' @return Column name
+#' @keywords internal
+#' @noRd
+.inferScoreColumn <- function(calls) {
+    names <- .columnNames(calls)
+    if (is.null(names)) {
+        stop(
+            "Pass a site table from makeSiteTable, pileupBaseCounts ",
+            "or callSnvs, or set score"
+        )
+    }
+    hit <- intersect(.callerScoreColumns(), names)
+    if (length(hit) == 1L) {
+        return(hit)
+    }
+    if (length(hit) == 0L) {
+        stop(
+            "Call table must contain a score column. ",
+            "Set score to one of ",
+            paste(.callerScoreColumns(), collapse = ", ")
+        )
+    }
+    stop(
+        "Call table has several score columns. Set score to one of ",
+        paste(hit, collapse = ", ")
+    )
+}
+
 #' Column converted to QUAL
 #'
 #' A class label in \code{ML_Prediction} is not a probability. When both
@@ -363,9 +423,12 @@
 #' @param calls A site table from \code{callSnvs()} or \code{makeSiteTable()}.
 #'     The score is a column of the row data
 #' @param file VCF path. \code{NULL}, the default, does not write a file
-#' @param score Name of the column copied into \code{QUAL}. Default value is
-#'     \code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
-#'     is used instead when that column is present
+#' @param score Name of the column copied into \code{QUAL}. \code{NULL},
+#'     the default, uses the one caller column on the table:
+#'     \code{binomial}, \code{poisson}, \code{fisher}, \code{entropy},
+#'     \code{counting} or \code{ML_Prediction}. With \code{phred = TRUE}
+#'     and \code{score = "ML_Prediction"}, \code{ML_Probability} is used
+#'     when that column is present
 #' @param phred If \code{TRUE}, the default, convert a probability to a
 #'     Phred quality \eqn{-10 \log_{10}(1 - p)}. P-value columns are always
 #'     written as \eqn{-10 \log_{10}(p)}. If \code{FALSE}, copy a
@@ -388,13 +451,20 @@
 #' )
 #' @export
 exportSnvsToVcf <- function(calls, file = NULL,
-    score = "ML_Prediction", phred = TRUE) {
+    score = NULL, phred = TRUE) {
     if (!is.null(file) && (!is.character(file) || length(file) != 1L ||
         !nzchar(file))) {
         stop("file must be a file name or NULL")
     }
     if (!is.logical(phred) || length(phred) != 1L || is.na(phred)) {
         stop("phred must be TRUE or FALSE")
+    }
+    if (is.null(score)) {
+        score <- .inferScoreColumn(calls)
+    }
+    if (!is.character(score) || length(score) != 1L || is.na(score) ||
+        !nzchar(score)) {
+        stop("score must be one column name")
     }
     score <- .phredScoreColumn(calls, score, phred)
     calls <- .asCallTable(calls, score)

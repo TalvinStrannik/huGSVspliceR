@@ -114,6 +114,40 @@ test_that("exportSnvsToVcf can store a Phred quality", {
     unlink(path)
 })
 
+test_that("exportSnvsToVcf uses the column callSnvs wrote", {
+    sites <- makeSiteTable(data.frame(
+        position = c("chr1:100", "chr1:200"),
+        reference = c("A", "A"),
+        A = c(2L, 20L),
+        C = c(18L, 0L),
+        G = c(0L, 0L),
+        T = c(0L, 0L),
+        stringsAsFactors = FALSE
+    ))
+    called <- callSnvs(sites)
+    vcf <- exportSnvsToVcf(called)
+    p <- SummarizedExperiment::rowData(called)$binomial
+    qual <- -10 * log10(pmax(p[1L], 0))
+    qual[is.infinite(qual)] <- 1000
+    expect_equal(unname(VariantAnnotation::qual(vcf)), round(qual, 4))
+    bare <- makeSiteTable(data.frame(
+        position = "chr1:100",
+        reference = "A",
+        A = 8L, C = 2L, G = 0L, T = 0L,
+        stringsAsFactors = FALSE
+    ))
+    expect_error(exportSnvsToVcf(bare), "score column")
+    both <- makeSiteTable(data.frame(
+        position = "chr1:100",
+        reference = "A",
+        A = 2L, C = 8L, G = 0L, T = 0L,
+        binomial = 1e-4,
+        entropy = 1e-3,
+        stringsAsFactors = FALSE
+    ))
+    expect_error(exportSnvsToVcf(both), "several score columns")
+})
+
 test_that("a p-value of 1e-8 is stored as a Phred QUAL", {
     calls <- data.frame(
         position = c("chr1:100", "chr1:200"),

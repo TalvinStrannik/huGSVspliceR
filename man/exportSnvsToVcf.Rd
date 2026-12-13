@@ -4,7 +4,7 @@
 \alias{exportSnvsToVcf}
 \title{Convert scored sites to a VCF object}
 \usage{
-exportSnvsToVcf(calls, file = NULL, score = "ML_Prediction", phred = TRUE)
+exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 }
 \arguments{
 \item{calls}{A site table from \code{callSnvs()} or \code{makeSiteTable()}.
@@ -12,9 +12,12 @@ The score is a column of the row data}
 
 \item{file}{VCF path. \code{NULL}, the default, does not write a file}
 
-\item{score}{Name of the column copied into \code{QUAL}. Default value is
-\code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
-is used instead when that column is present}
+\item{score}{Name of the column copied into \code{QUAL}. \code{NULL},
+the default, uses the one caller column on the table:
+\code{binomial}, \code{poisson}, \code{fisher}, \code{entropy},
+\code{counting} or \code{ML_Prediction}. With \code{phred = TRUE}
+and \code{score = "ML_Prediction"}, \code{ML_Probability} is used
+when that column is present}
 
 \item{phred}{If \code{TRUE}, the default, convert a probability to a
 Phred quality \eqn{-10 \log_{10}(1 - p)}. P-value columns are always
