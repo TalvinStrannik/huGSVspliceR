@@ -302,24 +302,13 @@ extractSpliceSitesFromGtf <- function(exons) {
     names(x = EEJs) <- NULL
     EEJs <- as.data.frame(EEJs, stringsAsFactors = FALSE)
     EEJs$seqnames <- as.character(x = EEJs$seqnames)
-    if (length(x = unique(x = nchar(EEJs$seqnames) == 1)) == 2) {
-        EEJs$seqnames <- paste("chr", EEJs$seqnames, sep = "")
-        if ("chrMT" %in% EEJs$seqnames == "TRUE") {
-            EEJs[EEJs$seqnames == "chrMT", ]$seqnames <- "chrM"
-        }
-        EEJs <- EEJs[
-            EEJs$seqnames %in%
-                c(paste("chr", c(seq_len(22), "X", "Y", "M"), sep = "")),
-        ]
-    } else {
-        if ("chrMT" %in% EEJs$seqnames == "TRUE") {
-            EEJs[EEJs$seqnames == "chrMT", ]$seqnames <- "chrM"
-        }
-        EEJs <- EEJs[
-            EEJs$seqnames %in%
-                c(paste("chr", c(seq_len(22), "X", "Y", "M"), sep = "")),
-        ]
-    }
+    bare <- !startsWith(EEJs$seqnames, "chr")
+    EEJs$seqnames[bare] <- paste0("chr", EEJs$seqnames[bare])
+    EEJs$seqnames[EEJs$seqnames == "chrMT"] <- "chrM"
+    EEJs <- EEJs[
+        EEJs$seqnames %in%
+            c(paste0("chr", c(seq_len(22), "X", "Y", "M"))),
+    ]
     EEJs$strand <- as.character(x = EEJs$strand)
     EEJs <- EEJs[!duplicated(x = EEJs), ]
     rownames(x = EEJs) <- NULL
