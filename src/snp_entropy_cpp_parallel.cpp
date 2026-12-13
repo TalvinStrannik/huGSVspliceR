@@ -1,5 +1,6 @@
 #include "snp_entropy_cpp_parallel.h"
 #include "utils.h"
+#include <array>
 #include <cmath>
 
 struct SNPEntropyWorker : public Worker
