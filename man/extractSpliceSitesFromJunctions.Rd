@@ -7,9 +7,9 @@
 extractSpliceSitesFromJunctions(junctions, minReads = 5)
 }
 \arguments{
-\item{junctions}{character string specifying the name of the tab-delimited TXT
-file with experimentally detected exon-exon junctions. This file
-must contain the following fields:
+\item{junctions}{character string specifying the name of the
+tab-delimited TXT file with experimentally detected exon-exon
+junctions. This file must contain the following fields:
 i) eej_id     - exon-exon junction ID;
 ii) gene_id   - gene ID;
 iii) seqnames - name of chromosome or scaffold with prefix "chr";

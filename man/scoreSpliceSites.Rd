@@ -15,8 +15,8 @@ extractSpliceSiteSequences() function) or standard FA/FASTA file.}
 splice sites, respectively.}
 
 \item{alt}{Optional alternate-allele sequences of the same length as
-\code{sequences}. When supplied, the result also contains \code{score_alt}
-and \code{delta}}
+\code{sequences}. When supplied, the result also contains
+\code{score_alt} and \code{delta}}
 }
 \value{
 object of class data frame containing three fields: IDs of

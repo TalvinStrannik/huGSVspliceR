@@ -61,7 +61,10 @@ calls <- data.frame(
     ML_Prediction = c(0.9, 0.2),
     stringsAsFactors = FALSE
 )
-exportSnvsToVcf(makeSiteTable(calls), file = file.path(tempdir(), "example.vcf"))
+exportSnvsToVcf(
+    makeSiteTable(calls),
+    file = file.path(tempdir(), "example.vcf")
+)
 }
 \author{
 Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev

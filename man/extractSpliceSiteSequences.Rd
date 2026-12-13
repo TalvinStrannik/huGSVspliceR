@@ -7,10 +7,11 @@
 extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 }
 \arguments{
-\item{spliceSites}{genomic coordinates of 5' or 3' splice sites. It can be the
-name of object of class GRanges (as output of
-extractSpliceSitesFromJunctions() or extractSpliceSitesFromGtf() function) or
-tab-delimited TXT file with the following fields:
+\item{spliceSites}{genomic coordinates of 5' or 3' splice sites.
+It can be the name of an object of class GRanges (as output of
+extractSpliceSitesFromJunctions() or
+extractSpliceSitesFromGtf()) or a tab-delimited TXT file
+with the following fields:
 i) seqnames - name of chromosome or scaffold with prefix "chr";
 ii) start   - start coordinate of splice site;
 iii) end    - end coordinate of splice site;

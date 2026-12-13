@@ -17,59 +17,59 @@ export(summarizeSnvEffects)
 importFrom(AnnotationDbi,mapIds)
 importFrom(BSgenome,getSeq)
 importFrom(BiocGenerics,
-    "%in%",
-    match
+  "%in%",
+  match
 )
 importFrom(Biostrings,
-    DNAStringSet,
-    DNAStringSetList,
-    readDNAStringSet,
-    reverseComplement,
-    uniqueLetters,
-    width
+  DNAStringSet,
+  DNAStringSetList,
+  readDNAStringSet,
+  reverseComplement,
+  uniqueLetters,
+  width
 )
 importFrom(GenomicRanges,
-    "end<-",
-    "start<-",
-    elementMetadata,
-    end,
-    findOverlaps,
-    makeGRangesFromDataFrame,
-    makeGRangesListFromDataFrame,
-    seqnames,
-    start,
-    strand
+  "end<-",
+  "start<-",
+  elementMetadata,
+  end,
+  findOverlaps,
+  makeGRangesFromDataFrame,
+  makeGRangesListFromDataFrame,
+  seqnames,
+  start,
+  strand
 )
 importFrom(IRanges,setdiff)
 importFrom(Rcpp,evalCpp)
 importFrom(RcppParallel,RcppParallelLibs)
 importFrom(S4Vectors,
-    colnames,
-    queryHits,
-    subjectHits
+  colnames,
+  queryHits,
+  subjectHits
 )
 importFrom(SummarizedExperiment,rowRanges)
 importFrom(VarCon,calculateMaxEntScanScore)
 importFrom(VariantAnnotation,
-    "alt<-",
-    "fixed<-",
-    alt,
-    fixed,
-    geno,
-    info,
-    predictCoding,
-    readVcf,
-    writeVcf
+  "alt<-",
+  "fixed<-",
+  alt,
+  fixed,
+  geno,
+  info,
+  predictCoding,
+  readVcf,
+  writeVcf
 )
 importFrom(data.table,
-    as.data.table,
-    data.table,
-    fifelse,
-    fread
+  as.data.table,
+  data.table,
+  fifelse,
+  fread
 )
 importFrom(methods,
-    as,
-    is
+  as,
+  is
 )
 importFrom(rpart,rpart)
 importFrom(rtracklayer,import)
