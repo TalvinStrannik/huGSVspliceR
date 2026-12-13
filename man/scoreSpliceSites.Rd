@@ -8,7 +8,8 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 }
 \arguments{
 \item{sequences}{A \code{DNAStringSet}, or the path of a FASTA file.
-\code{extractSpliceSiteSequences} returns a suitable object}
+Names may be missing. \code{extractSpliceSiteSequences} returns a
+suitable object}
 
 \item{siteType}{\code{5} for a donor or \code{3} for an acceptor}
 
@@ -30,6 +31,7 @@ Only A, C, G and T are accepted.
 \code{alt} is scored with the same model. \code{delta} is
 \code{score_alt} minus \code{max.ent_score}.
 Duplicate rows are dropped.
+An unnamed \code{DNAStringSet} is labelled \code{1}, \code{2}, and so on.
 }
 \examples{
 if (requireNamespace("VarCon", quietly = TRUE)) {

@@ -37,6 +37,21 @@ test_that("mixed splice-site widths report the length error", {
     )
 })
 
+test_that("scoreSpliceSites labels an unnamed DNAStringSet", {
+    skip_if_not_installed("VarCon")
+    unnamed <- Biostrings::DNAStringSet("CAGGTAAGT")
+    expect_null(names(unnamed))
+    scored <- scoreSpliceSites(unnamed, siteType = 5)
+    named <- scoreSpliceSites(
+        Biostrings::DNAStringSet(c(donor = "CAGGTAAGT")),
+        siteType = 5
+    )
+    expect_equal(scored$ss_id, "1")
+    expect_equal(scored$ss_seq, "CAGGTAAGT")
+    expect_equal(scored$max.ent_score, named$max.ent_score)
+    expect_equal(scored$max.ent_score, 10.86)
+})
+
 test_that("scoreSpliceSites scores a canonical donor site", {
     skip_if_not_installed("VarCon")
     sites <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))

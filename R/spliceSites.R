@@ -851,9 +851,11 @@ applySnvsToSpliceSites <- function(spliceSites,
 #' \code{alt} is scored with the same model. \code{delta} is
 #' \code{score_alt} minus \code{max.ent_score}.
 #' Duplicate rows are dropped.
+#' An unnamed \code{DNAStringSet} is labelled \code{1}, \code{2}, and so on.
 #'
 #' @param sequences A \code{DNAStringSet}, or the path of a FASTA file.
-#'     \code{extractSpliceSiteSequences} returns a suitable object
+#'     Names may be missing. \code{extractSpliceSiteSequences} returns a
+#'     suitable object
 #' @param siteType \code{5} for a donor or \code{3} for an acceptor
 #' @param alt Optional alternate sequences, one for each reference
 #'     sequence. \code{NULL}, the default, scores only \code{sequences}
@@ -1036,8 +1038,12 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 #' @keywords internal
 #' @noRd
 .assembleScoreTable <- function(seqSSs, scores) {
+    ids <- names(seqSSs)
+    if (is.null(ids)) {
+        ids <- as.character(seq_along(seqSSs))
+    }
     scores <- cbind(
-        names(seqSSs),
+        ids,
         as.vector(as.character(seqSSs)),
         scores
     )
