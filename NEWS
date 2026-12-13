@@ -1,18 +1,24 @@
-Changes in version 0.99.0 (2026-12-13)
-+ The package name is huGSVspliceR
-+ Exported functions start with a verb
-+ extractFeatures() uses the same C++ calculation as SNPSimulatoR
-+ The example BAM, reference window and site table come from NA12878 chromosome 22
-+ First Bioconductor submission of huGSVspliceR
-+ The package calls SNVs from base counts and scores splice sites
-+ Read QC, alignment, GATK wrappers and dbSNP annotation stay in huGSVcalleR
-+ callSnvs() exposes the substitution rate and a Benjamini-Hochberg adjustment
-+ The Poisson caller is a Poisson tail with mean equal to depth times rate
-+ Binomial, Poisson and Fisher report the standard upper tail, and Fisher compares the counts with the supplied rate
-+ The entropy chi-square reference uses 4 degrees of freedom, one per base
-+ callSnvs() uses the binomial test by default
-+ The entropy score uses the observed base counts, without moving reads onto the reference
-+ An SNPModel saved by SNPSimulatoR can be loaded for criteria = "ml"
-+ The bundled caller is the chromosome 22 rpart model from SNPSimulatoR
-+ benchmarkVariants() reports TN and MCC when nPositions is set
-+ Splice-site scores are computed by VarCon
+Changes in version 0.99.0 (2026-12-14)
+
+NEW FEATURES
+
+    o Initial Bioconductor submission of huGSVspliceR
+    o Call SNVs from A, C, G and T counts. The default test is binomial, with Poisson, Fisher, entropy and a reference-read fraction
+    o Binomial, Poisson and Fisher report the standard upper tail. Fisher compares the counts with the supplied rate
+    o The entropy score uses the observed base counts. Its chi-square reference has 4 degrees of freedom, one per base
+    o Score a classifier saved by SNPSimulatoR. The bundled caller is the chromosome 22 logistic regression
+    o Take splice sites from a GTF file or from exon-exon junctions and score them with VarCon
+    o Annotate a nonsynonymous coding change with gene, transcript and protein identifiers
+    o benchmarkVariants() reports TN and MCC when nPositions is set
+    o Read QC, alignment, GATK wrappers and dbSNP annotation stay in huGSVcalleR
+
+BUG FIXES
+
+    o exportSnvsToVcf() writes a p-value column as -10 * log10(p), and callSnvs() uses that encoding when file is set
+    o exportSnvsToVcf() reads the caller column when score is omitted
+    o scoreSpliceSites() accepts an unnamed DNAStringSet
+    o predictCodingChanges() joins protein identifiers on the transcript id
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+    o The example alignment na12878_chr22.bam is a GRCh37 chromosome 22 window, positions 17038600-17039150. The default genome is hg38
