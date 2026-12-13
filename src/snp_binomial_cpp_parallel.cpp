@@ -55,11 +55,13 @@ struct SNPBinomialWorker : public Worker
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}
 //' @param p Probability of a non-reference read
+//' @param threads RcppParallel workers. Default value is 1
 //' @return A numeric vector, one probability per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
-NumericVector snp_binomial_cpp_parallel(DataFrame& df_d, double p)
+NumericVector snp_binomial_cpp_parallel(DataFrame& df_d, double p,
+                                         int threads = 1)
 {
   int n = df_d.nrows();
 
@@ -68,7 +70,7 @@ NumericVector snp_binomial_cpp_parallel(DataFrame& df_d, double p)
   BaseCounts counts = read_base_counts(df_d);
   SNPBinomialWorker worker(counts.A, counts.C, counts.G, counts.T,
                            counts.reference, p, binom);
-  parallelFor(0, n, worker);
+  run_parallel(0, n, worker, threads);
 
   return binom;
 }

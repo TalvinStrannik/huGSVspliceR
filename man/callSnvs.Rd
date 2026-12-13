@@ -11,7 +11,8 @@ callSnvs(
   adjust = "BH",
   model = "log_reg",
   probability = FALSE,
-  file = NULL
+  file = NULL,
+  threads = 1L
 )
 }
 \arguments{
@@ -37,6 +38,9 @@ Used when \code{criteria = "ml"}. Default value is \code{"log_reg"}}
 
 \item{file}{Optional VCF path. \code{NULL}, the default, does not write
 a file}
+
+\item{threads}{Workers for the statistical callers and for classifier
+features. Default value is 1}
 }
 \value{
 A one-sample \code{RangedSummarizedExperiment}. The score is a
@@ -56,6 +60,9 @@ fraction, which is not a p-value.
 \code{adjust = "BH"} adds a Benjamini-Hochberg column \code{p_adjust}
 for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.
 Counting and the classifier are left unchanged.
+
+\code{threads} is the worker count for the statistical callers and for
+the features used by \code{criteria = "ml"}. The default is 1.
 
 \code{criteria = "ml"} scores \code{model}. The default \code{"log_reg"}
 is the bundled chromosome 22 logistic regression. A path, an

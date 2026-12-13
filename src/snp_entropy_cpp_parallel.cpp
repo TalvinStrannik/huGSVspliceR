@@ -101,11 +101,13 @@ struct SNPEntropyWorker : public Worker
 //'     \code{G} and \code{T}
 //' @param p_value If \code{TRUE}, return the chi-square p-value.
 //'     Default value is \code{FALSE}, which returns the entropy
+//' @param threads RcppParallel workers. Default value is 1
 //' @return A numeric vector, one value per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
-NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value = false)
+NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value = false,
+                                        int threads = 1)
 {
   int n = df_d.nrows();
   NumericVector results(n);
@@ -114,7 +116,7 @@ NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value = false)
 
   SNPEntropyWorker worker(counts.reference, counts.A, counts.C,
                            counts.G, counts.T, p_value, results, chi);
-  parallelFor(0, n, worker);
+  run_parallel(0, n, worker, threads);
 
   if (p_value) {
     for (int i = 0; i < n; ++i) {

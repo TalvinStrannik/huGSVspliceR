@@ -46,11 +46,12 @@
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}
+//' @param threads RcppParallel workers. Default value is 1
 //' @return A numeric vector, one fraction per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
-NumericVector snp_counting_cpp_parallel(DataFrame& df_d)
+NumericVector snp_counting_cpp_parallel(DataFrame& df_d, int threads = 1)
 {
   int n = df_d.nrows();
 
@@ -60,7 +61,7 @@ NumericVector snp_counting_cpp_parallel(DataFrame& df_d)
   SNPCounting snpCounting(counts.reference, counts.A, counts.C,
                           counts.G, counts.T, count);
 
-  parallelFor(0, n, snpCounting);
+  run_parallel(0, n, snpCounting, threads);
 
   return count;
 }

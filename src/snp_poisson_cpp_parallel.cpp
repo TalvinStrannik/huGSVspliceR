@@ -51,11 +51,13 @@
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}
 //' @param p Probability of a non-reference read
+//' @param threads RcppParallel workers. Default value is 1
 //' @return A numeric vector, one probability per row
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
-NumericVector snp_poisson_cpp_parallel(DataFrame& df_d, double p)
+NumericVector snp_poisson_cpp_parallel(DataFrame& df_d, double p,
+                                        int threads = 1)
 {
   int n = df_d.nrows();
 
@@ -65,8 +67,7 @@ NumericVector snp_poisson_cpp_parallel(DataFrame& df_d, double p)
   SNPPoissonWorker worker(counts.reference, counts.A, counts.C,
                           counts.G, counts.T, p, results);
 
-  // Parallel processing
-  parallelFor(0, n, worker);
+  run_parallel(0, n, worker, threads);
 
   return results;  // Returning the probability vector
 }

@@ -10,6 +10,6 @@ using namespace RcppParallel;
 // [[Rcpp::depends(RcppParallel)]]
 
 // Function to compute counting criterions for SNPs
-NumericVector snp_counting_cpp_parallel(DataFrame& df_d);
+NumericVector snp_counting_cpp_parallel(DataFrame& df_d, int threads);
 
 #endif // SNP_COUNTING_H

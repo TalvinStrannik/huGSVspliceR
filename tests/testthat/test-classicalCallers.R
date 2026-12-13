@@ -1,3 +1,16 @@
+test_that("one and two workers return the same entropy", {
+    counts <- data.frame(
+        reference = c("A", "A", "A"),
+        A = c(100L, 50L, 0L),
+        C = c(0L, 50L, 100L),
+        G = c(0L, 0L, 0L),
+        T = c(0L, 0L, 0L)
+    )
+    one <- huGSVspliceR:::snp_entropy_cpp_parallel(counts, TRUE, 1L)
+    two <- huGSVspliceR:::snp_entropy_cpp_parallel(counts, TRUE, 2L)
+    expect_equal(as.numeric(one), as.numeric(two))
+})
+
 test_that("fisher p-values are deterministic and match fisher.test", {
     counts <- data.frame(
         reference = c("A", "A", "A", "A"),

@@ -14,6 +14,9 @@
 #' for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.
 #' Counting and the classifier are left unchanged.
 #'
+#' \code{threads} is the worker count for the statistical callers and for
+#' the features used by \code{criteria = "ml"}. The default is 1.
+#'
 #' \code{criteria = "ml"} scores \code{model}. The default \code{"log_reg"}
 #' is the bundled chromosome 22 logistic regression. A path, an
 #' \code{SNPModel}, or a one-caller \code{SNPTrainResult} from SNPSimulatoR
@@ -41,6 +44,8 @@
 #'     \code{FALSE}
 #' @param file Optional VCF path. \code{NULL}, the default, does not write
 #'     a file
+#' @param threads Workers for the statistical callers and for classifier
+#'     features. Default value is 1
 #' @return A one-sample \code{RangedSummarizedExperiment}. The score is a
 #'     column of \code{rowData}
 #' @examples
@@ -55,7 +60,8 @@ callSnvs <- function(sites,
     adjust = "BH",
     model = "log_reg",
     probability = FALSE,
-    file = NULL) {
+    file = NULL,
+    threads = 1L) {
     if (missing(sites)) {
         stop(
             "sites is required. ",
@@ -65,14 +71,15 @@ callSnvs <- function(sites,
     criteria <- match.arg(criteria, SUPPORTED_CALLERS)
     adjust <- match.arg(adjust, c("BH", "none"))
     .checkRate(rate)
+    threads <- .checkThreads(threads)
     sites <- makeSiteTable(sites)
     if (criteria == "ml") {
-        scored <- .callWithModel(sites, model, probability)
+        scored <- .callWithModel(sites, model, probability, threads)
         .writeScoredVcf(scored, "ML_Prediction", file)
         return(scored)
     }
     table <- .tableFromSites(sites)
-    table[[criteria]] <- .runStatisticalTest(criteria, table, rate)
+    table[[criteria]] <- .runStatisticalTest(criteria, table, rate, threads)
     scored <- .asSites(table, sample = .sampleName(sites))
     scored <- .adjustCallerPValues(scored, criteria, adjust)
     .writeScoredVcf(scored, criteria, file)
@@ -98,24 +105,27 @@ callSnvs <- function(sites,
 #' @param criteria Test name
 #' @param counts Count table
 #' @param rate Substitution probability
+#' @param threads Worker count already checked by the caller
 #' @return A numeric vector
 #' @keywords internal
 #' @noRd
-.runStatisticalTest <- function(criteria, counts, rate) {
+.runStatisticalTest <- function(criteria, counts, rate, threads) {
     if (criteria == "entropy") {
-        return(snp_entropy_cpp_parallel(counts, p_value = TRUE))
+        return(snp_entropy_cpp_parallel(
+            counts, p_value = TRUE, threads = threads
+        ))
     }
     if (criteria == "binomial") {
-        return(snp_binomial_cpp_parallel(counts, rate))
+        return(snp_binomial_cpp_parallel(counts, rate, threads = threads))
     }
     if (criteria == "poisson") {
-        return(snp_poisson_cpp_parallel(counts, rate))
+        return(snp_poisson_cpp_parallel(counts, rate, threads = threads))
     }
     if (criteria == "fisher") {
-        return(snp_fisher_cpp_parallel(counts))
+        return(snp_fisher_cpp_parallel(counts, threads = threads))
     }
     if (criteria == "counting") {
-        return(snp_counting_cpp_parallel(counts))
+        return(snp_counting_cpp_parallel(counts, threads = threads))
     }
     stop("Unknown criterion: ", criteria)
 }

@@ -26,11 +26,12 @@ extract_features <- function(A, C, G, countT, refIndex, threads = 1L) {
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
 #' @param p Probability of a non-reference read
+#' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector, one probability per row
 #' @keywords internal
 #' @noRd
-snp_binomial_cpp_parallel <- function(df_d, p) {
-    .Call(`_huGSVspliceR_snp_binomial_cpp_parallel`, df_d, p)
+snp_binomial_cpp_parallel <- function(df_d, p, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_binomial_cpp_parallel`, df_d, p, threads)
 }
 
 #' Reference-read fraction at each site
@@ -40,11 +41,12 @@ snp_binomial_cpp_parallel <- function(df_d, p) {
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
+#' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector, one fraction per row
 #' @keywords internal
 #' @noRd
-snp_counting_cpp_parallel <- function(df_d) {
-    .Call(`_huGSVspliceR_snp_counting_cpp_parallel`, df_d)
+snp_counting_cpp_parallel <- function(df_d, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_counting_cpp_parallel`, df_d, threads)
 }
 
 #' Entropy of the base counts, or its chi-square p-value
@@ -59,11 +61,12 @@ snp_counting_cpp_parallel <- function(df_d) {
 #'     \code{G} and \code{T}
 #' @param p_value If \code{TRUE}, return the chi-square p-value.
 #'     Default value is \code{FALSE}, which returns the entropy
+#' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector, one value per row
 #' @keywords internal
 #' @noRd
-snp_entropy_cpp_parallel <- function(df_d, p_value = FALSE) {
-    .Call(`_huGSVspliceR_snp_entropy_cpp_parallel`, df_d, p_value)
+snp_entropy_cpp_parallel <- function(df_d, p_value = FALSE, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_entropy_cpp_parallel`, df_d, p_value, threads)
 }
 
 #' Two-sided Fisher p-value for the reference count
@@ -74,11 +77,12 @@ snp_entropy_cpp_parallel <- function(df_d, p_value = FALSE) {
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
+#' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector of p-values
 #' @keywords internal
 #' @noRd
-snp_fisher_cpp_parallel <- function(df_d) {
-    .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d)
+snp_fisher_cpp_parallel <- function(df_d, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d, threads)
 }
 
 #' Upper tail of the non-reference read count
@@ -89,10 +93,11 @@ snp_fisher_cpp_parallel <- function(df_d) {
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
 #' @param p Probability of a non-reference read
+#' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector, one probability per row
 #' @keywords internal
 #' @noRd
-snp_poisson_cpp_parallel <- function(df_d, p) {
-    .Call(`_huGSVspliceR_snp_poisson_cpp_parallel`, df_d, p)
+snp_poisson_cpp_parallel <- function(df_d, p, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_poisson_cpp_parallel`, df_d, p, threads)
 }
 

@@ -10,6 +10,7 @@ using namespace RcppParallel;
 // [[Rcpp::depends(RcppParallel)]]
 
 // Function to compute cumulative binomial probabilities for SNPs
-NumericVector snp_binomial_cpp_parallel(DataFrame& df_d, double p);
+NumericVector snp_binomial_cpp_parallel(DataFrame& df_d, double p,
+                                         int threads);
 
 #endif // SNP_BINOMIAL_H

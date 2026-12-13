@@ -215,10 +215,11 @@ loadSnvModel <- function(file) {
 #' @param sites A one-sample site table
 #' @param model An \code{SNPModel}
 #' @param probability Store the probability in \code{ML_Prediction} when TRUE
+#' @param threads Worker count already checked by the caller
 #' @return A site table with \code{ML_Probability} and \code{ML_Prediction}
 #' @keywords internal
 #' @noRd
-.callWithModel <- function(sites, model, probability) {
+.callWithModel <- function(sites, model, probability, threads) {
     model <- .resolveSnvModel(model)
     if (!is.logical(probability) || length(probability) != 1L ||
         is.na(probability)) {
@@ -231,7 +232,7 @@ loadSnvModel <- function(file) {
     }
     sample <- .sampleName(sites)
     table <- .tableFromSites(sites)
-    features <- .featuresFromTable(table, threads = 1L)
+    features <- .featuresFromTable(table, threads = threads)
     ok <- is.finite(features$x_sum_norm) & is.finite(features$total)
     if (!any(ok)) {
         stop("No sites have a finite coverage and allele fraction")

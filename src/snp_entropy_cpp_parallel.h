@@ -10,6 +10,7 @@ using namespace RcppParallel;
 // [[Rcpp::depends(RcppParallel)]]
 
 // Function to compute entropy for SNPs
-NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value);
+NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value,
+                                        int threads);
 
 #endif // SNP_ENTROPY_H

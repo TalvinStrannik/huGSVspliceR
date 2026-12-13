@@ -10,6 +10,6 @@ using namespace RcppParallel;
 // [[Rcpp::depends(RcppParallel)]]
 
 // Function to compute fisher for SNPs
-NumericVector snp_fisher_cpp_parallel(DataFrame& df_d);
+NumericVector snp_fisher_cpp_parallel(DataFrame& df_d, int threads);
 
 #endif // SNP_FISHER_H
