@@ -58,6 +58,24 @@ test_that("poisson is a Poisson tail and differs from binomial", {
     expect_equal(pois[1], 1)
 })
 
+test_that("a homozygous alternate matches the 50/50 entropy value", {
+    counts <- data.frame(
+        reference = c("A", "A", "A"),
+        A = c(100L, 50L, 0L),
+        C = c(0L, 50L, 100L),
+        G = c(0L, 0L, 0L),
+        T = c(0L, 0L, 0L)
+    )
+    got <- as.numeric(
+        huGSVspliceR:::snp_entropy_cpp_parallel(counts, p_value = TRUE)
+    )
+    expect_equal(got[1], 1)
+    expect_equal(got[3], got[2])
+    entropy <- -2 * 0.5 * log(0.5)
+    expected <- pchisq(2 * 100 * entropy, df = 3, lower.tail = FALSE)
+    expect_equal(got[3], expected, tolerance = 1e-8)
+})
+
 test_that("entropy p-values use the natural log and 3 degrees of freedom", {
     counts <- data.frame(
         reference = c("A", "A"),

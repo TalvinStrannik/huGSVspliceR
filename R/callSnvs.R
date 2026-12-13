@@ -4,7 +4,18 @@
 #' SNPSimulatoR.
 #'
 #' @details
-#' The default criterion is \code{entropy}. \code{binomial} is the upper
+#' The default criterion is \code{entropy}. When the reference base is
+#' not the most frequent base, half of that majority count is added to
+#' the reference before the entropy is calculated. The statistic is
+#' \code{2 * depth * entropy} on the natural log, and the reported value
+#' is the upper tail of a chi-square distribution with 3 degrees of
+#' freedom (Yatskou et al., 2023). A pure reference site stays near 1.
+#' A homozygous alternate allele is rewritten as an even mixture, so it
+#' receives the same value as a site split evenly between two bases.
+#' The chi-square tail ranks sites. A cutoff such as 0.05 does not
+#' estimate the false-positive rate of a sequencing-error model.
+#'
+#' \code{binomial} is the upper
 #' tail of a binomial count of non-reference reads. \code{poisson} is the
 #' upper tail of a Poisson count with mean \code{depth * rate}. Both use
 #' \code{rate} as the probability that one read does not match the

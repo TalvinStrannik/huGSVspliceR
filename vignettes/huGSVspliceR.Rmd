@@ -144,8 +144,14 @@ sites
 
 `callSnvs()` scores each row. `criteria` selects the score:
 
-- `entropy`, the default, is a tail probability from the base-count
-    entropy. A small value means the counts look unlike one base.
+- `entropy`, the default, moves half of the majority count onto the
+    reference when that base is not the reference, then computes
+    `2 * depth * entropy` on the natural log. The reported value is the
+    upper tail of a chi-square distribution with 3 degrees of freedom
+    (Yatskou et al., 2023). A homozygous alternate allele is rewritten
+    as an even mixture, so it receives the same value as a 50/50 site.
+    The chi-square tail ranks sites. A cutoff of 0.05 does not estimate
+    the false-positive rate of a sequencing-error model.
 - `binomial` is the upper tail of a binomial count of non-reference
     reads. `rate` is the probability that one read does not match the
     reference. The default `0.001` is that per-read probability.
@@ -173,10 +179,49 @@ sum(significant)
 head(SummarizedExperiment::rowData(called)[significant, ])
 ```
 
-Most counted sites match the reference, so their entropy p-value is 1.
-Twenty-seven sites stay below 0.05 after Benjamini-Hochberg correction
-across the window. At those positions about half the reads are not the
-reference base.
+Most counted sites match the reference, so their entropy value is 1.
+Twenty-seven sites stay below the rank cutoff 0.05 after
+Benjamini-Hochberg correction across the window. At those positions
+about half the reads are not the reference base.
+
+The chunk below draws 500 sites of depth 100 from a pure reference.
+Each read is substituted with probability 0.001. The printed fraction
+is how often the entropy value falls below 0.05. The three values after
+it are a pure reference, a 50/50 site and a homozygous alternate allele.
+The last two match, because the homozygous alternate allele is rewritten
+as an even mixture before the entropy is calculated.
+
+```{r entropy-null}
+set.seed(1)
+depth <- 100L
+n <- 500L
+err <- rbinom(n, depth, 0.001)
+pure <- makeSiteTable(data.frame(
+    position = paste0("chr1:", seq_len(n)),
+    reference = "A",
+    A = depth - err,
+    C = err,
+    G = 0L,
+    T = 0L,
+    stringsAsFactors = FALSE
+))
+nullEntropy <- SummarizedExperiment::rowData(
+    callSnvs(pure, criteria = "entropy", adjust = "none")
+)$entropy
+mean(nullEntropy < 0.05)
+hom <- makeSiteTable(data.frame(
+    position = paste0("chr1:", seq_len(3)),
+    reference = "A",
+    A = c(100L, 50L, 0L),
+    C = c(0L, 50L, 100L),
+    G = 0L,
+    T = 0L,
+    stringsAsFactors = FALSE
+))
+SummarizedExperiment::rowData(
+    callSnvs(hom, criteria = "entropy", adjust = "none")
+)$entropy
+```
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
