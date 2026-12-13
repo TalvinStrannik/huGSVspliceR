@@ -44,7 +44,7 @@ SNPSimulatoR.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">callSnvs</span><span class="op">(</span></span>
 <span>  <span class="va">sites</span>,</span>
-<span>  criteria <span class="op">=</span> <span class="st">"entropy"</span>,</span>
+<span>  criteria <span class="op">=</span> <span class="st">"binomial"</span>,</span>
 <span>  rate <span class="op">=</span> <span class="va">DEFAULT_RATE</span>,</span>
 <span>  adjust <span class="op">=</span> <span class="st">"BH"</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"log_reg"</span>,</span>
@@ -65,14 +65,15 @@ columns</p></dd>
 
 
 <dt id="arg-criteria">criteria<a class="anchor" aria-label="anchor" href="#arg-criteria"></a></dt>
-<dd><p>One of <code>entropy</code>, <code>binomial</code>, <code>poisson</code>,
-<code>fisher</code>, <code>counting</code> and <code>ml</code>. Default value is
-<code>entropy</code></p></dd>
+<dd><p>One of <code>binomial</code>, <code>poisson</code>, <code>fisher</code>,
+<code>entropy</code>, <code>counting</code> and <code>ml</code>. Default value is
+<code>binomial</code></p></dd>
 
 
 <dt id="arg-rate">rate<a class="anchor" aria-label="anchor" href="#arg-rate"></a></dt>
 <dd><p>Per-read probability of a non-reference base, used by
-<code>binomial</code> and <code>poisson</code>. Default value is 0.001</p></dd>
+<code>binomial</code>, <code>poisson</code> and <code>fisher</code>. Default value
+is 0.001</p></dd>
 
 
 <dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
@@ -107,28 +108,37 @@ column of <code>rowData</code></p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The default criterion is <code>entropy</code>. When the reference base is
-not the most frequent base, half of that majority count is added to
-the reference before the entropy is calculated. The statistic is
-<code>2 * depth * entropy</code> on the natural log, and the reported value
-is the upper tail of a chi-square distribution with 3 degrees of
-freedom (Yatskou et al., 2023). A pure reference site stays near 1.
-A homozygous alternate allele is rewritten as an even mixture, so it
-receives the same value as a site split evenly between two bases.
-The chi-square tail ranks sites. A cutoff such as 0.05 does not
-estimate the false-positive rate of a sequencing-error model.</p>
-<p><code>binomial</code> is the upper tail of a binomial count of non-reference
-reads. <code>poisson</code> is the upper tail of a Poisson count with mean
-<code>depth * rate</code>. Both use <code>rate</code> as the probability that one
-read does not match the reference. The default <code>0.001</code> is that
-per-read probability.</p>
-<p><code>fisher</code> is a two-sided Fisher exact test. The sample row is
-the alternate count and the reference count. The control row is
-<code>0</code> and the depth, a second sample of the same depth with no
-alternate read. A non-reference read is evidence against that null.
-<code>rate</code> is not used. The binomial tail is the caller that places
-a per-read error probability in the null.
-<code>counting</code> stores the reference-read fraction, which is not a
+    <p>The default criterion is <code>binomial</code>, the exact binomial test of
+the non-reference count. The null is <code>Binomial(depth, rate)</code> and
+the reported value is the upper tail, the same probability as
+<code>binom.test</code> with <code>alternative = "greater"</code>.</p>
+<p><code>poisson</code> is the exact Poisson test of that count. The null mean
+is <code>depth * rate</code>. The reported value is the upper tail, the same
+probability as <code>poisson.test</code> with <code>alternative = "greater"</code>.</p>
+<p><code>fisher</code> is a one-sided Fisher exact test of the same count
+against <code>rate</code>. The sample row is the alternate count and the
+reference count. The control row is an integer error sample whose
+alternate fraction is <code>rate</code>. Its depth is the smallest multiple
+of the nearest integer to <code>1/rate</code> that is at least the site
+depth, and its alternate count is the nearest integer to
+<code>control depth * rate</code>. For the default rate <code>0.001</code> that
+multiple is 1000, so a site of depth 100 is compared with 1 alternate
+read and 999 reference reads. The reported value is the upper tail,
+the same probability as <code>fisher.test</code> with
+<code>alternative = "greater"</code>. A site with no alternate read returns 1.</p>
+<p>All three use <code>rate</code> as the probability that one read does not
+match the reference. The default <code>0.001</code> is that per-read
+probability.</p>
+<p><code>entropy</code> is the Shannon entropy of the A, C, G and T fractions,
+on the natural log. The statistic is <code>2 * depth * entropy</code>, and
+the reported value is the upper tail of a chi-square distribution
+with 4 degrees of freedom, one per base (Yatskou et al., 2023). The
+reference distribution is a single base. A homozygous reference site
+and a homozygous alternate site both have entropy 0 and a value of 1.
+A site split across bases has a larger statistic and a smaller value.
+The chi-square tail ranks that mixture. A cutoff such as 0.05 does
+not estimate the false-positive rate of a sequencing-error model.</p>
+<p><code>counting</code> stores the reference-read fraction, which is not a
 p-value.</p>
 <p><code>adjust = "BH"</code> adds a Benjamini-Hochberg column <code>p_adjust</code>
 for <code>entropy</code>, <code>binomial</code>, <code>fisher</code> and <code>poisson</code>.
@@ -151,13 +161,13 @@ helpers. This function itself sees nucleotide counts.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="makeSiteTable.html">makeSiteTable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="st">"extdata"</span>, <span class="st">"test_pileup.csv"</span>, package <span class="op">=</span> <span class="st">"huGSVspliceR"</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">callSnvs</span><span class="op">(</span><span class="va">counts</span>, criteria <span class="op">=</span> <span class="st">"entropy"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">callSnvs</span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> class: RangedSummarizedExperiment </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dim: 3 1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> metadata(0):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> assays(4): A C G T</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rownames(3): chr1:100 chr1:200 chr1:300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> rowData names(3): reference entropy p_adjust</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rowData names(3): reference binomial p_adjust</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> colnames(1): sample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> colData names(0):</span>
 </code></pre></div>

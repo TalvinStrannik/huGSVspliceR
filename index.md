@@ -2,7 +2,7 @@
 
 `huGSVspliceR` calls single-nucleotide variants from A, C, G and T base
 counts and reports how those variants change annotated splice sites. The
-default caller is an entropy test. A classifier saved by
+default caller is a binomial test. A classifier saved by
 [SNPSimulatoR](https://github.com/TalvinStrannik/SNPSimulatoR) can be
 loaded and used for calling. MaxEntScan scores are computed by `VarCon`.
 
@@ -28,7 +28,7 @@ BiocManager::install("TalvinStrannik/huGSVspliceR")
 
 ## Example
 
-This example calls entropy p-values on the bundled count table. The
+This example calls binomial p-values on the bundled count table. The
 package vignette is the user’s manual.
 
 ``` r
@@ -37,7 +37,7 @@ library("huGSVspliceR")
 sites <- makeSiteTable(system.file(
     "extdata", "na12878_chr22.csv", package = "huGSVspliceR"
 ))
-called <- callSnvs(sites, criteria = "entropy", adjust = "BH")
+called <- callSnvs(sites, adjust = "BH")
 head(SummarizedExperiment::rowData(called))
 ```
 

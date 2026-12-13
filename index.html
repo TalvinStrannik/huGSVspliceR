@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Call SNVs from Base Counts and Score Splice Sites">
-<meta name="description" content="Calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses an entropy test by default, with binomial, Poisson, Fisher and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
-<meta property="og:description" content="Calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses an entropy test by default, with binomial, Poisson, Fisher and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
+<meta name="description" content="Calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses a binomial test by default, with Poisson, Fisher, entropy and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
+<meta property="og:description" content="Calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses a binomial test by default, with Poisson, Fisher, entropy and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,7 +50,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><code>huGSVspliceR</code> calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. The default caller is an entropy test. A classifier saved by <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link">SNPSimulatoR</a> can be loaded and used for calling. MaxEntScan scores are computed by <code>VarCon</code>.</p>
+<p><code>huGSVspliceR</code> calls single-nucleotide variants from A, C, G and T base counts and reports how those variants change annotated splice sites. The default caller is a binomial test. A classifier saved by <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link">SNPSimulatoR</a> can be loaded and used for calling. MaxEntScan scores are computed by <code>VarCon</code>.</p>
 <p>Read trimming, alignment, GATK preprocessing and the wider annotation helpers are in <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <div class="section level2">
 <h2 id="installation-instructions">Installation instructions<a class="anchor" aria-label="anchor" href="#installation-instructions"></a>
@@ -66,13 +66,13 @@
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
-<p>This example calls entropy p-values on the bundled count table. The package vignette is the user’s manual.</p>
+<p>This example calls binomial p-values on the bundled count table. The package vignette is the user’s manual.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/TalvinStrannik/huGSVspliceR" class="external-link">"huGSVspliceR"</a></span><span class="op">)</span></span>
 <span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/makeSiteTable.html">makeSiteTable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>    <span class="st">"extdata"</span>, <span class="st">"na12878_chr22.csv"</span>, package <span class="op">=</span> <span class="st">"huGSVspliceR"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">called</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/callSnvs.html">callSnvs</a></span><span class="op">(</span><span class="va">sites</span>, criteria <span class="op">=</span> <span class="st">"entropy"</span>, adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
+<span><span class="va">called</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/callSnvs.html">callSnvs</a></span><span class="op">(</span><span class="va">sites</span>, adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

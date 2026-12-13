@@ -65,7 +65,7 @@ Mikalai M. Yatskou, Viktor V. Skakun</h4>
       <p class="abstract">Abstract</p>
       <p>huGSVspliceR calls single-nucleotide variants from A, C, G and
       T coverage and reports how those variants change annotated splice
-      sites. The default test is entropy. Binomial, Poisson, Fisher and
+      sites. The default test is binomial. Poisson, Fisher, entropy and
       the reference-read fraction are alternatives. Splice sites come
       from exons or from exon-exon junctions. Each overlapping variant
       is scored by the change in MaxEntScan strength.</p>
@@ -87,10 +87,10 @@ and after the base is written in. On the consensus donor
 <code>CAGGTAAGT</code> the reference score is 10.86. The same model on
 <code>CACGTAAGT</code> returns the score after the third base changes,
 and <code>delta</code> is the difference. <code><a href="../reference/callSnvs.html">callSnvs()</a></code>
-chooses the base that is written into the site. Binomial, Poisson,
-Fisher and the bundled logistic regression are further ways to make that
-choice. Read trimming, alignment and GATK stay in the companion package
-<a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
+chooses the base that is written into the site. The default is a
+binomial test of the non-reference count. Poisson, Fisher, entropy and
+the bundled logistic regression are further ways to make that choice.
+Read trimming, alignment and GATK stay in the companion package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <p>The package is aimed at human whole-genome or targeted DNA
 sequencing. The default reference is
 <code>BSgenome.Hsapiens.UCSC.hg38</code>. Another genome can be passed
@@ -213,30 +213,42 @@ is stored as the column name.</p>
 selects the score:</p>
 <ul>
 <li>
-<code>entropy</code>, the default, moves half of the majority count
-onto the reference when that base is not the reference, then computes
-<code>2 * depth * entropy</code> on the natural log. The reported value
-is the upper tail of a chi-square distribution with 3 degrees of freedom
-(Yatskou et al., 2023). A homozygous alternate allele is rewritten as an
-even mixture, so it receives the same value as a 50/50 site. The
-chi-square tail ranks sites. A cutoff of 0.05 does not estimate the
-false-positive rate of a sequencing-error model.</li>
+<code>binomial</code>, the default, is the exact binomial test of
+the non-reference count. The null is <code>Binomial(depth, rate)</code>
+and the reported value is the upper tail, the same probability as
+<code>binom.test</code> with <code>alternative = "greater"</code>.</li>
 <li>
-<code>binomial</code> is the upper tail of a binomial count of
-non-reference reads. <code>rate</code> is the probability that one read
+<code>poisson</code> is the exact Poisson test of that count. The
+null mean is <code>depth * rate</code>. The reported value is the upper
+tail, the same probability as <code>poisson.test</code> with
+<code>alternative = "greater"</code>.</li>
+<li>
+<code>fisher</code> is a one-sided Fisher exact test of the same
+count against <code>rate</code>. The sample row is the alternate count
+and the reference count. The control row is an integer error sample
+whose alternate fraction is <code>rate</code>. Its depth is the smallest
+multiple of the nearest integer to <code>1/rate</code> that is at least
+the site depth, and its alternate count is the nearest integer to
+<code>control depth * rate</code>. For the default rate
+<code>0.001</code> that multiple is 1000, so a site of depth 100 is
+compared with 1 alternate read and 999 reference reads. The reported
+value is the upper tail, the same probability as
+<code>fisher.test</code> with <code>alternative = "greater"</code>. A
+site with no alternate read returns 1.</li>
+<li>All three use <code>rate</code> as the probability that one read
 does not match the reference. The default <code>0.001</code> is that
 per-read probability.</li>
 <li>
-<code>poisson</code> is the upper tail of a Poisson count whose mean
-is <code>depth * rate</code>. It uses the same per-read rate and is not
-the binomial tail.</li>
-<li>
-<code>fisher</code> is a two-sided exact test. The sample row is the
-alternate count and the reference count. The control row is
-<code>0</code> and the depth, a second sample of the same depth with no
-alternate read. A non-reference read is evidence against that null.
-<code>rate</code> is not used. The binomial tail is the caller that
-places a per-read error probability in the null.</li>
+<code>entropy</code> is the Shannon entropy of the A, C, G and T
+fractions, on the natural log. The statistic is
+<code>2 * depth * entropy</code>. The reported value is the upper tail
+of a chi-square distribution with 4 degrees of freedom, one per base
+(Yatskou et al., 2023). The reference distribution is a single base. A
+homozygous reference site and a homozygous alternate site both have
+entropy 0 and a value of 1. A 50/50 site has a larger statistic and a
+smaller value. The chi-square tail ranks that mixture. A cutoff of 0.05
+does not estimate the false-positive rate of a sequencing-error
+model.</li>
 <li>
 <code>counting</code> stores the fraction of reads that match the
 reference. It is not a p-value.</li>
@@ -256,27 +268,27 @@ way.</p>
 <span>    <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span><span class="op">$</span><span class="va">p_adjust</span></span>
 <span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">significant</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 27</span></span>
+<span><span class="co">#&gt; [1] 26</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span><span class="op">[</span><span class="va">significant</span>, <span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; DataFrame with 6 rows and 3 columns</span></span>
 <span><span class="co">#&gt;                     reference     entropy    p_adjust</span></span>
 <span><span class="co">#&gt;                &lt;DNAStringSet&gt;   &lt;numeric&gt;   &lt;numeric&gt;</span></span>
-<span><span class="co">#&gt; chr22:17038630              G 4.08921e-29 2.20408e-26</span></span>
-<span><span class="co">#&gt; chr22:17038631              T 2.21403e-04 4.97235e-03</span></span>
-<span><span class="co">#&gt; chr22:17038636              G 2.64839e-26 7.13741e-24</span></span>
-<span><span class="co">#&gt; chr22:17038638              G 1.24513e-25 2.23709e-23</span></span>
-<span><span class="co">#&gt; chr22:17038642              G 1.35432e-12 1.45996e-10</span></span>
-<span><span class="co">#&gt; chr22:17038646              C 2.95598e-19 3.98319e-17</span></span></code></pre></div>
+<span><span class="co">#&gt; chr22:17038630              G 3.00167e-28 1.61790e-25</span></span>
+<span><span class="co">#&gt; chr22:17038631              T 6.43120e-04 1.38657e-02</span></span>
+<span><span class="co">#&gt; chr22:17038636              G 1.84931e-25 4.98390e-23</span></span>
+<span><span class="co">#&gt; chr22:17038638              G 8.58452e-25 1.54235e-22</span></span>
+<span><span class="co">#&gt; chr22:17038642              G 6.59143e-12 4.44098e-10</span></span>
+<span><span class="co">#&gt; chr22:17038646              C 9.28201e-23 1.25075e-20</span></span></code></pre></div>
 <p>Most counted sites match the reference, so their entropy value is 1.
-Twenty-seven sites stay below the rank cutoff 0.05 after
+Twenty-six sites stay below the rank cutoff 0.05 after
 Benjamini-Hochberg correction across the window. At those positions
 about half the reads are not the reference base.</p>
 <p>The chunk below draws 500 sites of depth 100 from a pure reference.
 Each read is substituted with probability 0.001. The printed fraction is
 how often the entropy value falls below 0.05. The three values after it
 are a pure reference, a 50/50 site and a homozygous alternate allele.
-The last two match, because the homozygous alternate allele is rewritten
-as an even mixture before the entropy is calculated.</p>
+The first and the third are 1, because each of those sites is a single
+base. The middle value is the 50/50 mixture.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">depth</span> <span class="op">&lt;-</span> <span class="fl">100L</span></span>
@@ -308,7 +320,7 @@ as an even mixture before the entropy is calculated.</p>
 <span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/callSnvs.html">callSnvs</a></span><span class="op">(</span><span class="va">hom</span>, criteria <span class="op">=</span> <span class="st">"entropy"</span>, adjust <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">$</span><span class="va">entropy</span></span>
-<span><span class="co">#&gt; [1] 1.000000e+00 7.463934e-30 7.463934e-30</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1.000000e+00 5.546853e-29 1.000000e+00</span></span></code></pre></div>
 <p><code>criteria = "ml"</code> uses a logistic regression saved by
 SNPSimulatoR. <code>model = "log_reg"</code> is the default. It loads
 <code>inst/extdata/log_reg.rds</code>, fitted on NA12878 chromosome 22
@@ -422,7 +434,7 @@ single-nucleotide, so that row is empty and is left out below.</p>
 <span>    nPositions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">[</span><span class="st">"SNVs"</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;      TP FP FN  TN Precision Recall     F1   MCC</span></span>
-<span><span class="co">#&gt; SNVs 24  3  3 509    0.8889 0.8889 0.8889 0.883</span></span></code></pre></div>
+<span><span class="co">#&gt; SNVs 24  2  3 510    0.9231 0.8889 0.9057 0.901</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="splice-sites">Splice sites<a class="anchor" aria-label="anchor" href="#splice-sites"></a>

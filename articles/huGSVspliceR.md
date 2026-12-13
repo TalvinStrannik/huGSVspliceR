@@ -4,7 +4,7 @@ Abstract
 
 huGSVspliceR calls single-nucleotide variants from A, C, G and T
 coverage and reports how those variants change annotated splice sites.
-The default test is entropy. Binomial, Poisson, Fisher and the
+The default test is binomial. Poisson, Fisher, entropy and the
 reference-read fraction are alternatives. Splice sites come from exons
 or from exon-exon junctions. Each overlapping variant is scored by the
 change in MaxEntScan strength.
@@ -26,9 +26,10 @@ and after the base is written in. On the consensus donor `CAGGTAAGT` the
 reference score is 10.86. The same model on `CACGTAAGT` returns the
 score after the third base changes, and `delta` is the difference.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-chooses the base that is written into the site. Binomial, Poisson,
-Fisher and the bundled logistic regression are further ways to make that
-choice. Read trimming, alignment and GATK stay in the companion package
+chooses the base that is written into the site. The default is a
+binomial test of the non-reference count. Poisson, Fisher, entropy and
+the bundled logistic regression are further ways to make that choice.
+Read trimming, alignment and GATK stay in the companion package
 [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
 
 The package is aimed at human whole-genome or targeted DNA sequencing.
@@ -158,26 +159,34 @@ sites
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 scores each row. `criteria` selects the score:
 
-- `entropy`, the default, moves half of the majority count onto the
-  reference when that base is not the reference, then computes
-  `2 * depth * entropy` on the natural log. The reported value is the
-  upper tail of a chi-square distribution with 3 degrees of freedom
-  (Yatskou et al., 2023). A homozygous alternate allele is rewritten as
-  an even mixture, so it receives the same value as a 50/50 site. The
-  chi-square tail ranks sites. A cutoff of 0.05 does not estimate the
+- `binomial`, the default, is the exact binomial test of the
+  non-reference count. The null is `Binomial(depth, rate)` and the
+  reported value is the upper tail, the same probability as `binom.test`
+  with `alternative = "greater"`.
+- `poisson` is the exact Poisson test of that count. The null mean is
+  `depth * rate`. The reported value is the upper tail, the same
+  probability as `poisson.test` with `alternative = "greater"`.
+- `fisher` is a one-sided Fisher exact test of the same count against
+  `rate`. The sample row is the alternate count and the reference count.
+  The control row is an integer error sample whose alternate fraction is
+  `rate`. Its depth is the smallest multiple of the nearest integer to
+  `1/rate` that is at least the site depth, and its alternate count is
+  the nearest integer to `control depth * rate`. For the default rate
+  `0.001` that multiple is 1000, so a site of depth 100 is compared with
+  1 alternate read and 999 reference reads. The reported value is the
+  upper tail, the same probability as `fisher.test` with
+  `alternative = "greater"`. A site with no alternate read returns 1.
+- All three use `rate` as the probability that one read does not match
+  the reference. The default `0.001` is that per-read probability.
+- `entropy` is the Shannon entropy of the A, C, G and T fractions, on
+  the natural log. The statistic is `2 * depth * entropy`. The reported
+  value is the upper tail of a chi-square distribution with 4 degrees of
+  freedom, one per base (Yatskou et al., 2023). The reference
+  distribution is a single base. A homozygous reference site and a
+  homozygous alternate site both have entropy 0 and a value of 1. A
+  50/50 site has a larger statistic and a smaller value. The chi-square
+  tail ranks that mixture. A cutoff of 0.05 does not estimate the
   false-positive rate of a sequencing-error model.
-- `binomial` is the upper tail of a binomial count of non-reference
-  reads. `rate` is the probability that one read does not match the
-  reference. The default `0.001` is that per-read probability.
-- `poisson` is the upper tail of a Poisson count whose mean is
-  `depth * rate`. It uses the same per-read rate and is not the binomial
-  tail.
-- `fisher` is a two-sided exact test. The sample row is the alternate
-  count and the reference count. The control row is `0` and the depth, a
-  second sample of the same depth with no alternate read. A
-  non-reference read is evidence against that null. `rate` is not used.
-  The binomial tail is the caller that places a per-read error
-  probability in the null.
 - `counting` stores the fraction of reads that match the reference. It
   is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
@@ -195,21 +204,21 @@ significant <- as.vector(
     SummarizedExperiment::rowData(called)$p_adjust
 ) < 0.05
 sum(significant)
-#> [1] 27
+#> [1] 26
 head(SummarizedExperiment::rowData(called)[significant, ])
 #> DataFrame with 6 rows and 3 columns
 #>                     reference     entropy    p_adjust
 #>                <DNAStringSet>   <numeric>   <numeric>
-#> chr22:17038630              G 4.08921e-29 2.20408e-26
-#> chr22:17038631              T 2.21403e-04 4.97235e-03
-#> chr22:17038636              G 2.64839e-26 7.13741e-24
-#> chr22:17038638              G 1.24513e-25 2.23709e-23
-#> chr22:17038642              G 1.35432e-12 1.45996e-10
-#> chr22:17038646              C 2.95598e-19 3.98319e-17
+#> chr22:17038630              G 3.00167e-28 1.61790e-25
+#> chr22:17038631              T 6.43120e-04 1.38657e-02
+#> chr22:17038636              G 1.84931e-25 4.98390e-23
+#> chr22:17038638              G 8.58452e-25 1.54235e-22
+#> chr22:17038642              G 6.59143e-12 4.44098e-10
+#> chr22:17038646              C 9.28201e-23 1.25075e-20
 ```
 
 Most counted sites match the reference, so their entropy value is 1.
-Twenty-seven sites stay below the rank cutoff 0.05 after
+Twenty-six sites stay below the rank cutoff 0.05 after
 Benjamini-Hochberg correction across the window. At those positions
 about half the reads are not the reference base.
 
@@ -217,8 +226,8 @@ The chunk below draws 500 sites of depth 100 from a pure reference. Each
 read is substituted with probability 0.001. The printed fraction is how
 often the entropy value falls below 0.05. The three values after it are
 a pure reference, a 50/50 site and a homozygous alternate allele. The
-last two match, because the homozygous alternate allele is rewritten as
-an even mixture before the entropy is calculated.
+first and the third are 1, because each of those sites is a single base.
+The middle value is the 50/50 mixture.
 
 ``` r
 
@@ -252,7 +261,7 @@ hom <- makeSiteTable(data.frame(
 SummarizedExperiment::rowData(
     callSnvs(hom, criteria = "entropy", adjust = "none")
 )$entropy
-#> [1] 1.000000e+00 7.463934e-30 7.463934e-30
+#> [1] 1.000000e+00 5.546853e-29 1.000000e+00
 ```
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
@@ -376,7 +385,7 @@ benchmarkVariants(
     nPositions = nrow(called)
 )["SNVs", ]
 #>      TP FP FN  TN Precision Recall     F1   MCC
-#> SNVs 24  3  3 509    0.8889 0.8889 0.8889 0.883
+#> SNVs 24  2  3 510    0.9231 0.8889 0.9057 0.901
 ```
 
 ## Splice sites

@@ -8,7 +8,7 @@ SNPSimulatoR.
 ``` r
 callSnvs(
   sites,
-  criteria = "entropy",
+  criteria = "binomial",
   rate = DEFAULT_RATE,
   adjust = "BH",
   model = "log_reg",
@@ -27,13 +27,13 @@ callSnvs(
 
 - criteria:
 
-  One of `entropy`, `binomial`, `poisson`, `fisher`, `counting` and
-  `ml`. Default value is `entropy`
+  One of `binomial`, `poisson`, `fisher`, `entropy`, `counting` and
+  `ml`. Default value is `binomial`
 
 - rate:
 
-  Per-read probability of a non-reference base, used by `binomial` and
-  `poisson`. Default value is 0.001
+  Per-read probability of a non-reference base, used by `binomial`,
+  `poisson` and `fisher`. Default value is 0.001
 
 - adjust:
 
@@ -65,29 +65,40 @@ A one-sample `RangedSummarizedExperiment`. The score is a column of
 
 ## Details
 
-The default criterion is `entropy`. When the reference base is not the
-most frequent base, half of that majority count is added to the
-reference before the entropy is calculated. The statistic is
-`2 * depth * entropy` on the natural log, and the reported value is the
-upper tail of a chi-square distribution with 3 degrees of freedom
-(Yatskou et al., 2023). A pure reference site stays near 1. A homozygous
-alternate allele is rewritten as an even mixture, so it receives the
-same value as a site split evenly between two bases. The chi-square tail
-ranks sites. A cutoff such as 0.05 does not estimate the false-positive
-rate of a sequencing-error model.
+The default criterion is `binomial`, the exact binomial test of the
+non-reference count. The null is `Binomial(depth, rate)` and the
+reported value is the upper tail, the same probability as `binom.test`
+with `alternative = "greater"`.
 
-`binomial` is the upper tail of a binomial count of non-reference reads.
-`poisson` is the upper tail of a Poisson count with mean `depth * rate`.
-Both use `rate` as the probability that one read does not match the
+`poisson` is the exact Poisson test of that count. The null mean is
+`depth * rate`. The reported value is the upper tail, the same
+probability as `poisson.test` with `alternative = "greater"`.
+
+`fisher` is a one-sided Fisher exact test of the same count against
+`rate`. The sample row is the alternate count and the reference count.
+The control row is an integer error sample whose alternate fraction is
+`rate`. Its depth is the smallest multiple of the nearest integer to
+`1/rate` that is at least the site depth, and its alternate count is the
+nearest integer to `control depth * rate`. For the default rate `0.001`
+that multiple is 1000, so a site of depth 100 is compared with 1
+alternate read and 999 reference reads. The reported value is the upper
+tail, the same probability as `fisher.test` with
+`alternative = "greater"`. A site with no alternate read returns 1.
+
+All three use `rate` as the probability that one read does not match the
 reference. The default `0.001` is that per-read probability.
 
-`fisher` is a two-sided Fisher exact test. The sample row is the
-alternate count and the reference count. The control row is `0` and the
-depth, a second sample of the same depth with no alternate read. A
-non-reference read is evidence against that null. `rate` is not used.
-The binomial tail is the caller that places a per-read error probability
-in the null. `counting` stores the reference-read fraction, which is not
-a p-value.
+`entropy` is the Shannon entropy of the A, C, G and T fractions, on the
+natural log. The statistic is `2 * depth * entropy`, and the reported
+value is the upper tail of a chi-square distribution with 4 degrees of
+freedom, one per base (Yatskou et al., 2023). The reference distribution
+is a single base. A homozygous reference site and a homozygous alternate
+site both have entropy 0 and a value of 1. A site split across bases has
+a larger statistic and a smaller value. The chi-square tail ranks that
+mixture. A cutoff such as 0.05 does not estimate the false-positive rate
+of a sequencing-error model.
+
+`counting` stores the reference-read fraction, which is not a p-value.
 
 `adjust = "BH"` adds a Benjamini-Hochberg column `p_adjust` for
 `entropy`, `binomial`, `fisher` and `poisson`. Counting and the
@@ -112,13 +123,13 @@ helpers. This function itself sees nucleotide counts.
 counts <- makeSiteTable(system.file(
     "extdata", "test_pileup.csv", package = "huGSVspliceR"
 ))
-callSnvs(counts, criteria = "entropy")
+callSnvs(counts)
 #> class: RangedSummarizedExperiment 
 #> dim: 3 1 
 #> metadata(0):
 #> assays(4): A C G T
 #> rownames(3): chr1:100 chr1:200 chr1:300
-#> rowData names(3): reference entropy p_adjust
+#> rowData names(3): reference binomial p_adjust
 #> colnames(1): sample
 #> colData names(0):
 ```
