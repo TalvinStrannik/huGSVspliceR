@@ -34,19 +34,25 @@ The huGSVspliceR package is version 0.99.0, and the structure of its functions
 may still change. Please report potential bugs and incompatibilities to
 [denisiussarnatski\@gmail.com](mailto:denisiussarnatski@gmail.com){.email}.
 
-The package is aimed at human whole-genome or targeted DNA sequencing.
-It counts A, C, G and T, calls single-nucleotide variants, and links each
-call to the splice sites it overlaps. The number reported for a splice
-site is the MaxEntScan score of the reference sequence and of the same
-sequence after the called allele is written in. The difference is the
-effect of the variant. The default reference is
-`BSgenome.Hsapiens.UCSC.hg38`. Another genome can be passed as a
-`BSgenome` or as a `DNAStringSet`. `canonicalOnly = TRUE` keeps
-chromosomes 1-22, X, Y, M and MT.
+# Why this package
 
-Read trimming, alignment, GATK preprocessing, dbSNP annotation and
-building a GTF are in the companion package
+VariantAnnotation stores variants, Rsamtools piles up reads,
+VariantTools and deepSNV call variants, and VarCon scores a donor or
+an acceptor with MaxEntScan. huGSVspliceR joins a called base to the
+splice site it overlaps and reports the MaxEntScan score of that site
+before and after the base is written in. On the consensus donor
+`CAGGTAAGT` the reference score is 10.86. The same model on
+`CACGTAAGT` returns the score after the third base changes, and
+`delta` is the difference. `callSnvs()` chooses the base that is
+written into the site. Binomial, Poisson, Fisher and the bundled
+logistic regression are further ways to make that choice. Read
+trimming, alignment and GATK stay in the companion package
 [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
+
+The package is aimed at human whole-genome or targeted DNA sequencing.
+The default reference is `BSgenome.Hsapiens.UCSC.hg38`. Another genome
+can be passed as a `BSgenome` or as a `DNAStringSet`.
+`canonicalOnly = TRUE` keeps chromosomes 1-22, X, Y, M and MT.
 
 Each function returns its result. A file is written only when `file` is
 set. A path is given in full. A `BamFile`, a site table, a `GRanges`, a
