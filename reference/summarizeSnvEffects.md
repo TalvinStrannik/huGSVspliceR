@@ -44,7 +44,9 @@ is only the default elsewhere. The numeric score is calculated by
 
 ``` r
 if (requireNamespace("VarCon", quietly = TRUE)) {
-    genome <- Biostrings::DNAStringSet(c(chr1 = paste(rep("A", 30), collapse = "")))
+    genome <- Biostrings::DNAStringSet(
+        c(chr1 = paste(rep("A", 30), collapse = ""))
+    )
     Biostrings::subseq(genome, start = 10, width = 9) <- "CAGGTAAGT"
     sites <- GenomicRanges::GRanges("chr1:10-18:+")
     vcf <- exportSnvsToVcf(makeSiteTable(data.frame(
