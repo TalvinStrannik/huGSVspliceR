@@ -11,7 +11,7 @@ variants change annotated splice sites.
 }
 \details{
 huGSVspliceR counts A, C, G and T from a BAM file, calls SNVs with an
-entropy test or an alternative statistical criterion, and scores the
+binomial test or an alternative statistical criterion, and scores the
 overlapping splice sites with the MaxEntScan implementation in VarCon.
 A classifier saved by SNPSimulatoR can be used in place of the
 statistical test. Read trimming, alignment and GATK preprocessing live

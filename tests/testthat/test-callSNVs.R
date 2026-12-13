@@ -39,6 +39,21 @@ run_table_caller <- function(criteria, output, model = "log_reg",
     td
 }
 
+test_that("callSnvs defaults to the binomial test", {
+    fr <- system.file("extdata", "test_pileup.csv", package = "huGSVspliceR")
+    skip_if(fr == "", "test pileup not available")
+    sites <- makeSiteTable(fr)
+    default <- callSnvs(sites, adjust = "none")
+    named <- callSnvs(sites, criteria = "binomial", adjust = "none")
+    cols <- colnames(SummarizedExperiment::rowData(default))
+    expect_true("binomial" %in% cols)
+    expect_false("entropy" %in% cols)
+    expect_equal(
+        SummarizedExperiment::rowData(default)$binomial,
+        SummarizedExperiment::rowData(named)$binomial
+    )
+})
+
 test_that("callSNVs fisher records the three pileup sites", {
     fr <- system.file("extdata", "test_pileup.csv", package = "huGSVspliceR")
     skip_if(fr == "", "test pileup not available")

@@ -24,8 +24,8 @@ Authors@R:
     )
 Description: Calls single-nucleotide variants from A, C, G and T base
     counts and reports how those variants change annotated splice sites.
-    Counting accepts a BAM file or a prepared site table. Calling uses an
-    entropy test by default, with binomial, Poisson, Fisher and reference
+    Counting accepts a BAM file or a prepared site table. Calling uses a
+    binomial test by default, with Poisson, Fisher, entropy and reference
     fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice
     sites come from a GTF file or from exon-exon junctions. MaxEntScan
     scores are computed by VarCon, and a coding consequence can be added

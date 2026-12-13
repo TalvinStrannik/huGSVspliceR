@@ -6,7 +6,7 @@
 \usage{
 callSnvs(
   sites,
-  criteria = "entropy",
+  criteria = "binomial",
   rate = DEFAULT_RATE,
   adjust = "BH",
   model = "log_reg",
@@ -20,9 +20,9 @@ callSnvs(
 \code{makeSiteTable}, a count file, or a data.frame with the count
 columns}
 
-\item{criteria}{One of \code{entropy}, \code{binomial}, \code{poisson},
-\code{fisher}, \code{counting} and \code{ml}. Default value is
-\code{entropy}}
+\item{criteria}{One of \code{binomial}, \code{poisson}, \code{fisher},
+\code{entropy}, \code{counting} and \code{ml}. Default value is
+\code{binomial}}
 
 \item{rate}{Per-read probability of a non-reference base, used by
 \code{binomial}, \code{poisson} and \code{fisher}. Default value
@@ -52,21 +52,10 @@ Call SNVs with one statistical test or with a classifier saved by
 SNPSimulatoR.
 }
 \details{
-The default criterion is \code{entropy}. The entropy is the Shannon
-entropy of the A, C, G and T fractions, on the natural log. The
-statistic is \code{2 * depth * entropy}, and the reported value is
-the upper tail of a chi-square distribution with 4 degrees of
-freedom, one per base (Yatskou et al., 2023). The reference distribution is a
-single base. A homozygous reference site and a homozygous alternate
-site both have entropy 0 and a value of 1. A site split across bases
-has a larger statistic and a smaller value. The chi-square tail ranks
-that mixture. A cutoff such as 0.05 does not estimate the
-false-positive rate of a sequencing-error model.
-
-\code{binomial} is the exact binomial test of the non-reference count.
-The null is \code{Binomial(depth, rate)} and the reported value is the
-upper tail, the same probability as \code{binom.test} with
-\code{alternative = "greater"}.
+The default criterion is \code{binomial}, the exact binomial test of
+the non-reference count. The null is \code{Binomial(depth, rate)} and
+the reported value is the upper tail, the same probability as
+\code{binom.test} with \code{alternative = "greater"}.
 
 \code{poisson} is the exact Poisson test of that count. The null mean
 is \code{depth * rate}. The reported value is the upper tail, the same
@@ -87,6 +76,16 @@ the same probability as \code{fisher.test} with
 All three use \code{rate} as the probability that one read does not
 match the reference. The default \code{0.001} is that per-read
 probability.
+
+\code{entropy} is the Shannon entropy of the A, C, G and T fractions,
+on the natural log. The statistic is \code{2 * depth * entropy}, and
+the reported value is the upper tail of a chi-square distribution
+with 4 degrees of freedom, one per base (Yatskou et al., 2023). The
+reference distribution is a single base. A homozygous reference site
+and a homozygous alternate site both have entropy 0 and a value of 1.
+A site split across bases has a larger statistic and a smaller value.
+The chi-square tail ranks that mixture. A cutoff such as 0.05 does
+not estimate the false-positive rate of a sequencing-error model.
 
 \code{counting} stores the reference-read fraction, which is not a
 p-value.
@@ -113,5 +112,5 @@ helpers. This function itself sees nucleotide counts.
 counts <- makeSiteTable(system.file(
     "extdata", "test_pileup.csv", package = "huGSVspliceR"
 ))
-callSnvs(counts, criteria = "entropy")
+callSnvs(counts)
 }

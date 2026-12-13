@@ -10,6 +10,7 @@ Changes in version 0.99.0 (2026-12-13)
 + The Poisson caller is a Poisson tail with mean equal to depth times rate
 + Binomial, Poisson and Fisher report the standard upper tail, and Fisher compares the counts with the supplied rate
 + The entropy chi-square reference uses 4 degrees of freedom, one per base
++ callSnvs() uses the binomial test by default
 + The entropy score uses the observed base counts, without moving reads onto the reference
 + An SNPModel saved by SNPSimulatoR can be loaded for criteria = "ml"
 + The bundled caller is the chromosome 22 rpart model from SNPSimulatoR
