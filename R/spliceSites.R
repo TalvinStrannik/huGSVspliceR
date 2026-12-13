@@ -123,12 +123,7 @@ extractSpliceSiteSequences <- function(spliceSites,
 extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     ### A data.frame is already the junction table.
     if (is.data.frame(junctions)) {
-        EEJs <- junctions
-        if (ncol(x = EEJs) > 7 & !is.null(minReads)) {
-            EEJs <- EEJs[
-                rowSums(x = EEJs[, -seq_len(7)] >= minReads) >= 1,
-            ]
-        }
+        EEJs <- .filterJunctionsByMinReads(junctions, minReads)
         rownames(x = EEJs) <- NULL
         EEJs <- makeGRangesFromDataFrame(
             df = EEJs,
@@ -149,11 +144,7 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
         quote = "\"",
         as.is = TRUE
     )
-    if (ncol(x = EEJs) > 7 & !is.null(minReads)) {
-        EEJs <- EEJs[
-            rowSums(x = EEJs[, -seq_len(7)] >= minReads) >= 1,
-        ]
-    }
+    EEJs <- .filterJunctionsByMinReads(EEJs, minReads)
     rownames(x = EEJs) <- NULL
     EEJs <- makeGRangesFromDataFrame(
         df = EEJs,
@@ -162,6 +153,33 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     ### Converting of genomic coordinates of exon-exon junctions
     #   in genomic coordinates of splice sites.
     .eejToSpliceSites(EEJs)
+}
+
+#' Keep junctions that reach minReads in at least one sample
+#'
+#' Columns after \code{strand} are sample counts. One count column is
+#' kept as a matrix so the row sum has two dimensions. A table with no
+#' count column is returned unchanged.
+#'
+#' @param EEJs Junction data.frame
+#' @param minReads Minimum count, or \code{NULL} to skip the filter
+#' @return The filtered data.frame
+#' @keywords internal
+#' @noRd
+.filterJunctionsByMinReads <- function(EEJs, minReads) {
+    if (is.null(minReads)) {
+        return(EEJs)
+    }
+    strandCol <- match("strand", names(EEJs))
+    if (is.na(strandCol) || strandCol >= ncol(EEJs)) {
+        return(EEJs)
+    }
+    counts <- as.matrix(
+        EEJs[, seq.int(strandCol + 1L, ncol(EEJs)), drop = FALSE]
+    )
+    mode(counts) <- "numeric"
+    keep <- rowSums(counts >= minReads, na.rm = TRUE) >= 1
+    EEJs[keep, , drop = FALSE]
 }
 
 #' Convert junction ranges to donor and acceptor windows
