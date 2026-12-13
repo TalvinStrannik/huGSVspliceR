@@ -2,7 +2,7 @@
 title: "The huGSVspliceR package: User's manual"
 author: >-
   Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak,
-  Ludmila S. Varaniuk, Mikalai M. Yatskou, Victor V. Skakun
+  Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun
 date: "`r Sys.Date()`"
 output: BiocStyle::html_document
 package: huGSVspliceR
