@@ -43,8 +43,9 @@ identifiers.
 sequence. Only rows with consequence \code{nonsynonymous} are kept.
 Gene symbols and Ensembl gene identifiers come from \code{OrgDb}.
 Transcript names come from \code{TxDb}.
-Protein, PDB and UniProt identifiers are copied from \code{proteins}
-when the transcript identifier matches the first column of that table.
+Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
+\code{proteins} where \code{Ensembl_tx_names} matches the first column.
+The codon columns are not part of that match.
 Multi-allelic records are expanded to one row per ALT allele.
 }
 \examples{

@@ -206,6 +206,61 @@ test_that("introduceSNVtoSSs substitutes the alternate base", {
     )
 })
 
+test_that("protein identifiers are joined on the transcript id", {
+    anno <- data.frame(
+        Ensembl_gene_IDs = c("GENE_HIT", "GENE_ONLY"),
+        Ensembl_tx_names = c("TX_REAL", "TX_MISS"),
+        SNV_CDS_loc = c(4, 5),
+        ref_codon = c("ATG", "CCC"),
+        alt_codon = c("AAG", "CGC"),
+        protein_id = c("", ""),
+        pdb_id = c("", ""),
+        uniprot.swissprot_id = c("", ""),
+        uniprot.trembl_id = c("", ""),
+        stringsAsFactors = FALSE
+    )
+    pr <- data.frame(
+        transcript_id = c("TX_REAL", "GENE_ONLY"),
+        gene_id = c("GENE_HIT", "OTHER"),
+        protein_id = c("PROT", "BAD"),
+        pdb_id = c("1ABC", "9ZZZ"),
+        swissprot = c("P12345", "Q00000"),
+        trembl = c("A0A000", "B0B000"),
+        stringsAsFactors = FALSE
+    )
+    out <- huGSVspliceR:::.joinProteinIds(anno, pr)
+    expect_equal(out$protein_id, c("PROT", ""))
+    expect_equal(out$pdb_id, c("1ABC", ""))
+    expect_equal(out$uniprot.swissprot_id, c("P12345", ""))
+    expect_equal(out$uniprot.trembl_id, c("A0A000", ""))
+    expect_equal(out$SNV_CDS_loc, c(4, 5))
+    expect_equal(out$ref_codon, c("ATG", "CCC"))
+    expect_equal(out$alt_codon, c("AAG", "CGC"))
+    expect_equal(out$Ensembl_gene_IDs, c("GENE_HIT", "GENE_ONLY"))
+})
+
+test_that("coding annotation columns are selected by name", {
+    wanted <- c(
+        "VARCODON.names", "REFAA", "VARAA",
+        "snv_id", "seqnames", "start", "end", "width", "strand",
+        "snv_ref", "snv_alt", "snv_qual",
+        "Ensembl_gene_IDs", "Entrez_gene_IDs", "HUGO_gene_symbols",
+        "Ensembl_tx_names",
+        "SNV_CDS_loc", "ref_codon", "alt_codon",
+        "protein_id", "pdb_id",
+        "uniprot.swissprot_id", "uniprot.trembl_id"
+    )
+    frame <- data.frame(
+        matrix("x", nrow = 1L, ncol = length(wanted) + 2L),
+        stringsAsFactors = FALSE
+    )
+    colnames(frame) <- c(wanted, "GENEID", "CONSEQUENCE")
+    frame <- frame[, rev(seq_len(ncol(frame))), drop = FALSE]
+    out <- huGSVspliceR:::.reorderAaColumns(frame)
+    expect_equal(colnames(out), wanted)
+    expect_equal(ncol(out), 23L)
+})
+
 test_that("predictCodingChanges stops when the OrgDb package is missing", {
     skip_if(requireNamespace("org.Hs.eg.db", quietly = TRUE))
     td <- tempfile("aa-")

@@ -326,8 +326,9 @@ extractSpliceSitesFromGtf <- function(exons) {
 #' sequence. Only rows with consequence \code{nonsynonymous} are kept.
 #' Gene symbols and Ensembl gene identifiers come from \code{OrgDb}.
 #' Transcript names come from \code{TxDb}.
-#' Protein, PDB and UniProt identifiers are copied from \code{proteins}
-#' when the transcript identifier matches the first column of that table.
+#' Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
+#' \code{proteins} where \code{Ensembl_tx_names} matches the first column.
+#' The codon columns are not part of that match.
 #' Multi-allelic records are expanded to one row per ALT allele.
 #'
 #' @param vcfFile A \code{VCF} object or the path of a VCF file
@@ -537,8 +538,44 @@ predictCodingChanges <- function(
     AAs <- .reorderAaColumns(AAs)
     AAs$seqnames <- as.character(x = AAs$seqnames)
     AAs$strand <- as.character(x = AAs$strand)
-    idx <- AAs[, 13] %in% pr[, 1]
-    AAs[idx, 17:20] <- pr[AAs[idx, 13], 3:6]
+    .joinProteinIds(AAs, pr)
+}
+
+#' Copy protein identifiers onto matching transcripts
+#'
+#' The first column of \code{pr} is the transcript id. Columns 3 to 6 are
+#' written into \code{protein_id}, \code{pdb_id},
+#' \code{uniprot.swissprot_id} and \code{uniprot.trembl_id}
+#'
+#' @param AAs Annotation data.frame
+#' @param pr Protein-identifier table
+#' @return \code{AAs} with protein columns filled where the transcript matches
+#' @keywords internal
+#' @noRd
+.joinProteinIds <- function(AAs, pr) {
+    dest <- c(
+        "protein_id", "pdb_id",
+        "uniprot.swissprot_id", "uniprot.trembl_id"
+    )
+    if (ncol(pr) < 6L) {
+        stop(
+            "proteins needs a transcript id in column 1 and ",
+            "protein identifiers in columns 3 to 6"
+        )
+    }
+    hit <- match(
+        as.character(AAs$Ensembl_tx_names),
+        as.character(pr[[1L]])
+    )
+    ok <- !is.na(hit)
+    if (!any(ok)) {
+        return(AAs)
+    }
+    for (i in seq_along(dest)) {
+        vals <- as.character(AAs[[dest[[i]]]])
+        vals[ok] <- as.character(pr[[i + 2L]][hit[ok]])
+        AAs[[dest[[i]]]] <- vals
+    }
     AAs
 }
 
@@ -609,19 +646,44 @@ predictCodingChanges <- function(
     AAs
 }
 
+#' Columns returned by predictCodingChanges
+#'
+#' @return Column names in result order
+#' @keywords internal
+#' @noRd
+.aaResultColumns <- function() {
+    c(
+        "VARCODON.names", "REFAA", "VARAA",
+        "snv_id", "seqnames", "start", "end", "width", "strand",
+        "snv_ref", "snv_alt", "snv_qual",
+        "Ensembl_gene_IDs", "Entrez_gene_IDs", "HUGO_gene_symbols",
+        "Ensembl_tx_names",
+        "SNV_CDS_loc", "ref_codon", "alt_codon",
+        "protein_id", "pdb_id",
+        "uniprot.swissprot_id", "uniprot.trembl_id"
+    )
+}
+
 #' Reorder the amino-acid annotation columns
 #'
+#' Columns are chosen by name, in the order written by
+#' \code{predictCodingChanges}
+#'
 #' @param AAs Annotation object with the identifier and codon columns
-#' @return A data.frame in the column order written by
-#'     \code{predictCodingChanges}
+#' @return A data.frame
 #' @keywords internal
 #' @noRd
 .reorderAaColumns <- function(AAs) {
-    data.frame(AAs)[, c(
-        seq(from = 25, to = 28),
-        seq_len(5),
-        seq(from = 29, to = 42)
-    )]
+    frame <- data.frame(AAs)
+    wanted <- .aaResultColumns()
+    missing <- setdiff(wanted, colnames(frame))
+    if (length(missing) > 0L) {
+        stop(
+            "Coding annotation is missing columns: ",
+            paste(missing, collapse = ", ")
+        )
+    }
+    frame[, wanted, drop = FALSE]
 }
 
 
