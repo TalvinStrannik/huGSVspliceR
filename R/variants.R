@@ -8,8 +8,11 @@
 #' \code{minHeterozygosity} is INFO/MMsum divided by INFO/DP.
 #' \code{minAlleleHeterozygosity} uses the largest INFO/MM count divided
 #' by INFO/DP. A value of 0 skips either filter.
-#' \code{minAlleleFraction} uses the GENO/AD allele counts and runs only
-#' when that field is present.
+#' \code{minAlleleFraction} uses GENO/AD and runs only when that field is
+#' present. The fraction is the first alternate depth divided by the sum
+#' of the reference depth and that alternate depth. A record is kept when
+#' the largest fraction across samples reaches the threshold. A sample
+#' whose depth vector has fewer than two values is ignored.
 #' A FILTER value of \code{.} is replaced by \code{PASS}.
 #' \code{file = NULL} returns the object and does not write a file.
 #'
@@ -67,7 +70,7 @@ filterVariants <- function(vcfFile,
     }
     ### Detecting available INFO and GENO fields.
     info_fields <- colnames(info(x = SNVs))
-    geno_fields <- rownames(geno(x = SNVs))
+    geno_fields <- names(geno(x = SNVs))
     ### Multi-stage filtering.
     SNVs <- .applyVariantFilters(
         SNVs = SNVs,
@@ -255,23 +258,62 @@ filterVariants <- function(vcfFile,
 
 #' Keep variants whose GENO/AD allele fraction reaches the threshold
 #'
+#' The fraction is the first alternate depth divided by the sum of the
+#' reference depth and that alternate depth. Samples are reduced by the
+#' largest fraction. Depth vectors of different lengths are read one
+#' cell at a time.
+#'
 #' @param SNVs A \code{CollapsedVCF}
 #' @param vaf Minimum allele fraction
 #' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .filterByVaf <- function(SNVs, vaf) {
-    ad <- geno(x = SNVs)$AD
-    ad_mat <- do.call(rbind, ad)
-    if (ncol(ad_mat) < 2) {
-        return(SNVs)
-    }
-    ref <- ad_mat[, 1]
-    alt <- ad_mat[, 2]
-    af <- alt / (ref + alt)
-    af[is.na(x = af)] <- 0
+    af <- .alleleFractions(geno(x = SNVs)$AD)
     keep <- !is.na(af) & af >= vaf
     SNVs[keep]
+}
+
+#' Largest first-alternate fraction across samples
+#'
+#' @param ad GENO/AD matrix, one depth vector per sample
+#' @return One fraction per variant
+#' @keywords internal
+#' @noRd
+.alleleFractions <- function(ad) {
+    if (is.null(dim(ad))) {
+        return(vapply(ad, .twoAlleleFraction, numeric(1)))
+    }
+    nVar <- nrow(ad)
+    nSam <- ncol(ad)
+    af <- rep(NA_real_, nVar)
+    for (i in seq_len(nVar)) {
+        sampleAf <- vapply(seq_len(nSam), function(j) {
+            .twoAlleleFraction(unlist(ad[i, j], use.names = FALSE))
+        }, numeric(1))
+        if (any(is.finite(sampleAf))) {
+            af[i] <- max(sampleAf, na.rm = TRUE)
+        }
+    }
+    af
+}
+
+#' Fraction from the first two allele depths
+#'
+#' @param counts Allele depths for one sample
+#' @return The fraction, or \code{NA} when fewer than two depths are present
+#' @keywords internal
+#' @noRd
+.twoAlleleFraction <- function(counts) {
+    counts <- as.numeric(counts)
+    if (length(counts) < 2L || anyNA(counts[seq_len(2L)])) {
+        return(NA_real_)
+    }
+    total <- counts[[1L]] + counts[[2L]]
+    if (!is.finite(total) || total <= 0) {
+        return(NA_real_)
+    }
+    counts[[2L]] / total
 }
 
 #' Replace a missing FILTER value with PASS

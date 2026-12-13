@@ -56,8 +56,11 @@ and \code{depth} is greater than 1.
 \code{minHeterozygosity} is INFO/MMsum divided by INFO/DP.
 \code{minAlleleHeterozygosity} uses the largest INFO/MM count divided
 by INFO/DP. A value of 0 skips either filter.
-\code{minAlleleFraction} uses the GENO/AD allele counts and runs only
-when that field is present.
+\code{minAlleleFraction} uses GENO/AD and runs only when that field is
+present. The fraction is the first alternate depth divided by the sum
+of the reference depth and that alternate depth. A record is kept when
+the largest fraction across samples reaches the threshold. A sample
+whose depth vector has fewer than two values is ignored.
 A FILTER value of \code{.} is replaced by \code{PASS}.
 \code{file = NULL} returns the object and does not write a file.
 }
