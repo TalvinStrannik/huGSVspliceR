@@ -21,32 +21,28 @@
 
   void operator()(size_t begin, size_t end) {
     for (size_t j = begin; j < end; ++j) {
-      int N = A[j] + C[j] + G[j] +T[j];
+      int N = A[j] + C[j] + G[j] + T[j];
       int ref_count = A[j] * (reference[j] == "A") +
         C[j] * (reference[j] == "C") +
         G[j] * (reference[j] == "G") +
         T[j] * (reference[j] == "T");
-
       int K = N - ref_count;
-
-      double log_p = std::log(p);
-      double log_q = std::log(1.0 - p);
-      double log_sum = R_NegInf;
-      for (int k = K; k <= N; ++k) {
-        double log_temp = cpp_lchoose(N, k) + k * log_p +
-          (N - k) * log_q;
-        log_sum = log_sum_exp(log_sum, log_temp);
+      if (N == 0 || K <= 0) {
+        results[j] = 1.0;
+        continue;
       }
-
-      results[j] = std::exp(log_sum);
+      // P(X >= K) for X ~ Poisson(depth * rate)
+      double lambda = static_cast<double>(N) * p;
+      results[j] = R::ppois(static_cast<double>(K - 1), lambda, 0, 0);
     }
   }
 };
 
-//' Upper tail of the non-reference read count
+//' Upper tail of a Poisson count of non-reference reads
 //'
-//' The probability is the binomial upper tail at rate \code{p}, starting
-//' at the observed non-reference count.
+//' The count is Poisson with mean \code{depth * p}. The tail starts at
+//' the observed non-reference count. A site with no non-reference read
+//' returns 1.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}

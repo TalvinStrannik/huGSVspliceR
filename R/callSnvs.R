@@ -4,11 +4,13 @@
 #' SNPSimulatoR.
 #'
 #' @details
-#' The default criterion is \code{entropy}. \code{binomial} and
-#' \code{poisson} use \code{rate} as the probability of a non-reference
-#' read. That rate defaults to 1/1000, a human polymorphism scale. Fisher
-#' does not use \code{rate}. \code{counting} stores the reference-read
-#' fraction, which is not a p-value.
+#' The default criterion is \code{entropy}. \code{binomial} is the upper
+#' tail of a binomial count of non-reference reads. \code{poisson} is the
+#' upper tail of a Poisson count with mean \code{depth * rate}. Both use
+#' \code{rate} as the probability that one read does not match the
+#' reference. The default \code{0.001} is that per-read probability.
+#' Fisher does not use \code{rate}. \code{counting} stores the
+#' reference-read fraction, which is not a p-value.
 #'
 #' \code{adjust = "BH"} adds a Benjamini-Hochberg column \code{p_adjust}
 #' for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.
@@ -34,8 +36,8 @@
 #' @param criteria One of \code{entropy}, \code{binomial}, \code{poisson},
 #'     \code{fisher}, \code{counting} and \code{ml}. Default value is
 #'     \code{entropy}
-#' @param rate Substitution probability used by \code{binomial} and
-#'     \code{poisson}. Default value is 0.001
+#' @param rate Per-read probability of a non-reference base, used by
+#'     \code{binomial} and \code{poisson}. Default value is 0.001
 #' @param adjust \code{"BH"} or \code{"none"}. Default value is \code{"BH"}
 #' @param model \code{"log_reg"}, a path to an RDS file, or an \code{SNPModel}.
 #'     Used when \code{criteria = "ml"}. Default value is \code{"log_reg"}

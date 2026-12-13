@@ -85,10 +85,11 @@ snp_fisher_cpp_parallel <- function(df_d, threads = 1L) {
     .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d, threads)
 }
 
-#' Upper tail of the non-reference read count
+#' Upper tail of a Poisson count of non-reference reads
 #'
-#' The probability is the binomial upper tail at rate \code{p}, starting
-#' at the observed non-reference count.
+#' The count is Poisson with mean \code{depth * p}. The tail starts at
+#' the observed non-reference count. A site with no non-reference read
+#' returns 1.
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}

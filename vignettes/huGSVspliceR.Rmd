@@ -146,9 +146,12 @@ sites
 
 - `entropy`, the default, is a tail probability from the base-count
     entropy. A small value means the counts look unlike one base.
-- `binomial` and `poisson` are tail probabilities under `rate`, the
-    null probability of a non-reference read. The default `0.001` is a
-    human polymorphism scale.
+- `binomial` is the upper tail of a binomial count of non-reference
+    reads. `rate` is the probability that one read does not match the
+    reference. The default `0.001` is that per-read probability.
+- `poisson` is the upper tail of a Poisson count whose mean is
+    `depth * rate`. It uses the same per-read rate and is not the
+    binomial tail.
 - `fisher` is a Fisher exact test of the same counts. It does not use
     `rate`.
 - `counting` stores the fraction of reads that match the reference. It

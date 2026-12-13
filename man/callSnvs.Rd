@@ -24,8 +24,8 @@ columns}
 \code{fisher}, \code{counting} and \code{ml}. Default value is
 \code{entropy}}
 
-\item{rate}{Substitution probability used by \code{binomial} and
-\code{poisson}. Default value is 0.001}
+\item{rate}{Per-read probability of a non-reference base, used by
+\code{binomial} and \code{poisson}. Default value is 0.001}
 
 \item{adjust}{\code{"BH"} or \code{"none"}. Default value is \code{"BH"}}
 
@@ -51,11 +51,13 @@ Call SNVs with one statistical test or with a classifier saved by
 SNPSimulatoR.
 }
 \details{
-The default criterion is \code{entropy}. \code{binomial} and
-\code{poisson} use \code{rate} as the probability of a non-reference
-read. That rate defaults to 1/1000, a human polymorphism scale. Fisher
-does not use \code{rate}. \code{counting} stores the reference-read
-fraction, which is not a p-value.
+The default criterion is \code{entropy}. \code{binomial} is the upper
+tail of a binomial count of non-reference reads. \code{poisson} is the
+upper tail of a Poisson count with mean \code{depth * rate}. Both use
+\code{rate} as the probability that one read does not match the
+reference. The default \code{0.001} is that per-read probability.
+Fisher does not use \code{rate}. \code{counting} stores the
+reference-read fraction, which is not a p-value.
 
 \code{adjust = "BH"} adds a Benjamini-Hochberg column \code{p_adjust}
 for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.

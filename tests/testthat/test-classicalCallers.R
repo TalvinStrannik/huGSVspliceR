@@ -34,6 +34,30 @@ test_that("fisher p-values are deterministic and match fisher.test", {
     expect_true(all(first > 0))
 })
 
+test_that("poisson is a Poisson tail and differs from binomial", {
+    counts <- data.frame(
+        reference = c("A", "A", "A", "A"),
+        A = c(20L, 15L, 0L, 18L),
+        C = c(0L, 5L, 20L, 2L),
+        G = c(0L, 0L, 0L, 0L),
+        T = c(0L, 0L, 0L, 0L)
+    )
+    rate <- 0.05
+    pois <- as.numeric(huGSVspliceR:::snp_poisson_cpp_parallel(counts, rate))
+    binom <- as.numeric(huGSVspliceR:::snp_binomial_cpp_parallel(counts, rate))
+    expect_false(isTRUE(all.equal(pois, binom)))
+    depth <- counts$A + counts$C + counts$G + counts$T
+    alt <- depth - counts$A
+    lambda <- depth * rate
+    expected <- ifelse(
+        alt <= 0,
+        1,
+        ppois(alt - 1, lambda, lower.tail = FALSE)
+    )
+    expect_equal(pois, expected, tolerance = 1e-8)
+    expect_equal(pois[1], 1)
+})
+
 test_that("entropy p-values use the natural log and 3 degrees of freedom", {
     counts <- data.frame(
         reference = c("A", "A"),
