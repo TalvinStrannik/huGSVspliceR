@@ -153,46 +153,6 @@ filterVariants <- function(vcfFile,
     SNVs
 }
 
-#' Apply INFO filters used by GATK
-#'
-#' Each comparison runs only when that INFO field is present.
-#'
-#' @param SNVs A \code{CollapsedVCF}
-#' @param qd Minimum QD, or \code{NULL}
-#' @param mq Minimum MQ, or \code{NULL}
-#' @param sor Maximum SOR, or \code{NULL}
-#' @param fs Maximum FS, or \code{NULL}
-#' @param mqrs Minimum MQRankSum, or \code{NULL}
-#' @param rpps Minimum ReadPosRankSum, or \code{NULL}
-#' @param info_fields INFO field names present in \code{SNVs}
-#' @return The filtered \code{CollapsedVCF}
-#' @keywords internal
-#' @noRd
-.applyGatkInfoFilters <- function(
-    SNVs, qd, mq, sor, fs, mqrs, rpps,
-    info_fields
-) {
-    if (!is.null(x = qd) && "QD" %in% info_fields) {
-        SNVs <- .filterByInfoGreater(SNVs, "QD", qd)
-    }
-    if (!is.null(x = mq) && "MQ" %in% info_fields) {
-        SNVs <- .filterByInfoGreater(SNVs, "MQ", mq)
-    }
-    if (!is.null(x = sor) && "SOR" %in% info_fields) {
-        SNVs <- .filterByInfoLess(SNVs, "SOR", sor)
-    }
-    if (!is.null(x = fs) && "FS" %in% info_fields) {
-        SNVs <- .filterByInfoLess(SNVs, "FS", fs)
-    }
-    if (!is.null(x = mqrs) && "MQRankSum" %in% info_fields) {
-        SNVs <- .filterByInfoGreater(SNVs, "MQRankSum", mqrs)
-    }
-    if (!is.null(x = rpps) && "ReadPosRankSum" %in% info_fields) {
-        SNVs <- .filterByInfoGreater(SNVs, "ReadPosRankSum", rpps)
-    }
-    SNVs
-}
-
 #' Write the filtered VCF
 #'
 #' @param SNVs A \code{CollapsedVCF}
@@ -311,34 +271,6 @@ filterVariants <- function(vcfFile,
     af <- alt / (ref + alt)
     af[is.na(x = af)] <- 0
     keep <- !is.na(af) & af >= vaf
-    SNVs[keep]
-}
-
-#' Keep variants whose INFO field is at least the threshold
-#'
-#' @param SNVs A \code{CollapsedVCF}
-#' @param field INFO field name
-#' @param threshold Minimum value
-#' @return The filtered \code{CollapsedVCF}
-#' @keywords internal
-#' @noRd
-.filterByInfoGreater <- function(SNVs, field, threshold) {
-    vals <- info(x = SNVs)[[field]]
-    keep <- !is.na(vals) & vals >= threshold
-    SNVs[keep]
-}
-
-#' Keep variants whose INFO field is at most the threshold
-#'
-#' @param SNVs A \code{CollapsedVCF}
-#' @param field INFO field name
-#' @param threshold Maximum value
-#' @return The filtered \code{CollapsedVCF}
-#' @keywords internal
-#' @noRd
-.filterByInfoLess <- function(SNVs, field, threshold) {
-    vals <- info(x = SNVs)[[field]]
-    keep <- !is.na(vals) & vals <= threshold
     SNVs[keep]
 }
 
