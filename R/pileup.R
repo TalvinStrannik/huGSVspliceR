@@ -639,6 +639,14 @@
 #'
 #' \code{genome} is the name of a BSgenome package, a BSgenome object, or any
 #' named set of sequences whose names match the BAM contigs.
+#' The example alignment \code{na12878_chr22.bam} in \code{inst/extdata} is
+#' a window of the public 10x Genomics NA12878 BAM on GRCh37 chromosome 22,
+#' positions 17038600-17039150. \code{na12878_chr22.fa} is that same window,
+#' and \code{na12878_chr22.csv} is the site table counted from it.
+#' The default \code{genome} is hg38. Pairing this BAM with that default
+#' looks up GRCh37 coordinates in hg38. Pass the shipped FASTA as a
+#' \code{DNAStringSet}, as the vignette does, or pass another GRCh37
+#' sequence.
 #' Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 #' \code{chr} prefix.
 #' Set \code{canonicalOnly = FALSE} to keep every contig in the header.
