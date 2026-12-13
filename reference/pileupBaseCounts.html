@@ -129,6 +129,14 @@ into that one table. <code>file</code> writes that table to a CSV path.
 <code>gr</code> are paths, not names inside a working directory.</p>
 <p><code>genome</code> is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs.
+The example alignment <code>na12878_chr22.bam</code> in <code>inst/extdata</code> is
+a window of the public 10x Genomics NA12878 BAM on GRCh37 chromosome 22,
+positions 17038600-17039150. <code>na12878_chr22.fa</code> is that same window,
+and <code>na12878_chr22.csv</code> is the site table counted from it.
+The default <code>genome</code> is hg38. Pairing this BAM with that default
+looks up GRCh37 coordinates in hg38. Pass the shipped FASTA as a
+<code>DNAStringSet</code>, as the vignette does, or pass another GRCh37
+sequence.
 Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 <code>chr</code> prefix.
 Set <code>canonicalOnly = FALSE</code> to keep every contig in the header.</p>

@@ -6,7 +6,7 @@ object.
 ## Usage
 
 ``` r
-exportSnvsToVcf(calls, file = NULL, score = "ML_Prediction", phred = TRUE)
+exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 ```
 
 ## Arguments
@@ -25,14 +25,18 @@ exportSnvsToVcf(calls, file = NULL, score = "ML_Prediction", phred = TRUE)
 
 - score:
 
-  Name of the column copied into `QUAL`. Default value is
-  `ML_Prediction`. With `phred = TRUE`, `ML_Probability` is used instead
-  when that column is present
+  Name of the column copied into `QUAL`. `NULL`, the default, uses the
+  one caller column on the table: `binomial`, `poisson`, `fisher`,
+  `entropy`, `counting` or `ML_Prediction`. With `phred = TRUE` and
+  `score = "ML_Prediction"`, `ML_Probability` is used when that column
+  is present
 
 - phred:
 
-  If `TRUE`, the default, convert the score to a Phred quality \\-10
-  \log\_{10}(1 - p)\\. If `FALSE`, copy the score as it is
+  If `TRUE`, the default, convert a probability to a Phred quality \\-10
+  \log\_{10}(1 - p)\\. P-value columns are always written as \\-10
+  \log\_{10}(p)\\. If `FALSE`, copy a probability or a class label as it
+  is
 
 ## Value
 
@@ -40,27 +44,25 @@ A `CollapsedVCF` object
 
 ## Details
 
-Each site with at least one non-reference read becomes one record.
-`QUAL` is the score column, rounded to four digits when it is numeric.
-The default writes a Phred quality, \\-10 \log\_{10}(1 - p)\\. A score
-of 1, and any score whose complement is below `1e-10`, is written as
-100. `phred = FALSE` copies `score` unchanged. `INFO` carries `DP`,
-`MMsum` and `MM`. Sites with no alternative reads are skipped, because a
-VCF record needs an ALT allele.
+Each site with at least one non-reference read becomes one record. A
+p-value column, one of `binomial`, `poisson`, `fisher`, `entropy` and
+`p_adjust`, is written as \\-10 \log\_{10}(p)\\. A p-value of 0 is
+written as 1000.
+[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+uses that same encoding when `file` is set. `phred = TRUE` is for a
+probability from 0 to 1, such as `ML_Probability`. It writes \\-10
+\log\_{10}(1 - p)\\. A score of 1, and any score whose complement is
+below `1e-10`, is written as 100. `phred = FALSE` copies a probability
+or a class label and rounds a numeric value to four digits. `INFO`
+carries `DP`, `MMsum` and `MM`. Sites with no alternative reads are
+skipped, because a VCF record needs an ALT allele.
 
 `file = NULL` returns the object and does not write a file. A path is
 used as given, and `.vcf` is added when it is missing.
 
 When `phred` is `TRUE` and `score` is `ML_Prediction`, an
 `ML_Probability` column is the value converted to `QUAL`. A table that
-only has `ML_Prediction` is converted from that column. `phred = FALSE`
-copies `score` unchanged, including a class label.
-
-`phred = TRUE` expects a probability from 0 to 1. A p-value from
-[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-is not that probability.
-[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-writes `-10 * log10(p)` for its p-value tests when `file` is set.
+only has `ML_Prediction` is converted from that column.
 
 ## Examples
 

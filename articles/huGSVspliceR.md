@@ -307,10 +307,14 @@ threshold: one just above 0.5 and the next ones below it.
 
 [`exportSnvsToVcf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md)
 returns a `CollapsedVCF`. Sites with no alternate read are omitted.
-`score` names the column copied into `QUAL`. `phred = TRUE` turns a
-probability between 0 and 1 into a Phred quality. The entropy column is
-a p-value, not that probability, so `phred = FALSE` copies it unchanged.
-`file` writes the VCF when it is set.
+`score` names the column written into `QUAL`. A p-value column
+(`entropy`, `binomial`, `poisson`, `fisher` or `p_adjust`) is written as
+`-10 * log10(p)`. A p-value of 0 is written as 1000.
+[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+uses that same encoding when `file` is set. `phred = TRUE` turns a
+probability between 0 and 1, such as `ML_Probability`, into
+`-10 * log10(1 - p)`. `phred = FALSE` copies a probability or a class
+label. `file` writes the VCF when it is set.
 
 [`filterVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md)
 keeps records. `depth` is the minimum `DP`. `score` is the minimum
@@ -329,7 +333,7 @@ drops the shallower ones.
 ``` r
 
 vcf <- exportSnvsToVcf(
-    called[significant], score = "entropy", phred = FALSE
+    called[significant], score = "entropy"
 )
 kept <- filterVariants(vcfFile = vcf, depth = 40)
 S4Vectors::DataFrame(

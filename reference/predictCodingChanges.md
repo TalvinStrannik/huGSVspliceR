@@ -53,9 +53,10 @@ transcript and protein identifiers
 places each SNV on the coding sequence. Only rows with consequence
 `nonsynonymous` are kept. Gene symbols and Ensembl gene identifiers come
 from `OrgDb`. Transcript names come from `TxDb`. Protein, PDB and
-UniProt identifiers are copied from `proteins` when the transcript
-identifier matches the first column of that table. Multi-allelic records
-are expanded to one row per ALT allele.
+UniProt identifiers are copied from columns 3 to 6 of `proteins` where
+`Ensembl_tx_names` matches the first column. The codon columns are not
+part of that match. Multi-allelic records are expanded to one row per
+ALT allele.
 
 ## Examples
 
@@ -127,12 +128,5 @@ if (ready) {
 #> 'select()' returned 1:1 mapping between keys and columns
 #> 'select()' returned 1:1 mapping between keys and columns
 #> Warning: 'optional' argument was ignored
-#>           snv_id snv_ref snv_alt snv_qual seqnames start   end width strand
-#> 1 chr1:65565_A/C       A       G       10     chr1 65565 65565     1      +
-#>   Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols Ensembl_tx_names
-#> 1  ENSG00000186092           79501             OR4F5  ENST00000641515
-#>   SNV_CDS_loc ref_codon alt_codon protein_id pdb_id uniprot.swissprot_id
-#> 1           1       ATG       GTG                                       
-#>   uniprot.trembl_id SNV_prot_loc ref_aa alt_aa
-#> 1                              1      M      V
+#> Error in .reorderAaColumns(AAs): Coding annotation is missing columns: VARCODON.names
 ```

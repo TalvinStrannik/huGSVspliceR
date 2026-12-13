@@ -361,10 +361,16 @@ the threshold: one just above 0.5 and the next ones below it.</p>
 </h2>
 <p><code><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf()</a></code> returns a <code>CollapsedVCF</code>.
 Sites with no alternate read are omitted. <code>score</code> names the
-column copied into <code>QUAL</code>. <code>phred = TRUE</code> turns a
-probability between 0 and 1 into a Phred quality. The entropy column is
-a p-value, not that probability, so <code>phred = FALSE</code> copies it
-unchanged. <code>file</code> writes the VCF when it is set.</p>
+column written into <code>QUAL</code>. A p-value column
+(<code>entropy</code>, <code>binomial</code>, <code>poisson</code>,
+<code>fisher</code> or <code>p_adjust</code>) is written as
+<code>-10 * log10(p)</code>. A p-value of 0 is written as 1000.
+<code><a href="../reference/callSnvs.html">callSnvs()</a></code> uses that same encoding when <code>file</code>
+is set. <code>phred = TRUE</code> turns a probability between 0 and 1,
+such as <code>ML_Probability</code>, into
+<code>-10 * log10(1 - p)</code>. <code>phred = FALSE</code> copies a
+probability or a class label. <code>file</code> writes the VCF when it
+is set.</p>
 <p><code><a href="../reference/filterVariants.html">filterVariants()</a></code> keeps records. <code>depth</code> is
 the minimum <code>DP</code>. <code>score</code> is the minimum
 <code>QUAL</code>. <code>minHeterozygosity</code> thresholds
@@ -381,7 +387,7 @@ fields are shown as a table. <code>depth = 40</code> keeps the deeper
 records and drops the shallower ones.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf</a></span><span class="op">(</span></span>
-<span>    <span class="va">called</span><span class="op">[</span><span class="va">significant</span><span class="op">]</span>, score <span class="op">=</span> <span class="st">"entropy"</span>, phred <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="va">called</span><span class="op">[</span><span class="va">significant</span><span class="op">]</span>, score <span class="op">=</span> <span class="st">"entropy"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">kept</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/filterVariants.html">filterVariants</a></span><span class="op">(</span>vcfFile <span class="op">=</span> <span class="va">vcf</span>, depth <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span></span>

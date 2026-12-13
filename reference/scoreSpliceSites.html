@@ -48,7 +48,8 @@
 
 <dl><dt id="arg-sequences">sequences<a class="anchor" aria-label="anchor" href="#arg-sequences"></a></dt>
 <dd><p>A <code>DNAStringSet</code>, or the path of a FASTA file.
-<code>extractSpliceSiteSequences</code> returns a suitable object</p></dd>
+Names may be missing. <code>extractSpliceSiteSequences</code> returns a
+suitable object</p></dd>
 
 
 <dt id="arg-sitetype">siteType<a class="anchor" aria-label="anchor" href="#arg-sitetype"></a></dt>
@@ -73,7 +74,8 @@ An acceptor sequence (<code>siteType = 3</code>) is 23 nucleotides.
 Only A, C, G and T are accepted.
 <code>alt</code> is scored with the same model. <code>delta</code> is
 <code>score_alt</code> minus <code>max.ent_score</code>.
-Duplicate rows are dropped.</p>
+Duplicate rows are dropped.
+An unnamed <code>DNAStringSet</code> is labelled <code>1</code>, <code>2</code>, and so on.</p>
     </div>
 
     <div class="section level2">

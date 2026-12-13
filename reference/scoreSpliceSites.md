@@ -12,7 +12,7 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 
 - sequences:
 
-  A `DNAStringSet`, or the path of a FASTA file.
+  A `DNAStringSet`, or the path of a FASTA file. Names may be missing.
   `extractSpliceSiteSequences` returns a suitable object
 
 - siteType:
@@ -34,7 +34,8 @@ supplied, the columns `score_alt` and `delta` are added
 A donor sequence (`siteType = 5`) is 9 nucleotides. An acceptor sequence
 (`siteType = 3`) is 23 nucleotides. Only A, C, G and T are accepted.
 `alt` is scored with the same model. `delta` is `score_alt` minus
-`max.ent_score`. Duplicate rows are dropped.
+`max.ent_score`. Duplicate rows are dropped. An unnamed `DNAStringSet`
+is labelled `1`, `2`, and so on.
 
 ## Examples
 

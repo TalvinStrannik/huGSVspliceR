@@ -90,9 +90,16 @@ not write a file. `bamFile` and a region file in `gr` are paths, not
 names inside a working directory.
 
 `genome` is the name of a BSgenome package, a BSgenome object, or any
-named set of sequences whose names match the BAM contigs. Canonical
-chromosomes are 1-22, X, Y, M and MT, with or without a `chr` prefix.
-Set `canonicalOnly = FALSE` to keep every contig in the header.
+named set of sequences whose names match the BAM contigs. The example
+alignment `na12878_chr22.bam` in `inst/extdata` is a window of the
+public 10x Genomics NA12878 BAM on GRCh37 chromosome 22, positions
+17038600-17039150. `na12878_chr22.fa` is that same window, and
+`na12878_chr22.csv` is the site table counted from it. The default
+`genome` is hg38. Pairing this BAM with that default looks up GRCh37
+coordinates in hg38. Pass the shipped FASTA as a `DNAStringSet`, as the
+vignette does, or pass another GRCh37 sequence. Canonical chromosomes
+are 1-22, X, Y, M and MT, with or without a `chr` prefix. Set
+`canonicalOnly = FALSE` to keep every contig in the header.
 
 ## Examples
 
