@@ -48,11 +48,7 @@
 #'     depth = 5
 #' )
 #' @export
-#' @importFrom VariantAnnotation readVcf writeVcf
-#' @importFrom GenomicRanges makeGRangesFromDataFrame findOverlaps
-#' @importFrom S4Vectors queryHits
 #' @importFrom SummarizedExperiment rowRanges
-#' @importFrom VariantAnnotation geno info fixed "fixed<-"
 filterVariants <- function(vcfFile,
     regions = NULL,
     depth = 1,
@@ -81,8 +77,7 @@ filterVariants <- function(vcfFile,
         heterozyg = minHeterozygosity,
         heterozyg1 = minAlleleHeterozygosity,
         info_fields = info_fields,
-        geno_fields = geno_fields,
-        workDir = NULL
+        geno_fields = geno_fields
     )
     ### Replace "." with "PASS" in the FILTER field.
     SNVs <- .replaceFilterPass(SNVs)
@@ -91,27 +86,6 @@ filterVariants <- function(vcfFile,
         .writeFilteredVcf(SNVs, file, index)
     }
     SNVs
-}
-
-#' Resolve the working directory and the VCF directory
-#'
-#' @param vcfDir Directory of the VCF file, or \code{NULL}
-#' @param workDir Working directory, or \code{NULL} for \code{getwd}
-#' @return A list with \code{workDir} and \code{vcfDir}
-#' @keywords internal
-#' @noRd
-.resolveVariantPaths <- function(vcfDir, workDir) {
-    if (is.null(x = workDir)) {
-        workDir <- getwd()
-    }
-    list(
-        workDir = workDir,
-        vcfDir = if (is.null(x = vcfDir)) {
-            workDir
-        } else {
-            paste(workDir, vcfDir, sep = "/")
-        }
-    )
 }
 
 #' Apply the requested variant filters
@@ -127,16 +101,15 @@ filterVariants <- function(vcfFile,
 #' @param heterozyg1 Minimum largest MM count divided by DP
 #' @param info_fields INFO field names present in \code{SNVs}
 #' @param geno_fields GENO field names present in \code{SNVs}
-#' @param workDir Unused. Kept so callers can pass a directory
 #' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
 .applyVariantFilters <- function(
     SNVs, gr, depth, vaf, score, heterozyg, heterozyg1,
-    info_fields, geno_fields, workDir
+    info_fields, geno_fields
 ) {
     if (!is.null(x = gr)) {
-        SNVs <- .filterByGenomicLocation(SNVs, gr, workDir)
+        SNVs <- .filterByGenomicLocation(SNVs, gr)
     }
     if (!is.null(x = score)) {
         SNVs <- .filterByQual(SNVs, score)
@@ -173,11 +146,10 @@ filterVariants <- function(vcfFile,
 #'
 #' @param SNVs A \code{CollapsedVCF}
 #' @param gr A \code{GRanges} or the path of a region file
-#' @param workDir Unused
 #' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
-.filterByGenomicLocation <- function(SNVs, gr, workDir) {
+.filterByGenomicLocation <- function(SNVs, gr) {
     if (inherits(gr, "GRanges")) {
         intervals <- gr
     } else {
@@ -379,7 +351,6 @@ filterVariants <- function(vcfFile,
 #'     queryVcf = file.path(workDir, "query.vcf")
 #' )
 #' @export
-#' @importFrom data.table fread as.data.table data.table fifelse
 benchmarkVariants <- function(
     refVcf,
     queryVcf,

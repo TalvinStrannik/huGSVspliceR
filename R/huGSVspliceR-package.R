@@ -18,5 +18,48 @@
 #' @importFrom RcppParallel RcppParallelLibs
 #' @importFrom rpart rpart
 #' @importFrom VarCon calculateMaxEntScanScore
+#' @rawNamespace importFrom(BiocGenerics,
+#'     "%in%",
+#'     match)
+#' @rawNamespace importFrom(Biostrings,
+#'     DNAStringSet,
+#'     DNAStringSetList,
+#'     readDNAStringSet,
+#'     reverseComplement,
+#'     uniqueLetters,
+#'     width)
+#' @rawNamespace importFrom(GenomicRanges,
+#'     "end<-",
+#'     "start<-",
+#'     elementMetadata,
+#'     end,
+#'     findOverlaps,
+#'     makeGRangesFromDataFrame,
+#'     makeGRangesListFromDataFrame,
+#'     seqnames,
+#'     start,
+#'     strand)
+#' @rawNamespace importFrom(S4Vectors,
+#'     colnames,
+#'     queryHits,
+#'     subjectHits)
+#' @rawNamespace importFrom(VariantAnnotation,
+#'     "alt<-",
+#'     "fixed<-",
+#'     alt,
+#'     fixed,
+#'     geno,
+#'     info,
+#'     predictCoding,
+#'     readVcf,
+#'     writeVcf)
+#' @rawNamespace importFrom(data.table,
+#'     as.data.table,
+#'     data.table,
+#'     fifelse,
+#'     fread)
+#' @rawNamespace importFrom(methods,
+#'     as,
+#'     is)
 #' @keywords internal
 "_PACKAGE"

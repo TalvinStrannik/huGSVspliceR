@@ -25,9 +25,6 @@
 #' }
 #' @export
 #' @importFrom BSgenome getSeq
-#' @importFrom GenomicRanges makeGRangesFromDataFrame seqnames start
-#'     end strand
-#' @importFrom methods is
 extractSpliceSiteSequences <- function(spliceSites,
     genome = "BSgenome.Hsapiens.UCSC.hg38") {
     ### Loading of the genomic coordinates of splice sites.
@@ -117,9 +114,6 @@ extractSpliceSiteSequences <- function(spliceSites,
 #' ex <- system.file("extdata", package = "huGSVspliceR")
 #' extractSpliceSitesFromJunctions(junctions = file.path(ex, "test_eejs.txt"))
 #' @export
-#' @importFrom GenomicRanges makeGRangesFromDataFrame start end strand
-#'     start<- end<-
-#' @importFrom methods is
 extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     ### A data.frame is already the junction table.
     if (is.data.frame(junctions)) {
@@ -234,13 +228,7 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
 #' extractSpliceSitesFromGtf(exons = file.path(ex, "test_annotation.gtf"))
 #' @export
 #' @importFrom rtracklayer import
-#' @importFrom GenomicRanges makeGRangesListFromDataFrame
-#'     makeGRangesFromDataFrame
-#' @importFrom GenomicRanges start end strand start<- end<-
-#'     elementMetadata
 #' @importFrom IRanges setdiff
-#' @importFrom S4Vectors colnames
-#' @importFrom methods as
 extractSpliceSitesFromGtf <- function(exons) {
     ### A GRanges of exons is already the annotation.
     if (inherits(exons, "GRanges")) {
@@ -284,8 +272,9 @@ extractSpliceSitesFromGtf <- function(exons) {
         replacement = "exon",
         x = EEJs$type
     ) == "exon", ]
-    if ("transcript_id" %in%
-        colnames(x = elementMetadata(x = EEJs)) == "TRUE") {
+    hasTranscript <- "transcript_id" %in%
+        colnames(elementMetadata(EEJs))
+    if (isTRUE(hasTranscript)) {
         splitField <- "transcript_id"
     } else {
         splitField <- "Name"
@@ -409,11 +398,7 @@ extractSpliceSitesFromGtf <- function(exons) {
 #'     )
 #' }
 #' @export
-#' @importFrom VariantAnnotation readVcf alt alt<- predictCoding
 #' @importFrom SummarizedExperiment rowRanges
-#' @importFrom Biostrings DNAStringSetList
-#' @importFrom GenomicRanges start seqnames
-#' @importFrom BiocGenerics "%in%" match
 #' @importFrom AnnotationDbi mapIds
 predictCodingChanges <- function(
     vcfFile,
@@ -743,12 +728,7 @@ predictCodingChanges <- function(
 #'     )
 #' }
 #' @export
-#' @importFrom VariantAnnotation readVcf
 #' @importFrom SummarizedExperiment rowRanges
-#' @importFrom GenomicRanges makeGRangesFromDataFrame findOverlaps
-#' @importFrom S4Vectors queryHits subjectHits
-#' @importFrom GenomicRanges start end strand seqnames
-#' @importFrom Biostrings DNAStringSet reverseComplement
 applySnvsToSpliceSites <- function(spliceSites,
     vcfFile,
     genome = "BSgenome.Hsapiens.UCSC.hg38") {
@@ -930,8 +910,6 @@ applySnvsToSpliceSites <- function(spliceSites,
 #'     scoreSpliceSites(sequences = donor, siteType = 5)
 #' }
 #' @export
-#' @importFrom Biostrings readDNAStringSet width uniqueLetters
-#' @importFrom methods is
 scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
     seqSSs <- .loadSpliceSiteSequences(sequences)
     .validateSpliceSiteSequences(seqSSs, siteType)
@@ -1204,10 +1182,12 @@ summarizeSnvEffects <- function(calls, sites, genome) {
     list(list(sites = ranges, type = type))
 }
 
-#' Write a VCF object to a temporary file when needed
+#' Read calls as a VCF object
+#'
+#' A path is read from disk. A VCF object is returned as given
 #'
 #' @param calls A CollapsedVCF or a file path
-#' @return A list with vcfFile and workDir
+#' @return A VCF object
 #' @keywords internal
 #' @noRd
 .callsAsVcf <- function(calls) {

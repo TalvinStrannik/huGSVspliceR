@@ -346,10 +346,12 @@
         row.names = c("DP", "MMsum", "MM")
     )
     header <- VariantAnnotation::VCFHeader()
-    header@header[["fileformat"]] <- S4Vectors::DataFrame(
+    hdr <- VariantAnnotation::meta(header)
+    hdr[["fileformat"]] <- S4Vectors::DataFrame(
         Value = "VCFv4.2",
         row.names = "fileformat"
     )
+    VariantAnnotation::meta(header) <- hdr
     VariantAnnotation::info(header) <- info
     header
 }
