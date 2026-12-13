@@ -1,47 +1,50 @@
 #include "snp_fisher_cpp_parallel.h"
 #include "utils.h"
-#include <algorithm>
 #include <cmath>
-#include <limits>
 
-// Two-sided Fisher's exact test
-// The sample row is the reference count against every other base
-// The control row has the same depth and only the reference base
-// The denominator is the ordinary hypergeometric C(n, column)
-static double fisher_twosided(int ref_count, int alt_count) {
-  if (alt_count <= 0) {
+// Control depth is the smallest multiple of round(1/rate) that covers
+// the site, so the alternate fraction stays rate and does not round to 0
+static void error_sample(int depth, double rate, int& null_alt, int& null_ref) {
+  double base_d = std::round(1.0 / rate);
+  if (base_d < 1.0) {
+    base_d = 1.0;
+  }
+  if (base_d > 1000000000.0) {
+    base_d = 1000000000.0;
+  }
+  int base = static_cast<int>(base_d);
+  int repeats = 1;
+  if (depth > base) {
+    repeats = (depth + base - 1) / base;
+  }
+  double scale_d = static_cast<double>(repeats) * static_cast<double>(base);
+  if (scale_d > 1000000000.0) {
+    scale_d = 1000000000.0;
+  }
+  int scale = static_cast<int>(scale_d);
+  int alt = static_cast<int>(std::lround(scale_d * rate));
+  if (alt < 1) {
+    alt = 1;
+  }
+  if (alt > scale) {
+    alt = scale;
+  }
+  null_alt = alt;
+  null_ref = scale - alt;
+}
+
+// Upper tail of Fisher's exact test, same as fisher.test greater
+// Column 1 is the alternate count and column 2 is the reference count
+static double fisher_greater(int sample_alt, int sample_ref,
+                             int null_alt, int null_ref) {
+  if (sample_alt <= 0) {
     return 1.0;
   }
-  int total = ref_count + alt_count;
-  int r1 = total;
-  int r2 = total;
-  int k1 = ref_count + total;
-  int n = r1 + r2;
-  int lo = std::max(0, r1 + k1 - n);
-  int hi = std::min(r1, k1);
-  auto log_prob = [&](int x) {
-    return cpp_lchoose(r1, x) + cpp_lchoose(r2, k1 - x) - cpp_lchoose(n, k1);
-  };
-  double log_obs = log_prob(ref_count);
-  double log_sum = R_NegInf;
-  for (int x = lo; x <= hi; ++x) {
-    double log_x = log_prob(x);
-    if (log_x <= log_obs + 1e-7) {
-      log_sum = log_sum_exp(log_sum, log_x);
-    }
-  }
-  if (!std::isfinite(log_sum)) {
-    return 1.0;
-  }
-  double p = std::exp(log_sum);
-  if (!std::isfinite(p) || p > 1.0) {
-    return 1.0;
-  }
-  // exp underflows to 0 long before the probability is actually zero
-  if (p == 0.0) {
-    return std::numeric_limits<double>::min();
-  }
-  return p;
+  double white = static_cast<double>(sample_alt + null_alt);
+  double black = static_cast<double>(sample_ref + null_ref);
+  double drawn = static_cast<double>(sample_alt + sample_ref);
+  return R::phyper(static_cast<double>(sample_alt - 1), white, black, drawn,
+                   0, 0);
 }
 
 struct FisherWorker : public Worker {
@@ -50,13 +53,15 @@ struct FisherWorker : public Worker {
   const std::vector<int>& G;
   const std::vector<int>& T;
   const std::vector<std::string>& reference;
+  const double rate;
   RVector<double> fisher;
 
   FisherWorker(const std::vector<int>& A, const std::vector<int>& C,
                const std::vector<int>& G, const std::vector<int>& T,
                const std::vector<std::string>& reference,
-               NumericVector& fisher)
-    : A(A), C(C), G(G), T(T), reference(reference), fisher(fisher) {}
+               double rate, NumericVector& fisher)
+    : A(A), C(C), G(G), T(T), reference(reference), rate(rate),
+      fisher(fisher) {}
 
   void operator()(std::size_t begin, std::size_t end) {
     for (std::size_t j = begin; j < end; ++j) {
@@ -65,31 +70,46 @@ struct FisherWorker : public Worker {
         (reference[j] == "C") * C[j] +
         (reference[j] == "G") * G[j] +
         (reference[j] == "T") * T[j];
-      fisher[j] = fisher_twosided(ref_count, total - ref_count);
+      int alt_count = total - ref_count;
+      if (total == 0 || alt_count <= 0) {
+        fisher[j] = 1.0;
+        continue;
+      }
+      int null_alt = 0;
+      int null_ref = 0;
+      error_sample(total, rate, null_alt, null_ref);
+      fisher[j] = fisher_greater(alt_count, ref_count, null_alt, null_ref);
     }
   }
 };
 
-//' Two-sided Fisher p-value for the reference count
+//' One-sided Fisher test of the non-reference count against a rate
 //'
-//' The sample row is the reference count against every other base. The
-//' control row has the same depth and only the reference base. A site
-//' with no non-reference read returns 1.
+//' The sample row is the alternate count and the reference count. The
+//' control row is an integer error sample whose alternate fraction is
+//' \code{rate}. Its depth is the smallest multiple of the nearest
+//' integer to \code{1/rate} that is at least the site depth, and its
+//' alternate count is the nearest integer to \code{control depth * rate}.
+//' The reported value is the upper tail, the same probability as
+//' \code{fisher.test} with \code{alternative = "greater"}. A site with
+//' no non-reference read returns 1.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}
+//' @param rate Probability of a non-reference read
 //' @param threads RcppParallel workers. Default value is 1
 //' @return A numeric vector of p-values
 //' @keywords internal
 //' @noRd
 // [[Rcpp::export]]
-NumericVector snp_fisher_cpp_parallel(DataFrame& df_d, int threads = 1)
+NumericVector snp_fisher_cpp_parallel(DataFrame& df_d, double rate,
+                                       int threads = 1)
 {
   int n = df_d.nrows();
   NumericVector fisher(n);
   BaseCounts counts = read_base_counts(df_d);
   FisherWorker worker(counts.A, counts.C, counts.G, counts.T,
-                      counts.reference, fisher);
+                      counts.reference, rate, fisher);
   run_parallel(0, n, worker, threads);
   return fisher;
 }

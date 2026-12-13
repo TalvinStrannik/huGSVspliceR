@@ -153,24 +153,32 @@ sites
 - `entropy`, the default, is the Shannon entropy of the A, C, G and T
     fractions, on the natural log. The statistic is `2 * depth * entropy`.
     The reported value is the upper tail of a chi-square distribution
-    with 3 degrees of freedom (Yatskou et al., 2023). The reference
+    with 4 degrees of freedom, one per base (Yatskou et al., 2023). The reference
     distribution is a single base. A homozygous reference site and a
     homozygous alternate site both have entropy 0 and a value of 1. A
     50/50 site has a larger statistic and a smaller value. The
     chi-square tail ranks that mixture. A cutoff of 0.05 does not
     estimate the false-positive rate of a sequencing-error model.
-- `binomial` is the upper tail of a binomial count of non-reference
-    reads. `rate` is the probability that one read does not match the
-    reference. The default `0.001` is that per-read probability.
-- `poisson` is the upper tail of a Poisson count whose mean is
-    `depth * rate`. It uses the same per-read rate and is not the
-    binomial tail.
-- `fisher` is a two-sided exact test. The sample row is the alternate
-    count and the reference count. The control row is `0` and the depth,
-    a second sample of the same depth with no alternate read. A
-    non-reference read is evidence against that null. `rate` is not
-    used. The binomial tail is the caller that places a per-read error
-    probability in the null.
+- `binomial` is the exact binomial test of the non-reference count.
+    The null is `Binomial(depth, rate)` and the reported value is the
+    upper tail, the same probability as `binom.test` with
+    `alternative = "greater"`.
+- `poisson` is the exact Poisson test of that count. The null mean is
+    `depth * rate`. The reported value is the upper tail, the same
+    probability as `poisson.test` with `alternative = "greater"`.
+- `fisher` is a one-sided Fisher exact test of the same count against
+    `rate`. The sample row is the alternate count and the reference
+    count. The control row is an integer error sample whose alternate
+    fraction is `rate`. Its depth is the smallest multiple of the nearest
+    integer to `1/rate` that is at least the site depth, and its
+    alternate count is the nearest integer to `control depth * rate`.
+    For the default rate `0.001` that multiple is 1000, so a site of
+    depth 100 is compared with 1 alternate read and 999 reference reads.
+    The reported value is the upper tail, the same probability as
+    `fisher.test` with `alternative = "greater"`. A site with no
+    alternate read returns 1.
+- All three use `rate` as the probability that one read does not match
+    the reference. The default `0.001` is that per-read probability.
 - `counting` stores the fraction of reads that match the reference. It
     is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
@@ -191,7 +199,7 @@ head(SummarizedExperiment::rowData(called)[significant, ])
 ```
 
 Most counted sites match the reference, so their entropy value is 1.
-Twenty-seven sites stay below the rank cutoff 0.05 after
+Twenty-six sites stay below the rank cutoff 0.05 after
 Benjamini-Hochberg correction across the window. At those positions
 about half the reads are not the reference base.
 

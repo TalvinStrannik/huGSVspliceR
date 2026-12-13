@@ -9,7 +9,8 @@ using namespace RcppParallel;
 
 // [[Rcpp::depends(RcppParallel)]]
 
-// Function to compute fisher for SNPs
-NumericVector snp_fisher_cpp_parallel(DataFrame& df_d, int threads);
+// One-sided Fisher test of non-reference reads against rate
+NumericVector snp_fisher_cpp_parallel(DataFrame& df_d, double rate,
+                                       int threads);
 
 #endif // SNP_FISHER_H

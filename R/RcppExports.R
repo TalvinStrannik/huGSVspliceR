@@ -18,10 +18,12 @@ extract_features <- function(A, C, G, countT, refIndex, threads = 1L) {
     .Call(`_huGSVspliceR_extract_features`, A, C, G, countT, refIndex, threads)
 }
 
-#' Upper tail of a binomial count of non-reference reads
+#' Exact binomial test of the non-reference count
 #'
-#' The tail starts at the observed non-reference count. \code{p} is the
-#' probability of a non-reference read.
+#' The null is \code{Binomial(depth, p)}. The reported value is the
+#' upper tail, the same probability as \code{binom.test} with
+#' \code{alternative = "greater"}. A site with no non-reference read
+#' returns 1.
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
@@ -54,7 +56,7 @@ snp_counting_cpp_parallel <- function(df_d, threads = 1L) {
 #' The entropy is the Shannon entropy of the four base fractions, in
 #' nats. A site with no reads returns 1. A site whose reads are a
 #' single base has entropy 0. \code{p_value = TRUE} returns the upper
-#' tail of a chi-square with 3 degrees of freedom. The statistic is
+#' tail of a chi-square with 4 degrees of freedom. The statistic is
 #' \code{2 * depth * entropy}. The reference base is not used.
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
@@ -69,20 +71,26 @@ snp_entropy_cpp_parallel <- function(df_d, p_value = FALSE, threads = 1L) {
     .Call(`_huGSVspliceR_snp_entropy_cpp_parallel`, df_d, p_value, threads)
 }
 
-#' Two-sided Fisher p-value for the reference count
+#' One-sided Fisher test of the non-reference count against a rate
 #'
-#' The sample row is the reference count against every other base. The
-#' control row has the same depth and only the reference base. A site
-#' with no non-reference read returns 1.
+#' The sample row is the alternate count and the reference count. The
+#' control row is an integer error sample whose alternate fraction is
+#' \code{rate}. Its depth is the smallest multiple of the nearest
+#' integer to \code{1/rate} that is at least the site depth, and its
+#' alternate count is the nearest integer to \code{control depth * rate}.
+#' The reported value is the upper tail, the same probability as
+#' \code{fisher.test} with \code{alternative = "greater"}. A site with
+#' no non-reference read returns 1.
 #'
 #' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 #'     \code{G} and \code{T}
+#' @param rate Probability of a non-reference read
 #' @param threads RcppParallel workers. Default value is 1
 #' @return A numeric vector of p-values
 #' @keywords internal
 #' @noRd
-snp_fisher_cpp_parallel <- function(df_d, threads = 1L) {
-    .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d, threads)
+snp_fisher_cpp_parallel <- function(df_d, rate, threads = 1L) {
+    .Call(`_huGSVspliceR_snp_fisher_cpp_parallel`, df_d, rate, threads)
 }
 
 #' Upper tail of a Poisson count of non-reference reads

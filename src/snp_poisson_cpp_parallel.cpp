@@ -31,7 +31,7 @@
         results[j] = 1.0;
         continue;
       }
-      // P(X >= K) for X ~ Poisson(depth * rate)
+      // P(X >= K) for X ~ Poisson(depth * rate), same as poisson.test greater
       double lambda = static_cast<double>(N) * p;
       results[j] = R::ppois(static_cast<double>(K - 1), lambda, 0, 0);
     }

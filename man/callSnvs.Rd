@@ -25,7 +25,8 @@ columns}
 \code{entropy}}
 
 \item{rate}{Per-read probability of a non-reference base, used by
-\code{binomial} and \code{poisson}. Default value is 0.001}
+\code{binomial}, \code{poisson} and \code{fisher}. Default value
+is 0.001}
 
 \item{adjust}{\code{"BH"} or \code{"none"}. Default value is \code{"BH"}}
 
@@ -54,26 +55,39 @@ SNPSimulatoR.
 The default criterion is \code{entropy}. The entropy is the Shannon
 entropy of the A, C, G and T fractions, on the natural log. The
 statistic is \code{2 * depth * entropy}, and the reported value is
-the upper tail of a chi-square distribution with 3 degrees of
-freedom (Yatskou et al., 2023). The reference distribution is a
+the upper tail of a chi-square distribution with 4 degrees of
+freedom, one per base (Yatskou et al., 2023). The reference distribution is a
 single base. A homozygous reference site and a homozygous alternate
 site both have entropy 0 and a value of 1. A site split across bases
 has a larger statistic and a smaller value. The chi-square tail ranks
 that mixture. A cutoff such as 0.05 does not estimate the
 false-positive rate of a sequencing-error model.
 
-\code{binomial} is the upper tail of a binomial count of non-reference
-reads. \code{poisson} is the upper tail of a Poisson count with mean
-\code{depth * rate}. Both use \code{rate} as the probability that one
-read does not match the reference. The default \code{0.001} is that
-per-read probability.
+\code{binomial} is the exact binomial test of the non-reference count.
+The null is \code{Binomial(depth, rate)} and the reported value is the
+upper tail, the same probability as \code{binom.test} with
+\code{alternative = "greater"}.
 
-\code{fisher} is a two-sided Fisher exact test. The sample row is
-the alternate count and the reference count. The control row is
-\code{0} and the depth, a second sample of the same depth with no
-alternate read. A non-reference read is evidence against that null.
-\code{rate} is not used. The binomial tail is the caller that places
-a per-read error probability in the null.
+\code{poisson} is the exact Poisson test of that count. The null mean
+is \code{depth * rate}. The reported value is the upper tail, the same
+probability as \code{poisson.test} with \code{alternative = "greater"}.
+
+\code{fisher} is a one-sided Fisher exact test of the same count
+against \code{rate}. The sample row is the alternate count and the
+reference count. The control row is an integer error sample whose
+alternate fraction is \code{rate}. Its depth is the smallest multiple
+of the nearest integer to \code{1/rate} that is at least the site
+depth, and its alternate count is the nearest integer to
+\code{control depth * rate}. For the default rate \code{0.001} that
+multiple is 1000, so a site of depth 100 is compared with 1 alternate
+read and 999 reference reads. The reported value is the upper tail,
+the same probability as \code{fisher.test} with
+\code{alternative = "greater"}. A site with no alternate read returns 1.
+
+All three use \code{rate} as the probability that one read does not
+match the reference. The default \code{0.001} is that per-read
+probability.
+
 \code{counting} stores the reference-read fraction, which is not a
 p-value.
 

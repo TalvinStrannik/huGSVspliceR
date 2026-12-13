@@ -68,7 +68,7 @@ struct SNPEntropyWorker : public Worker
 //' The entropy is the Shannon entropy of the four base fractions, in
 //' nats. A site with no reads returns 1. A site whose reads are a
 //' single base has entropy 0. \code{p_value = TRUE} returns the upper
-//' tail of a chi-square with 3 degrees of freedom. The statistic is
+//' tail of a chi-square with 4 degrees of freedom. The statistic is
 //' \code{2 * depth * entropy}. The reference base is not used.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
@@ -97,7 +97,7 @@ NumericVector snp_entropy_cpp_parallel(DataFrame& df_d, bool p_value = false,
       if (R_IsNA(chi[i])) {
         continue;
       }
-      results[i] = R::pchisq(chi[i], 3, 0, false);
+      results[i] = R::pchisq(chi[i], 4, 0, false);
     }
   }
 

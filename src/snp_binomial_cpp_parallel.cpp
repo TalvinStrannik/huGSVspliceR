@@ -21,36 +21,29 @@ struct SNPBinomialWorker : public Worker
   {
     for (size_t j = begin; j < end; ++j)
     {
-
       int total = A[j] + C[j] + G[j] + T[j];
       int ref_count = A[j] * (reference[j] == "A") +
         C[j] * (reference[j] == "C") +
         G[j] * (reference[j] == "G") +
         T[j] * (reference[j] == "T");
-
       int cm = total - ref_count;
-      double log_p = std::log(p);
-      double log_q = std::log(1.0 - p);
-      double log_sum = R_NegInf;
-
-      for (int k = 0; k <= total; ++k)
-      {
-        if (cm <= k)
-        {
-          double log_temp = cpp_lchoose(total, k) + k * log_p +
-            (total - k) * log_q;
-          log_sum = log_sum_exp(log_sum, log_temp);
-        }
+      if (total == 0 || cm <= 0) {
+        binom[j] = 1.0;
+        continue;
       }
-      binom[j] = std::exp(log_sum);
+      // P(X >= cm) for X ~ Binomial(total, p), same as binom.test greater
+      binom[j] = R::pbinom(static_cast<double>(cm - 1),
+                           static_cast<double>(total), p, 0, 0);
     }
   }
 };
 
-//' Upper tail of a binomial count of non-reference reads
+//' Exact binomial test of the non-reference count
 //'
-//' The tail starts at the observed non-reference count. \code{p} is the
-//' probability of a non-reference read.
+//' The null is \code{Binomial(depth, p)}. The reported value is the
+//' upper tail, the same probability as \code{binom.test} with
+//' \code{alternative = "greater"}. A site with no non-reference read
+//' returns 1.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},
 //'     \code{G} and \code{T}

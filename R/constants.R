@@ -23,5 +23,5 @@ SUPPORTED_ML_MODELS <- c(
     "rpart", "SVM", "log_reg", "rand_forest", "xgboost", "nnet"
 )
 
-# Default substitution rate for the binomial and Poisson callers
+# Default substitution rate for the binomial, Poisson and Fisher callers
 DEFAULT_RATE <- 0.001

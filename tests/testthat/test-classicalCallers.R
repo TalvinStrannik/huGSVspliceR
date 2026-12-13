@@ -11,27 +11,44 @@ test_that("one and two workers return the same entropy", {
     expect_equal(as.numeric(one), as.numeric(two))
 })
 
-test_that("fisher p-values are deterministic and match fisher.test", {
+test_that("fisher matches fisher.test and uses rate", {
     counts <- data.frame(
         reference = c("A", "A", "A", "A"),
-        A = c(10L, 8L, 5L, 0L),
-        C = c(0L, 2L, 5L, 10L),
+        A = c(100L, 8L, 95L, 80L),
+        C = c(0L, 2L, 5L, 20L),
         G = c(0L, 0L, 0L, 0L),
         T = c(0L, 0L, 0L, 0L)
     )
-    first <- huGSVspliceR:::snp_fisher_cpp_parallel(counts)
-    second <- huGSVspliceR:::snp_fisher_cpp_parallel(counts)
-    expect_equal(first, second)
-    expect_equal(first[1], 1)
-    expected <- vapply(2:4, function(i) {
-        ref <- counts$A[i]
-        alt <- counts$C[i]
-        total <- ref + alt
-        tab <- matrix(c(alt, 0, ref, total), nrow = 2)
-        fisher.test(tab)$p.value
-    }, numeric(1))
-    expect_equal(as.numeric(first)[2:4], expected, tolerance = 1e-8)
-    expect_true(all(first > 0))
+    # depth 10 against rate 0.05: control is 1 and 19
+    # depth 100 against rate 0.05: control is 5 and 95
+    # depth 100 against rate 0.001: control is 1 and 999
+    low <- huGSVspliceR:::snp_fisher_cpp_parallel(counts, 0.05, 1L)
+    again <- huGSVspliceR:::snp_fisher_cpp_parallel(counts, 0.05, 2L)
+    expect_equal(as.numeric(low), as.numeric(again))
+    sparse <- huGSVspliceR:::snp_fisher_cpp_parallel(counts, 0.001)
+    expect_equal(as.numeric(low)[1], 1)
+    expected_low <- c(
+        1,
+        fisher.test(matrix(c(2, 1, 8, 19), nrow = 2),
+                    alternative = "greater")$p.value,
+        fisher.test(matrix(c(5, 5, 95, 95), nrow = 2),
+                    alternative = "greater")$p.value,
+        fisher.test(matrix(c(20, 5, 80, 95), nrow = 2),
+                    alternative = "greater")$p.value
+    )
+    expected_sparse <- c(
+        1,
+        fisher.test(matrix(c(2, 1, 8, 999), nrow = 2),
+                    alternative = "greater")$p.value,
+        fisher.test(matrix(c(5, 1, 95, 999), nrow = 2),
+                    alternative = "greater")$p.value,
+        fisher.test(matrix(c(20, 1, 80, 999), nrow = 2),
+                    alternative = "greater")$p.value
+    )
+    expect_equal(as.numeric(low), expected_low, tolerance = 1e-8)
+    expect_equal(as.numeric(sparse), expected_sparse, tolerance = 1e-8)
+    expect_false(isTRUE(all.equal(as.numeric(low)[4], as.numeric(sparse)[4])))
+    expect_true(all(low > 0))
 })
 
 test_that("poisson is a Poisson tail and differs from binomial", {
@@ -55,6 +72,12 @@ test_that("poisson is a Poisson tail and differs from binomial", {
         ppois(alt - 1, lambda, lower.tail = FALSE)
     )
     expect_equal(pois, expected, tolerance = 1e-8)
+    binom_expected <- ifelse(
+        alt <= 0,
+        1,
+        pbinom(alt - 1, depth, rate, lower.tail = FALSE)
+    )
+    expect_equal(binom, binom_expected, tolerance = 1e-8)
     expect_equal(pois[1], 1)
 })
 
@@ -75,14 +98,14 @@ test_that("a homozygous alternate is scored as one base", {
     mixture <- -2 * 0.5 * log(0.5)
     expect_equal(
         got[2],
-        pchisq(2 * 100 * mixture, df = 3, lower.tail = FALSE),
+        pchisq(2 * 100 * mixture, df = 4, lower.tail = FALSE),
         tolerance = 1e-8
     )
     shares <- c(0.9, 0.1)
     uneven <- -sum(shares * log(shares))
     expect_equal(
         got[4],
-        pchisq(2 * 100 * uneven, df = 3, lower.tail = FALSE),
+        pchisq(2 * 100 * uneven, df = 4, lower.tail = FALSE),
         tolerance = 1e-8
     )
     swapped <- counts
@@ -93,7 +116,7 @@ test_that("a homozygous alternate is scored as one base", {
     expect_equal(got_swapped, got)
 })
 
-test_that("entropy p-values use the natural log and 3 degrees of freedom", {
+test_that("entropy p-values use the natural log and 4 degrees of freedom", {
     counts <- data.frame(
         reference = c("A", "A"),
         A = c(10L, 5L),
@@ -103,6 +126,6 @@ test_that("entropy p-values use the natural log and 3 degrees of freedom", {
     )
     got <- huGSVspliceR:::snp_entropy_cpp_parallel(counts, p_value = TRUE)
     entropy <- -2 * 0.5 * log(0.5)
-    expected <- c(1, pchisq(2 * 10 * entropy, df = 3, lower.tail = FALSE))
+    expected <- c(1, pchisq(2 * 10 * entropy, df = 4, lower.tail = FALSE))
     expect_equal(as.numeric(got), expected, tolerance = 1e-8)
 })
