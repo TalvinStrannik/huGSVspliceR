@@ -62,10 +62,6 @@ is not that probability.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 writes `-10 * log10(p)` for its p-value tests when `file` is set.
 
-## Author
-
-Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
-
 ## Examples
 
 ``` r

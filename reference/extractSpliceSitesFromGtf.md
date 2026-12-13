@@ -1,7 +1,6 @@
-# Extract genomic coordinates of splice sites from annotations
+# Extract splice sites from a GTF or GFF file
 
-Extraction of the genomic coordinates of splice sites using
-genomic/transcriptomic annotations.
+Turn exon annotations into donor and acceptor ranges.
 
 ## Usage
 
@@ -13,19 +12,21 @@ extractSpliceSitesFromGtf(exons)
 
 - exons:
 
-  character string specifying the name of file with input data. Accepted
-  formats: GFF2.5/GTF or GFF3 (the gz archive of GFF2.5/GTF or GFF3 file
-  is also accepted). The file should include models of genes in
-  general/generic feature format with mandatory field "transcript_id".
+  A `GRanges` of exons, or the path of a GTF, GFF3 or gzipped annotation
+  file. Exon rows need a `transcript_id`
 
 ## Value
 
-object of class list containing two GRanges objects with genomic
-coordinates of 5' and 3' splice sites.
+A list with `fiveSSs` and `threeSSs`, each a `GRanges`. Both ranges are
+sorted
 
-## Author
+## Details
 
-Vasily V. Grinev, Nadzeya A. Boyeva.
+Exons are grouped by `transcript_id`, or by `Name` when that column is
+missing. The gaps between those exons become the junctions. Donor ranges
+are 9 bp and acceptor ranges are 23 bp. Chromosome names are written in
+UCSC style. Only chromosomes 1-22, X, Y and M are kept. `chrMT` is
+renamed to `chrM`.
 
 ## Examples
 

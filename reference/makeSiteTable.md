@@ -35,10 +35,6 @@ reference base is a column of `rowData`
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
 already returns this object.
 
-## Author
-
-Dzianis D. Sarnatski, Mikalai M. Yatskou, Vasily V. Grinev
-
 ## Examples
 
 ``` r

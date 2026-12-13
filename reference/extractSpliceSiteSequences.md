@@ -1,6 +1,6 @@
-# Extract of splice site sequences from a reference genome
+# Extract splice-site sequences from a reference genome
 
-Extraction of splice site sequences from the reference genome.
+Read the reference bases that cover each donor or acceptor range.
 
 ## Usage
 
@@ -12,29 +12,25 @@ extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 
 - spliceSites:
 
-  genomic coordinates of 5' or 3' splice sites. It can be the name of an
-  object of class GRanges (as output of
-  extractSpliceSitesFromJunctions() or extractSpliceSitesFromGtf()) or a
-  tab-delimited TXT file with the following fields: i) seqnames - name
-  of chromosome or scaffold with prefix "chr"; ii) start - start
-  coordinate of splice site; iii) end - end coordinate of splice
-  site; iv) strand - strand information about splice site; v-...) ... -
-  (optionally) any metadata. If TXT file, it should be in work
-  directory.
+  A `GRanges`, or the path of a tab-delimited file with columns
+  `seqnames`, `start`, `end` and `strand`
 
 - genome:
 
-  character string giving the name of the BSgenome data package to be
-  used for reference sequence extraction. Default value is package
-  BSgenome.Hsapiens.UCSC.hg38.
+  A BSgenome, a DNAStringSet, or the name of a BSgenome package. Default
+  value is `BSgenome.Hsapiens.UCSC.hg38`
 
 ## Value
 
-object of class DNAStringSet containing splice site sequences.
+A `DNAStringSet` of the splice-site sequences
 
-## Author
+## Details
 
-Vasily V. Grinev, Nadzeya A. Boyeva.
+`spliceSites` is a `GRanges` or the path of a tab-delimited file. The
+columns are `seqnames`, `start`, `end` and `strand`. Extra columns are
+kept. Pass `fiveSSs` or `threeSSs` from
+`extractSpliceSitesFromJunctions` or `extractSpliceSitesFromGtf`.
+Sequence names have the form `chr:start-end_str+`.
 
 ## Examples
 

@@ -1,6 +1,7 @@
-# Predict amino acid coding changes for single nucleotide variants
+# Predict amino-acid changes for coding SNVs
 
-Prediction of amino acid coding changes for single nucleotide variants.
+Annotate nonsynonymous substitutions with gene, transcript and protein
+identifiers.
 
 ## Usage
 
@@ -18,41 +19,43 @@ predictCodingChanges(
 
 - vcfFile:
 
-  character string giving the name of input VCF file.
+  A `VCF` object or the path of a VCF file
 
 - proteins:
 
-  character string giving the name of TXT file in tab-delimited format
-  with protein coding annotations of Ensembl transcripts. This file must
-  contains the following IDs: Ensembl transcript IDs, Ensembl gene IDs,
-  Ensembl protein \_IDs, PDB IDs, UniProtKB/Swiss-Prot IDs and
-  UniProtKB/TrEMBL IDs.
+  A data.frame or the path of a tab-delimited table. The first column is
+  the transcript identifier used for the join. Columns 3 to 6 are the
+  protein identifier, the PDB identifier and the two UniProt identifiers
 
 - OrgDb:
 
-  character string giving the name of the OrgDb data package with genome
-  wide annotations. Default value is package org.Hs.eg.db.
+  Name of an OrgDb package. Default value is `org.Hs.eg.db`
 
 - TxDb:
 
-  character string giving the name of the TxDb data package with
-  transcriptome wide annotations. Default value is package
-  TxDb.Hsapiens.UCSC.hg38.knownGene.
+  Name of a TxDb package. Default value is
+  `TxDb.Hsapiens.UCSC.hg38.knownGene`
 
 - genome:
 
-  character string giving the name of the BSgenome data package to be
-  used for reference sequence extraction. Default value is package
-  BSgenome.Hsapiens.UCSC.hg38.
+  Name of a BSgenome package. Default value is
+  `BSgenome.Hsapiens.UCSC.hg38`
 
 ## Value
 
-object of class data frame with predicted and annotated amino acid
-coding changes for single nucleotide variants.
+A data.frame of nonsynonymous substitutions. Columns include the SNV,
+the reference and alternate codon and amino acid, and the gene,
+transcript and protein identifiers
 
-## Author
+## Details
 
-Vasily V. Grinev.
+[`VariantAnnotation::predictCoding`](https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html)
+places each SNV on the coding sequence. Only rows with consequence
+`nonsynonymous` are kept. Gene symbols and Ensembl gene identifiers come
+from `OrgDb`. Transcript names come from `TxDb`. Protein, PDB and
+UniProt identifiers are copied from `proteins` when the transcript
+identifier matches the first column of that table. Multi-allelic records
+are expanded to one row per ALT allele.
 
 ## Examples
 

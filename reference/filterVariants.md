@@ -1,9 +1,6 @@
-# Filter of single nucleotide variations
+# Filter variants in a VCF object
 
-This function performs multi-stage filtering of single nucleotide
-variations given in the standard VCF format. It supports VCF files
-produced by the callers in this package. Depth and heterozygosity
-filters are applied when the corresponding INFO field is present.
+Keep variants that pass region, score, depth and allele-fraction cuts.
 
 ## Usage
 
@@ -25,65 +22,58 @@ filterVariants(
 
 - vcfFile:
 
-  character string giving the name of input VCF file.
+  A `VCF` object or the path of a VCF file
 
 - regions:
 
-  character string specifying the name of the tab-delimited TXT file
-  containing coordinates of genomic location(-s) of interest. The
-  default value is NULL. If so, this file must contains the following
-  four fields: i) seqnames - the name of chromosome or scaffold with
-  prefix "chr"; ii) start - start coordinate of genomic interval of
-  interest; iii) end - end coordinate of genomic interval of
-  interest; iv) strand - (optionally) strand information about genomic
-  interval of interest. TXT file with genomic location(-s) must be in
-  working directory.
+  A `GRanges`, or the path of a tab-delimited file with columns
+  `seqnames`, `start` and `end`. `NULL`, the default, does not restrict
+  the ranges
 
 - depth:
 
-  integer value giving the threshold for the minimum sequencing depth
-  (DP field). Default value is 1.
+  Minimum INFO/DP. Default value is 1, which does not drop sites
 
 - minAlleleFraction:
 
-  numeric value that specifies the threshold for the variant allele
-  frequency calculated from the AD field (GENO). Default value is NULL.
+  Minimum allele fraction from GENO/AD. `NULL`, the default, skips this
+  filter
 
 - score:
 
-  numeric value that specifies the threshold for the QUAL field. Default
-  value is NULL.
+  Minimum QUAL. `NULL`, the default, skips this filter
 
 - minHeterozygosity:
 
-  numeric value that specifies the threshold for the total
-  heterozygosity calculated by the fields MMsum and DP. Default value is
-  0.
+  Minimum INFO/MMsum divided by INFO/DP. Default value is 0
 
 - minAlleleHeterozygosity:
 
-  numeric value that specifies the threshold for the heterozygosity of
-  first alternative allele calculated by the fields MM and DP. Default
-  value is 0.
+  Minimum largest INFO/MM count divided by INFO/DP. Default value is 0
 
 - index:
 
-  logical argument, whether to bgzip the output file and generate a
-  tabix index. Used only when `file` is not `NULL`.
+  If `TRUE`, bgzip the file and write a tabix index. Used only when
+  `file` is not `NULL`. Default value is `FALSE`
 
 - file:
 
-  character string giving the path of the filtered VCF file. `NULL`, the
-  default, does not write a file.
+  VCF path. `NULL`, the default, does not write a file
 
 ## Value
 
-A `CollapsedVCF` with the variants that passed the filters. When `file`
-is not `NULL`, that object is also written.
+A `CollapsedVCF` of the variants that passed. The same object is written
+when `file` is not `NULL`
 
-## Author
+## Details
 
-Vasily V. Grinev.
+A depth filter uses INFO/DP and runs only when that field is present and
+`depth` is greater than 1. `minHeterozygosity` is INFO/MMsum divided by
+INFO/DP. `minAlleleHeterozygosity` uses the largest INFO/MM count
+divided by INFO/DP. A value of 0 skips either filter.
+`minAlleleFraction` uses the GENO/AD allele counts and runs only when
+that field is present. A FILTER value of `.` is replaced by `PASS`.
+`file = NULL` returns the object and does not write a file.
 
 ## Examples
 

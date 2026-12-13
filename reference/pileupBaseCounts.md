@@ -94,10 +94,6 @@ named set of sequences whose names match the BAM contigs. Canonical
 chromosomes are 1-22, X, Y, M and MT, with or without a `chr` prefix.
 Set `canonicalOnly = FALSE` to keep every contig in the header.
 
-## Author
-
-Vasily V. Grinev, Dzianis D. Sarnatski, Mikalai M. Yatskou
-
 ## Examples
 
 ``` r

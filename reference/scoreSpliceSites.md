@@ -1,8 +1,6 @@
-# Score of splice sites
+# Score splice sites with MaxEntScan
 
-Scoring of the splice sites according to MaxEntScan models which are
-available at http://hollywood.mit.edu/burgelab/maxent or
-https://github.com/matthdsm/MaxEntScan.
+Score donor or acceptor sequences with the MaxEntScan model in VarCon.
 
 ## Usage
 
@@ -14,28 +12,29 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 
 - sequences:
 
-  splice site sequences in FASTA format. It can be the name of object of
-  class DNAStringSet (as output, for example, of
-  extractSpliceSiteSequences() function) or standard FA/FASTA file.
+  A `DNAStringSet`, or the path of a FASTA file.
+  `extractSpliceSiteSequences` returns a suitable object
 
 - siteType:
 
-  integer value 5 or 3 for define of donor or acceptor splice sites,
-  respectively.
+  `5` for a donor or `3` for an acceptor
 
 - alt:
 
-  Optional alternate-allele sequences of the same length as `sequences`.
-  When supplied, the result also contains `score_alt` and `delta`
+  Optional alternate sequences, one for each reference sequence. `NULL`,
+  the default, scores only `sequences`
 
 ## Value
 
-object of class data frame containing three fields: IDs of splice sites,
-splice site sequences and MaxEntScan scores.
+A data.frame with `ss_id`, `ss_seq` and `max.ent_score`. When `alt` is
+supplied, the columns `score_alt` and `delta` are added
 
-## Author
+## Details
 
-Vasily V. Grinev, Nadzeya A. Boyeva.
+A donor sequence (`siteType = 5`) is 9 nucleotides. An acceptor sequence
+(`siteType = 3`) is 23 nucleotides. Only A, C, G and T are accepted.
+`alt` is scored with the same model. `delta` is `score_alt` minus
+`max.ent_score`. Duplicate rows are dropped.
 
 ## Examples
 
