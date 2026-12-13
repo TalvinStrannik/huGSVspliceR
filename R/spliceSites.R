@@ -927,13 +927,15 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
             "or 5."
         )
     }
-    if (((type == 3) & (unique(x = width(x = seqSSs))) != 23)) {
-        stop(
-            "Incorrect length of splice sites. ",
-            "Acceptor splice site sequences must be 23 in length."
-        )
-    }
-    if (((type == 5) & (unique(x = width(x = seqSSs))) != 9)) {
+    expected <- if (type == 3) 23L else 9L
+    widths <- unique(width(seqSSs))
+    if (length(widths) != 1L || widths != expected) {
+        if (type == 3) {
+            stop(
+                "Incorrect length of splice sites. ",
+                "Acceptor splice site sequences must be 23 in length."
+            )
+        }
         stop(
             "Incorrect length of splice sites. ",
             "Donor splice site sequences must be 9 in length."

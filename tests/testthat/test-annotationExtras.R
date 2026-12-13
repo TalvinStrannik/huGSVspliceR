@@ -18,6 +18,25 @@ test_that("summarizeSnvEffects reports a negative delta for a weakened donor", {
     expect_lt(S4Vectors::mcols(effect)$delta, 0)
 })
 
+test_that("mixed splice-site widths report the length error", {
+    donors <- Biostrings::DNAStringSet(c(
+        donor = "CAGGTAAGT",
+        short = "CAGGTAAG"
+    ))
+    expect_error(
+        scoreSpliceSites(sequences = donors, siteType = 5),
+        "Donor splice site sequences must be 9"
+    )
+    acceptors <- Biostrings::DNAStringSet(c(
+        long = paste(rep("A", 23), collapse = ""),
+        short = paste(rep("A", 9), collapse = "")
+    ))
+    expect_error(
+        scoreSpliceSites(sequences = acceptors, siteType = 3),
+        "Acceptor splice site sequences must be 23"
+    )
+})
+
 test_that("scoreSpliceSites scores a canonical donor site", {
     skip_if_not_installed("VarCon")
     sites <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))
