@@ -16,9 +16,10 @@ The score is a column of the row data}
 \code{ML_Prediction}. With \code{phred = TRUE}, \code{ML_Probability}
 is used instead when that column is present}
 
-\item{phred}{If \code{TRUE}, the default, convert the score to a Phred
-quality \eqn{-10 \log_{10}(1 - p)}. If \code{FALSE}, copy the score
-as it is}
+\item{phred}{If \code{TRUE}, the default, convert a probability to a
+Phred quality \eqn{-10 \log_{10}(1 - p)}. P-value columns are always
+written as \eqn{-10 \log_{10}(p)}. If \code{FALSE}, copy a
+probability or a class label as it is}
 }
 \value{
 A \code{CollapsedVCF} object
@@ -29,11 +30,15 @@ Convert sites that carry an alternative allele into a
 }
 \details{
 Each site with at least one non-reference read becomes one record.
-\code{QUAL} is the score column, rounded to four digits when it is
-numeric. The default writes a Phred quality,
-\eqn{-10 \log_{10}(1 - p)}. A score of 1, and any score whose complement
-is below \code{1e-10}, is written as 100. \code{phred = FALSE} copies
-\code{score} unchanged.
+A p-value column, one of \code{binomial}, \code{poisson}, \code{fisher},
+\code{entropy} and \code{p_adjust}, is written as
+\eqn{-10 \log_{10}(p)}. A p-value of 0 is written as 1000.
+\code{callSnvs()} uses that same encoding when \code{file} is set.
+\code{phred = TRUE} is for a probability from 0 to 1, such as
+\code{ML_Probability}. It writes \eqn{-10 \log_{10}(1 - p)}. A score of
+1, and any score whose complement is below \code{1e-10}, is written as
+100. \code{phred = FALSE} copies a probability or a class label and
+rounds a numeric value to four digits.
 \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
 alternative reads are skipped, because a VCF record needs an ALT allele.
 
@@ -43,12 +48,6 @@ A path is used as given, and \code{.vcf} is added when it is missing.
 When \code{phred} is \code{TRUE} and \code{score} is \code{ML_Prediction},
 an \code{ML_Probability} column is the value converted to \code{QUAL}.
 A table that only has \code{ML_Prediction} is converted from that column.
-\code{phred = FALSE} copies \code{score} unchanged, including a class
-label.
-
-\code{phred = TRUE} expects a probability from 0 to 1. A p-value from
-\code{callSnvs()} is not that probability. \code{callSnvs()} writes
-\code{-10 * log10(p)} for its p-value tests when \code{file} is set.
 }
 \examples{
 calls <- data.frame(

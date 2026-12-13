@@ -114,6 +114,25 @@ test_that("exportSnvsToVcf can store a Phred quality", {
     unlink(path)
 })
 
+test_that("a p-value of 1e-8 is stored as a Phred QUAL", {
+    calls <- data.frame(
+        position = c("chr1:100", "chr1:200"),
+        reference = c("A", "A"),
+        A = c(10L, 0L),
+        C = c(0L, 0L),
+        G = c(6L, 8L),
+        T = c(0L, 0L),
+        entropy = c(1e-8, 0),
+        stringsAsFactors = FALSE
+    )
+    sites <- makeSiteTable(calls)
+    copied <- exportSnvsToVcf(sites, score = "entropy", phred = FALSE)
+    expect_equal(unname(VariantAnnotation::qual(copied)), c(80, 1000))
+    as_phred <- exportSnvsToVcf(sites, score = "entropy", phred = TRUE)
+    expect_equal(unname(VariantAnnotation::qual(as_phred)), c(80, 1000))
+    expect_false(any(VariantAnnotation::qual(copied) == 0))
+})
+
 test_that("class labels are not converted as if they were probabilities", {
     calls <- data.frame(
         position = c("chr1:100", "chr1:200"),
