@@ -7,3 +7,4 @@ src/*.so
 vignettes/figure/
 vignettes/*_files/
 vignettes/*.knit.md
+docs

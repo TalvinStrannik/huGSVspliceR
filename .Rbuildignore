@@ -12,3 +12,6 @@
 ^vignettes/.*\.html$
 ^\.github$
 ^huGSVspliceR-cache$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

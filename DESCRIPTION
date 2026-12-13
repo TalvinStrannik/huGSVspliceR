@@ -78,7 +78,7 @@ Suggests:
     TxDb.Hsapiens.UCSC.hg38.knownGene,
     xgboost
 VignetteBuilder: knitr
-URL: https://github.com/TalvinStrannik/huGSVspliceR
+URL: https://github.com/TalvinStrannik/huGSVspliceR, https://talvinstrannik.github.io/huGSVspliceR/
 BugReports: https://github.com/TalvinStrannik/huGSVspliceR/issues
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2

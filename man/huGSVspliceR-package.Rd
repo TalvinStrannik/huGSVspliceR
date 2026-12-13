@@ -21,6 +21,7 @@ in the companion package huGSVcalleR.
 Useful links:
 \itemize{
   \item \url{https://github.com/TalvinStrannik/huGSVspliceR}
+  \item \url{https://talvinstrannik.github.io/huGSVspliceR/}
   \item Report bugs at \url{https://github.com/TalvinStrannik/huGSVspliceR/issues}
 }
 
