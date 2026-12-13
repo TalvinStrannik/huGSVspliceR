@@ -158,8 +158,12 @@ sites
 - `poisson` is the upper tail of a Poisson count whose mean is
     `depth * rate`. It uses the same per-read rate and is not the
     binomial tail.
-- `fisher` is a Fisher exact test of the same counts. It does not use
-    `rate`.
+- `fisher` is a two-sided exact test. The sample row is the alternate
+    count and the reference count. The control row is `0` and the depth,
+    a second sample of the same depth with no alternate read. A
+    non-reference read is evidence against that null. `rate` is not
+    used. The binomial tail is the caller that places a per-read error
+    probability in the null.
 - `counting` stores the fraction of reads that match the reference. It
     is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.

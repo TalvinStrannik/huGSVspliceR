@@ -62,13 +62,20 @@ receives the same value as a site split evenly between two bases.
 The chi-square tail ranks sites. A cutoff such as 0.05 does not
 estimate the false-positive rate of a sequencing-error model.
 
-\code{binomial} is the upper
-tail of a binomial count of non-reference reads. \code{poisson} is the
-upper tail of a Poisson count with mean \code{depth * rate}. Both use
-\code{rate} as the probability that one read does not match the
-reference. The default \code{0.001} is that per-read probability.
-Fisher does not use \code{rate}. \code{counting} stores the
-reference-read fraction, which is not a p-value.
+\code{binomial} is the upper tail of a binomial count of non-reference
+reads. \code{poisson} is the upper tail of a Poisson count with mean
+\code{depth * rate}. Both use \code{rate} as the probability that one
+read does not match the reference. The default \code{0.001} is that
+per-read probability.
+
+\code{fisher} is a two-sided Fisher exact test. The sample row is
+the alternate count and the reference count. The control row is
+\code{0} and the depth, a second sample of the same depth with no
+alternate read. A non-reference read is evidence against that null.
+\code{rate} is not used. The binomial tail is the caller that places
+a per-read error probability in the null.
+\code{counting} stores the reference-read fraction, which is not a
+p-value.
 
 \code{adjust = "BH"} adds a Benjamini-Hochberg column \code{p_adjust}
 for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.
