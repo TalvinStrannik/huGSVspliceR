@@ -1,0 +1,104 @@
+# huGSVspliceR
+
+`huGSVspliceR` calls single-nucleotide variants from A, C, G and T base
+counts and reports how those variants change annotated splice sites. The
+default caller is an entropy test. A classifier saved by
+[SNPSimulatoR](https://github.com/TalvinStrannik/SNPSimulatoR) can be
+loaded and used for calling. MaxEntScan scores are computed by `VarCon`.
+
+Read trimming, alignment, GATK preprocessing and the wider annotation
+helpers are in
+[huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
+
+## Installation instructions
+
+Get the latest stable `R` release from
+[CRAN](http://cran.r-project.org/). The package is on
+[GitHub](https://github.com/TalvinStrannik/huGSVspliceR) while it is
+prepared for Bioconductor. Install it with:
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+
+BiocManager::install("TalvinStrannik/huGSVspliceR")
+```
+
+## Example
+
+This example calls entropy p-values on the bundled count table. The
+package vignette is the user’s manual.
+
+``` r
+
+library("huGSVspliceR")
+sites <- makeSiteTable(system.file(
+    "extdata", "na12878_chr22.csv", package = "huGSVspliceR"
+))
+called <- callSnvs(sites, criteria = "entropy", adjust = "BH")
+head(SummarizedExperiment::rowData(called))
+```
+
+## Citation
+
+Below is the citation output from using `citation("huGSVspliceR")` in R.
+Please run this yourself to check for any updates on how to cite
+**huGSVspliceR**.
+
+``` r
+
+print(citation("huGSVspliceR"), bibtex = TRUE)
+```
+
+Please note that `huGSVspliceR` was only made possible thanks to many
+other R and bioinformatics software authors, which are cited either in
+the vignettes and/or the paper(s) describing this package.
+
+## Code of Conduct
+
+Please note that the huGSVspliceR project is released with a
+[Contributor Code of
+Conduct](http://bioconductor.org/about/code-of-conduct/). By
+contributing to this project, you agree to abide by its terms.
+
+# Package index
+
+## All functions
+
+- [`applySnvsToSpliceSites()`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md)
+  : Introduce single nucleotide variant(-s) to splice site(-s)
+- [`benchmarkVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/benchmarkVariants.md)
+  : Benchmark called variants against reference variants
+- [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+  : Call single-nucleotide variants from a site table
+- [`exportSnvsToVcf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md)
+  : Convert scored sites to a VCF object
+- [`extractSpliceSiteSequences()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md)
+  : Extract of splice site sequences from a reference genome
+- [`extractSpliceSitesFromGtf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
+  : Extract genomic coordinates of splice sites from annotations
+- [`extractSpliceSitesFromJunctions()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md)
+  : Extract genomic coordinates of splice sites from exon-exon junctions
+- [`filterVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md)
+  : Filter of single nucleotide variations
+- [`loadSnvModel()`](https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.md)
+  : Load a caller saved by SNPSimulatoR
+- [`makeSiteTable()`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md)
+  : Build a site table from a table or a file
+- [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
+  : Count A, C, G and T coverage in a BAM file
+- [`predictCodingChanges()`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md)
+  : Predict amino acid coding changes for single nucleotide variants
+- [`scoreSpliceSites()`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md)
+  : Score of splice sites
+- [`summarizeSnvEffects()`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md)
+  : Summarise how called SNVs change splice-site strength
+
+# Articles
+
+### All vignettes
+
+- [The huGSVspliceR package: User's
+  manual](https://talvinstrannik.github.io/huGSVspliceR/articles/huGSVspliceR.md):

@@ -1,0 +1,26 @@
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/404.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/LICENSE-text.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/LICENSE.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/articles/huGSVspliceR.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/articles/index.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/authors.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/index.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/benchmarkVariants.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/huGSVspliceR-package.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/index.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.html</loc></url>
+<url><loc>https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.html</loc></url>
+</urlset>
+
