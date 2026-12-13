@@ -51,8 +51,8 @@
 
       <h1>The huGSVspliceR package: User's manual</h1>
                         <h4 data-toc-skip class="author">Vasiliy V.
-Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Ludmila S. Varaniuk,
-Mikalai M. Yatskou, Victor V. Skakun</h4>
+Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk,
+Mikalai M. Yatskou, Viktor V. Skakun</h4>
             
             <h4 data-toc-skip class="date">2026-12-13</h4>
       
@@ -76,18 +76,27 @@ package and is meant to be a reference document for the end user.</p>
 <p>The huGSVspliceR package is version 0.99.0, and the structure of its
 functions may still change. Please report potential bugs and
 incompatibilities to <a href="mailto:denisiussarnatski@gmail.com" class="email">denisiussarnatski@gmail.com</a>.</p>
+<div class="section level2">
+<h2 id="why-this-package">Why this package<a class="anchor" aria-label="anchor" href="#why-this-package"></a>
+</h2>
+<p>VariantAnnotation stores variants, Rsamtools piles up reads,
+VariantTools and deepSNV call variants, and VarCon scores a donor or an
+acceptor with MaxEntScan. huGSVspliceR joins a called base to the splice
+site it overlaps and reports the MaxEntScan score of that site before
+and after the base is written in. On the consensus donor
+<code>CAGGTAAGT</code> the reference score is 10.86. The same model on
+<code>CACGTAAGT</code> returns the score after the third base changes,
+and <code>delta</code> is the difference. <code><a href="../reference/callSnvs.html">callSnvs()</a></code>
+chooses the base that is written into the site. Binomial, Poisson,
+Fisher and the bundled logistic regression are further ways to make that
+choice. Read trimming, alignment and GATK stay in the companion package
+<a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <p>The package is aimed at human whole-genome or targeted DNA
-sequencing. It counts A, C, G and T, calls single-nucleotide variants,
-and links each call to the splice sites it overlaps. The number reported
-for a splice site is the MaxEntScan score of the reference sequence and
-of the same sequence after the called allele is written in. The
-difference is the effect of the variant. The default reference is
+sequencing. The default reference is
 <code>BSgenome.Hsapiens.UCSC.hg38</code>. Another genome can be passed
 as a <code>BSgenome</code> or as a <code>DNAStringSet</code>.
 <code>canonicalOnly = TRUE</code> keeps chromosomes 1-22, X, Y, M and
 MT.</p>
-<p>Read trimming, alignment, GATK preprocessing, dbSNP annotation and
-building a GTF are in the companion package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <p>Each function returns its result. A file is written only when
 <code>file</code> is set. A path is given in full. A
 <code>BamFile</code>, a site table, a <code>GRanges</code>, a
@@ -104,6 +113,7 @@ from <code>NA12878_phased_possorted_bam.bam</code> at <a href="https://ftp.ncbi.
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
 help pages.</p>
+</div>
 <div class="section level2">
 <h2 id="installing-and-loading-the-package">Installing and loading the package<a class="anchor" aria-label="anchor" href="#installing-and-loading-the-package"></a>
 </h2>
@@ -203,17 +213,30 @@ is stored as the column name.</p>
 selects the score:</p>
 <ul>
 <li>
-<code>entropy</code>, the default, is a tail probability from the
-base-count entropy. A small value means the counts look unlike one
-base.</li>
+<code>entropy</code>, the default, moves half of the majority count
+onto the reference when that base is not the reference, then computes
+<code>2 * depth * entropy</code> on the natural log. The reported value
+is the upper tail of a chi-square distribution with 3 degrees of freedom
+(Yatskou et al., 2023). A homozygous alternate allele is rewritten as an
+even mixture, so it receives the same value as a 50/50 site. The
+chi-square tail ranks sites. A cutoff of 0.05 does not estimate the
+false-positive rate of a sequencing-error model.</li>
 <li>
-<code>binomial</code> and <code>poisson</code> are tail
-probabilities under <code>rate</code>, the null probability of a
-non-reference read. The default <code>0.001</code> is a human
-polymorphism scale.</li>
+<code>binomial</code> is the upper tail of a binomial count of
+non-reference reads. <code>rate</code> is the probability that one read
+does not match the reference. The default <code>0.001</code> is that
+per-read probability.</li>
 <li>
-<code>fisher</code> is a Fisher exact test of the same counts. It
-does not use <code>rate</code>.</li>
+<code>poisson</code> is the upper tail of a Poisson count whose mean
+is <code>depth * rate</code>. It uses the same per-read rate and is not
+the binomial tail.</li>
+<li>
+<code>fisher</code> is a two-sided exact test. The sample row is the
+alternate count and the reference count. The control row is
+<code>0</code> and the depth, a second sample of the same depth with no
+alternate read. A non-reference read is evidence against that null.
+<code>rate</code> is not used. The binomial tail is the caller that
+places a per-read error probability in the null.</li>
 <li>
 <code>counting</code> stores the fraction of reads that match the
 reference. It is not a p-value.</li>
@@ -244,10 +267,48 @@ way.</p>
 <span><span class="co">#&gt; chr22:17038638              G 1.24513e-25 2.23709e-23</span></span>
 <span><span class="co">#&gt; chr22:17038642              G 1.35432e-12 1.45996e-10</span></span>
 <span><span class="co">#&gt; chr22:17038646              C 2.95598e-19 3.98319e-17</span></span></code></pre></div>
-<p>Most counted sites match the reference, so their entropy p-value is
-1. Twenty-seven sites stay below 0.05 after Benjamini-Hochberg
-correction across the window. At those positions about half the reads
-are not the reference base.</p>
+<p>Most counted sites match the reference, so their entropy value is 1.
+Twenty-seven sites stay below the rank cutoff 0.05 after
+Benjamini-Hochberg correction across the window. At those positions
+about half the reads are not the reference base.</p>
+<p>The chunk below draws 500 sites of depth 100 from a pure reference.
+Each read is substituted with probability 0.001. The printed fraction is
+how often the entropy value falls below 0.05. The three values after it
+are a pure reference, a 50/50 site and a homozygous alternate allele.
+The last two match, because the homozygous alternate allele is rewritten
+as an even mixture before the entropy is calculated.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">depth</span> <span class="op">&lt;-</span> <span class="fl">100L</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500L</span></span>
+<span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">depth</span>, <span class="fl">0.001</span><span class="op">)</span></span>
+<span><span class="va">pure</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makeSiteTable.html">makeSiteTable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"chr1:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    reference <span class="op">=</span> <span class="st">"A"</span>,</span>
+<span>    A <span class="op">=</span> <span class="va">depth</span> <span class="op">-</span> <span class="va">err</span>,</span>
+<span>    C <span class="op">=</span> <span class="va">err</span>,</span>
+<span>    G <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>    T <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nullEntropy</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/callSnvs.html">callSnvs</a></span><span class="op">(</span><span class="va">pure</span>, criteria <span class="op">=</span> <span class="st">"entropy"</span>, adjust <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">$</span><span class="va">entropy</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">nullEntropy</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.102</span></span>
+<span><span class="va">hom</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makeSiteTable.html">makeSiteTable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"chr1:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    reference <span class="op">=</span> <span class="st">"A"</span>,</span>
+<span>    A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100L</span>, <span class="fl">50L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
+<span>    C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">50L</span>, <span class="fl">100L</span><span class="op">)</span>,</span>
+<span>    G <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>    T <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>    stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/callSnvs.html">callSnvs</a></span><span class="op">(</span><span class="va">hom</span>, criteria <span class="op">=</span> <span class="st">"entropy"</span>, adjust <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">$</span><span class="va">entropy</span></span>
+<span><span class="co">#&gt; [1] 1.000000e+00 7.463934e-30 7.463934e-30</span></span></code></pre></div>
 <p><code>criteria = "ml"</code> uses a logistic regression saved by
 SNPSimulatoR. <code>model = "log_reg"</code> is the default. It loads
 <code>inst/extdata/log_reg.rds</code>, fitted on NA12878 chromosome 22
@@ -261,7 +322,7 @@ probability is at least the threshold stored in the model, 0.5 for this
 caller, and 0 otherwise. <code>probability = TRUE</code> copies the
 probability into <code>ML_Prediction</code> as well. The default is
 <code>FALSE</code>, so the class label is not the probability.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/loadSnvModel.html">loadSnvModel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
 <span>    <span class="st">"extdata"</span>, <span class="st">"log_reg.rds"</span>, package <span class="op">=</span> <span class="st">"huGSVspliceR"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -306,7 +367,7 @@ an interval file. <code>index = TRUE</code> bgzips the file written by
 correction. These records have no sample genotypes, so the variant
 fields are shown as a table. <code>depth = 40</code> keeps the deeper
 records and drops the shallower ones.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vcf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf</a></span><span class="op">(</span></span>
 <span>    <span class="va">called</span><span class="op">[</span><span class="va">significant</span><span class="op">]</span>, score <span class="op">=</span> <span class="st">"entropy"</span>, phred <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
@@ -349,7 +410,7 @@ entropy calls that pass the correction. <code>nPositions</code> is the
 number of counted sites, so a site that neither method called is a true
 negative. The function also returns an indel row. Both call sets are
 single-nucleotide, so that row is empty and is left out below.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf</a></span><span class="op">(</span></span>
 <span>    <span class="va">ml</span><span class="op">[</span><span class="va">scores</span><span class="op">$</span><span class="va">ML_Prediction</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span>,</span>
 <span>    score <span class="op">=</span> <span class="st">"ML_Probability"</span>,</span>
@@ -374,7 +435,7 @@ its file. <code>start</code> is the last base of the upstream exon and
 <code>end</code> is the first base of the downstream exon.
 <code>minReads</code> is the minimum junction count. The gene below is
 typed here. The NA12878 window above has no annotated junction.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exons</span> <span class="op">&lt;-</span> <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chr1:10-30:+"</span>, <span class="st">"chr1:50-70:+"</span><span class="op">)</span>,</span>
 <span>    type <span class="op">=</span> <span class="st">"exon"</span>,</span>
@@ -412,7 +473,7 @@ donor of 9 bases, and 3 scores an acceptor of 23 bases. <code>alt</code>
 is the same sites after a base change. The result then also has
 <code>score_alt</code> and <code>delta</code>, the alternate score minus
 the reference score.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu">Biostrings</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/XStringSet-class.html" class="external-link">DNAStringSet</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"ACGT"</span>, <span class="fl">30</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span>, <span class="st">"chr1"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -433,7 +494,7 @@ MaxEntScan difference for every donor and acceptor. <code>calls</code>
 is a <code>VCF</code> object or a path. <code>sites</code> is the list
 from the extraction functions, or one <code>GRanges</code> of width 9 or
 23.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donor</span> <span class="op">&lt;-</span> <span class="va">sitesFromExons</span><span class="op">$</span><span class="va">fiveSSs</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">pos</span> <span class="op">&lt;-</span> <span class="fu">BiocGenerics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">start</a></span><span class="op">(</span><span class="va">donor</span><span class="op">)</span></span>
 <span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">Biostrings</span><span class="fu">::</span><span class="fu">subseq</span><span class="op">(</span><span class="va">toy</span>, start <span class="op">=</span> <span class="va">pos</span>, width <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
@@ -455,10 +516,8 @@ from the extraction functions, or one <code>GRanges</code> of width 9 or
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/applySnvsToSpliceSites.html">applySnvsToSpliceSites</a></span><span class="op">(</span>spliceSites <span class="op">=</span> <span class="va">donor</span>, vcfFile <span class="op">=</span> <span class="va">oneVcf</span>, genome <span class="op">=</span> <span class="va">toy</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $annotation</span></span>
-<span><span class="co">#&gt;   seqnames start end width strand transcript_id seq_original seq_original.1</span></span>
-<span><span class="co">#&gt; 1     chr1    28  36     9      +           TX1    TACGTACGT      TACGTACGT</span></span>
-<span><span class="co">#&gt;   seq_corrected seq_corrected.1 seq_original.2 transcript_id.1</span></span>
-<span><span class="co">#&gt; 1     AACGTACGT       AACGTACGT      TACGTACGT             TX1</span></span>
+<span><span class="co">#&gt;   seqnames start end width strand transcript_id seq_original seq_corrected</span></span>
+<span><span class="co">#&gt; 1     chr1    28  36     9      +           TX1    TACGTACGT     AACGTACGT</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $sequences</span></span>
 <span><span class="co">#&gt; DNAStringSet object of length 1:</span></span>
@@ -484,7 +543,7 @@ is the gene annotation, <code>TxDb</code> the transcript models, and
 <code>genome</code> the reference sequence. The human hg38 packages are
 the defaults. They are large, so this call is not run here. See
 <code><a href="../reference/predictCodingChanges.html">?predictCodingChanges</a></code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/predictCodingChanges.html">predictCodingChanges</a></span><span class="op">(</span></span>
 <span>    vcfFile <span class="op">=</span> <span class="va">oneVcf</span>,</span>
 <span>    proteins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -499,20 +558,25 @@ the defaults. They are large, so this call is not run here. See
 <p>If you use huGSVspliceR in a scientific publication, cite the
 package. <code>citation("huGSVspliceR")</code> prints the records from
 <code>inst/CITATION</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"huGSVspliceR"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; To cite huGSVspliceR in publications use:</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M. and Yatskou, M. M.</span></span>
-<span><span class="co">#&gt;   (2026). huGSVspliceR: Call SNVs from Base Counts and Score Splice</span></span>
-<span><span class="co">#&gt;   Sites. Belarusian State University. R package version 0.99.0.</span></span>
+<span><span class="co">#&gt;   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,</span></span>
+<span><span class="co">#&gt;   Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from</span></span>
+<span><span class="co">#&gt;   Base Counts and Score Splice Sites. Belarusian State University. R</span></span>
+<span><span class="co">#&gt;   package version 0.99.0.</span></span>
 <span><span class="co">#&gt;   https://github.com/TalvinStrannik/huGSVspliceR</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Grinev, V. V., Ilyushonak, I. M., Sarnatski, D. D., Boyeva, N. A.,</span></span>
-<span><span class="co">#&gt;   Varaniuk, L. S., Yatskou, M. M. and Skakun, V. V. (2025). Development</span></span>
-<span><span class="co">#&gt;   of the R-package huGSVcalleR for identification and annotation of</span></span>
-<span><span class="co">#&gt;   single nucleotide polymorphism sites in the human genome. In:</span></span>
-<span><span class="co">#&gt;   Information Systems and Technologies, CSIST-2025, Minsk. pp. 181-189.</span></span>
+<span><span class="co">#&gt;   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.</span></span>
+<span><span class="co">#&gt;   (2023). Detection of single nucleotide genetic polymorphism sites</span></span>
+<span><span class="co">#&gt;   based on entropy. In: Applied Problems of Optics, Informatics,</span></span>
+<span><span class="co">#&gt;   Radiophysics and Condensed Matter Physics, Minsk. pp. 191-193.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.</span></span>
+<span><span class="co">#&gt;   (2023). Identification of single nucleotide genetic polymorphism</span></span>
+<span><span class="co">#&gt;   sites using machine learning methods. Advances in Transdisciplinary</span></span>
+<span><span class="co">#&gt;   Engineering, 42, 1031-1037. doi:10.3233/ATDE231044.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; To see these entries in BibTeX format, use 'print(&lt;citation&gt;,</span></span>
 <span><span class="co">#&gt; bibtex=TRUE)', 'toBibtex(.)', or set</span></span>
@@ -550,7 +614,7 @@ Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

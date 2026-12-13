@@ -49,7 +49,8 @@ SNPSimulatoR.</p>
 <span>  adjust <span class="op">=</span> <span class="st">"BH"</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"log_reg"</span>,</span>
 <span>  probability <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  file <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threads <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -70,8 +71,8 @@ columns</p></dd>
 
 
 <dt id="arg-rate">rate<a class="anchor" aria-label="anchor" href="#arg-rate"></a></dt>
-<dd><p>Substitution probability used by <code>binomial</code> and
-<code>poisson</code>. Default value is 0.001</p></dd>
+<dd><p>Per-read probability of a non-reference base, used by
+<code>binomial</code> and <code>poisson</code>. Default value is 0.001</p></dd>
 
 
 <dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
@@ -93,6 +94,11 @@ Used when <code>criteria = "ml"</code>. Default value is <code>"log_reg"</code><
 <dd><p>Optional VCF path. <code>NULL</code>, the default, does not write
 a file</p></dd>
 
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p>Workers for the statistical callers and for classifier
+features. Default value is 1</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -101,14 +107,34 @@ column of <code>rowData</code></p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The default criterion is <code>entropy</code>. <code>binomial</code> and
-<code>poisson</code> use <code>rate</code> as the probability of a non-reference
-read. That rate defaults to 1/1000, a human polymorphism scale. Fisher
-does not use <code>rate</code>. <code>counting</code> stores the reference-read
-fraction, which is not a p-value.</p>
+    <p>The default criterion is <code>entropy</code>. When the reference base is
+not the most frequent base, half of that majority count is added to
+the reference before the entropy is calculated. The statistic is
+<code>2 * depth * entropy</code> on the natural log, and the reported value
+is the upper tail of a chi-square distribution with 3 degrees of
+freedom (Yatskou et al., 2023). A pure reference site stays near 1.
+A homozygous alternate allele is rewritten as an even mixture, so it
+receives the same value as a site split evenly between two bases.
+The chi-square tail ranks sites. A cutoff such as 0.05 does not
+estimate the false-positive rate of a sequencing-error model.</p>
+<p><code>binomial</code> is the upper tail of a binomial count of non-reference
+reads. <code>poisson</code> is the upper tail of a Poisson count with mean
+<code>depth * rate</code>. Both use <code>rate</code> as the probability that one
+read does not match the reference. The default <code>0.001</code> is that
+per-read probability.</p>
+<p><code>fisher</code> is a two-sided Fisher exact test. The sample row is
+the alternate count and the reference count. The control row is
+<code>0</code> and the depth, a second sample of the same depth with no
+alternate read. A non-reference read is evidence against that null.
+<code>rate</code> is not used. The binomial tail is the caller that places
+a per-read error probability in the null.
+<code>counting</code> stores the reference-read fraction, which is not a
+p-value.</p>
 <p><code>adjust = "BH"</code> adds a Benjamini-Hochberg column <code>p_adjust</code>
 for <code>entropy</code>, <code>binomial</code>, <code>fisher</code> and <code>poisson</code>.
 Counting and the classifier are left unchanged.</p>
+<p><code>threads</code> is the worker count for the statistical callers and for
+the features used by <code>criteria = "ml"</code>. The default is 1.</p>
 <p><code>criteria = "ml"</code> scores <code>model</code>. The default <code>"log_reg"</code>
 is the bundled chromosome 22 logistic regression. A path, an
 <code>SNPModel</code>, or a one-caller <code>SNPTrainResult</code> from SNPSimulatoR

@@ -2,7 +2,7 @@
 
 MIT License
 
-Copyright (c) 2024 Vasily V. Grinev
+Copyright (c) 2026 Vasiliy V. Grinev
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the

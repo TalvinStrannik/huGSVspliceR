@@ -1,4 +1,4 @@
 # License
 
-    YEAR: 2024
-    COPYRIGHT HOLDER: Vasily V. Grinev
+    YEAR: 2026
+    COPYRIGHT HOLDER: Vasiliy V. Grinev

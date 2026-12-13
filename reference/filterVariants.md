@@ -71,9 +71,13 @@ A depth filter uses INFO/DP and runs only when that field is present and
 `depth` is greater than 1. `minHeterozygosity` is INFO/MMsum divided by
 INFO/DP. `minAlleleHeterozygosity` uses the largest INFO/MM count
 divided by INFO/DP. A value of 0 skips either filter.
-`minAlleleFraction` uses the GENO/AD allele counts and runs only when
-that field is present. A FILTER value of `.` is replaced by `PASS`.
-`file = NULL` returns the object and does not write a file.
+`minAlleleFraction` uses GENO/AD and runs only when that field is
+present. The fraction is the first alternate depth divided by the sum of
+the reference depth and that alternate depth. A record is kept when the
+largest fraction across samples reaches the threshold. A sample whose
+depth vector has fewer than two values is ignored. A FILTER value of `.`
+is replaced by `PASS`. `file = NULL` returns the object and does not
+write a file.
 
 ## Examples
 

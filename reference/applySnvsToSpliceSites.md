@@ -78,10 +78,10 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
     )
 }
 #> $annotation
-#>   seqnames start    end width strand ss_id gene_id     seq_original
-#> 1     chr1 99995 100010    16      +   ss1   GENE1 ACACTCACTAAGCACA
-#>      seq_corrected transcript_id
-#> 1 ACACTAACTAAGCACA           TX1
+#>   seqnames start    end width strand ss_id gene_id transcript_id
+#> 1     chr1 99995 100010    16      +   ss1   GENE1           TX1
+#>       seq_original    seq_corrected
+#> 1 ACACTCACTAAGCACA ACACTAACTAAGCACA
 #> 
 #> $sequences
 #> DNAStringSet object of length 1:

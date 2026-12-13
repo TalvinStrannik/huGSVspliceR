@@ -16,19 +16,25 @@ The huGSVspliceR package is version 0.99.0, and the structure of its
 functions may still change. Please report potential bugs and
 incompatibilities to <denisiussarnatski@gmail.com>.
 
-The package is aimed at human whole-genome or targeted DNA sequencing.
-It counts A, C, G and T, calls single-nucleotide variants, and links
-each call to the splice sites it overlaps. The number reported for a
-splice site is the MaxEntScan score of the reference sequence and of the
-same sequence after the called allele is written in. The difference is
-the effect of the variant. The default reference is
-`BSgenome.Hsapiens.UCSC.hg38`. Another genome can be passed as a
-`BSgenome` or as a `DNAStringSet`. `canonicalOnly = TRUE` keeps
-chromosomes 1-22, X, Y, M and MT.
+## Why this package
 
-Read trimming, alignment, GATK preprocessing, dbSNP annotation and
-building a GTF are in the companion package
+VariantAnnotation stores variants, Rsamtools piles up reads,
+VariantTools and deepSNV call variants, and VarCon scores a donor or an
+acceptor with MaxEntScan. huGSVspliceR joins a called base to the splice
+site it overlaps and reports the MaxEntScan score of that site before
+and after the base is written in. On the consensus donor `CAGGTAAGT` the
+reference score is 10.86. The same model on `CACGTAAGT` returns the
+score after the third base changes, and `delta` is the difference.
+[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+chooses the base that is written into the site. Binomial, Poisson,
+Fisher and the bundled logistic regression are further ways to make that
+choice. Read trimming, alignment and GATK stay in the companion package
 [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
+
+The package is aimed at human whole-genome or targeted DNA sequencing.
+The default reference is `BSgenome.Hsapiens.UCSC.hg38`. Another genome
+can be passed as a `BSgenome` or as a `DNAStringSet`.
+`canonicalOnly = TRUE` keeps chromosomes 1-22, X, Y, M and MT.
 
 Each function returns its result. A file is written only when `file` is
 set. A path is given in full. A `BamFile`, a site table, a `GRanges`, a
@@ -152,13 +158,26 @@ sites
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 scores each row. `criteria` selects the score:
 
-- `entropy`, the default, is a tail probability from the base-count
-  entropy. A small value means the counts look unlike one base.
-- `binomial` and `poisson` are tail probabilities under `rate`, the null
-  probability of a non-reference read. The default `0.001` is a human
-  polymorphism scale.
-- `fisher` is a Fisher exact test of the same counts. It does not use
-  `rate`.
+- `entropy`, the default, moves half of the majority count onto the
+  reference when that base is not the reference, then computes
+  `2 * depth * entropy` on the natural log. The reported value is the
+  upper tail of a chi-square distribution with 3 degrees of freedom
+  (Yatskou et al., 2023). A homozygous alternate allele is rewritten as
+  an even mixture, so it receives the same value as a 50/50 site. The
+  chi-square tail ranks sites. A cutoff of 0.05 does not estimate the
+  false-positive rate of a sequencing-error model.
+- `binomial` is the upper tail of a binomial count of non-reference
+  reads. `rate` is the probability that one read does not match the
+  reference. The default `0.001` is that per-read probability.
+- `poisson` is the upper tail of a Poisson count whose mean is
+  `depth * rate`. It uses the same per-read rate and is not the binomial
+  tail.
+- `fisher` is a two-sided exact test. The sample row is the alternate
+  count and the reference count. The control row is `0` and the depth, a
+  second sample of the same depth with no alternate read. A
+  non-reference read is evidence against that null. `rate` is not used.
+  The binomial tail is the caller that places a per-read error
+  probability in the null.
 - `counting` stores the fraction of reads that match the reference. It
   is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
@@ -189,10 +208,52 @@ head(SummarizedExperiment::rowData(called)[significant, ])
 #> chr22:17038646              C 2.95598e-19 3.98319e-17
 ```
 
-Most counted sites match the reference, so their entropy p-value is 1.
-Twenty-seven sites stay below 0.05 after Benjamini-Hochberg correction
-across the window. At those positions about half the reads are not the
-reference base.
+Most counted sites match the reference, so their entropy value is 1.
+Twenty-seven sites stay below the rank cutoff 0.05 after
+Benjamini-Hochberg correction across the window. At those positions
+about half the reads are not the reference base.
+
+The chunk below draws 500 sites of depth 100 from a pure reference. Each
+read is substituted with probability 0.001. The printed fraction is how
+often the entropy value falls below 0.05. The three values after it are
+a pure reference, a 50/50 site and a homozygous alternate allele. The
+last two match, because the homozygous alternate allele is rewritten as
+an even mixture before the entropy is calculated.
+
+``` r
+
+set.seed(1)
+depth <- 100L
+n <- 500L
+err <- rbinom(n, depth, 0.001)
+pure <- makeSiteTable(data.frame(
+    position = paste0("chr1:", seq_len(n)),
+    reference = "A",
+    A = depth - err,
+    C = err,
+    G = 0L,
+    T = 0L,
+    stringsAsFactors = FALSE
+))
+nullEntropy <- SummarizedExperiment::rowData(
+    callSnvs(pure, criteria = "entropy", adjust = "none")
+)$entropy
+mean(nullEntropy < 0.05)
+#> [1] 0.102
+hom <- makeSiteTable(data.frame(
+    position = paste0("chr1:", seq_len(3)),
+    reference = "A",
+    A = c(100L, 50L, 0L),
+    C = c(0L, 50L, 100L),
+    G = 0L,
+    T = 0L,
+    stringsAsFactors = FALSE
+))
+SummarizedExperiment::rowData(
+    callSnvs(hom, criteria = "entropy", adjust = "none")
+)$entropy
+#> [1] 1.000000e+00 7.463934e-30 7.463934e-30
+```
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
@@ -420,10 +481,8 @@ oneVcf <- exportSnvsToVcf(
 )
 applySnvsToSpliceSites(spliceSites = donor, vcfFile = oneVcf, genome = toy)
 #> $annotation
-#>   seqnames start end width strand transcript_id seq_original seq_original.1
-#> 1     chr1    28  36     9      +           TX1    TACGTACGT      TACGTACGT
-#>   seq_corrected seq_corrected.1 seq_original.2 transcript_id.1
-#> 1     AACGTACGT       AACGTACGT      TACGTACGT             TX1
+#>   seqnames start end width strand transcript_id seq_original seq_corrected
+#> 1     chr1    28  36     9      +           TX1    TACGTACGT     AACGTACGT
 #> 
 #> $sequences
 #> DNAStringSet object of length 1:
@@ -470,16 +529,21 @@ If you use huGSVspliceR in a scientific publication, cite the package.
 citation("huGSVspliceR")
 #> To cite huGSVspliceR in publications use:
 #> 
-#>   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M. and Yatskou, M. M.
-#>   (2026). huGSVspliceR: Call SNVs from Base Counts and Score Splice
-#>   Sites. Belarusian State University. R package version 0.99.0.
+#>   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
+#>   Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
+#>   Base Counts and Score Splice Sites. Belarusian State University. R
+#>   package version 0.99.0.
 #>   https://github.com/TalvinStrannik/huGSVspliceR
 #> 
-#>   Grinev, V. V., Ilyushonak, I. M., Sarnatski, D. D., Boyeva, N. A.,
-#>   Varaniuk, L. S., Yatskou, M. M. and Skakun, V. V. (2025). Development
-#>   of the R-package huGSVcalleR for identification and annotation of
-#>   single nucleotide polymorphism sites in the human genome. In:
-#>   Information Systems and Technologies, CSIST-2025, Minsk. pp. 181-189.
+#>   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
+#>   (2023). Detection of single nucleotide genetic polymorphism sites
+#>   based on entropy. In: Applied Problems of Optics, Informatics,
+#>   Radiophysics and Condensed Matter Physics, Minsk. pp. 191-193.
+#> 
+#>   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
+#>   (2023). Identification of single nucleotide genetic polymorphism
+#>   sites using machine learning methods. Advances in Transdisciplinary
+#>   Engineering, 42, 1031-1037. doi:10.3233/ATDE231044.
 #> 
 #> To see these entries in BibTeX format, use 'print(<citation>,
 #> bibtex=TRUE)', 'toBibtex(.)', or set

@@ -25,30 +25,44 @@
 Source:
 [`inst/CITATION`](https://github.com/TalvinStrannik/huGSVspliceR/blob/main/inst/CITATION)
 
-Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M. and Yatskou, M. M.
-(2026). huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites.
-Belarusian State University. R package version 0.99.0.
-https://github.com/TalvinStrannik/huGSVspliceR
+Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
+Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
+Base Counts and Score Splice Sites. Belarusian State University. R
+package version 0.99.0. https://github.com/TalvinStrannik/huGSVspliceR
 
     @Manual{,
       title = {huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites},
-      author = {Vasiliy V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Mikalai M. Yatskou and Liudmila S. Varaniuk and Viktor V. Skakun},
+      author = {Vasiliy V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
       year = {2026},
       note = {R package version 0.99.0},
       url = {https://github.com/TalvinStrannik/huGSVspliceR},
     }
 
-Grinev, V. V., Ilyushonak, I. M., Sarnatski, D. D., Boyeva, N. A.,
-Varaniuk, L. S., Yatskou, M. M. and Skakun, V. V. (2025). Development of
-the R-package huGSVcalleR for identification and annotation of single
-nucleotide polymorphism sites in the human genome. In: Information
-Systems and Technologies, CSIST-2025, Minsk. pp. 181-189.
+Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
+(2023). Detection of single nucleotide genetic polymorphism sites based
+on entropy. In: Applied Problems of Optics, Informatics, Radiophysics
+and Condensed Matter Physics, Minsk. pp. 191-193.
 
     @InProceedings{,
-      title = {Development of the R-package huGSVcalleR for identification and annotation of single nucleotide polymorphism sites in the human genome},
-      author = {Vasiliy V. Grinev and Ilia M. Ilyushonak and Dzianis D. Sarnatski and Nadzeya A. Boyeva and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
-      booktitle = {Information Systems and Technologies: Proceedings of the XI International Scientific Congress on Informatics (CSIST-2025)},
-      year = {2025},
-      pages = {181--189},
+      title = {Detection of single nucleotide genetic polymorphism sites based on entropy},
+      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasiliy V. Grinev},
+      booktitle = {Applied Problems of Optics, Informatics, Radiophysics and Condensed Matter Physics: Proceedings of the Seventh International Scientific and Practical Conference},
+      year = {2023},
+      pages = {191--193},
       address = {Minsk, Belarus},
+    }
+
+Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
+(2023). Identification of single nucleotide genetic polymorphism sites
+using machine learning methods. Advances in Transdisciplinary
+Engineering, 42, 1031-1037. doi:10.3233/ATDE231044.
+
+    @Article{,
+      title = {Identification of single nucleotide genetic polymorphism sites using machine learning methods},
+      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasiliy V. Grinev},
+      journal = {Advances in Transdisciplinary Engineering},
+      year = {2023},
+      volume = {42},
+      pages = {1031--1037},
+      doi = {10.3233/ATDE231044},
     }
