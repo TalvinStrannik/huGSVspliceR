@@ -35,6 +35,103 @@ test_that("extractSpliceSiteSequences returns the hg38 bases", {
     expect_equal(unname(as.character(seqs)), "CACTAAGCA")
 })
 
+write_splice_vcf <- function(path, pos, ref, alt) {
+    writeLines(
+        c(
+            "##fileformat=VCFv4.2",
+            "##contig=<ID=chr1,length=1000>",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+            paste("chr1", pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
+        ),
+        path
+    )
+}
+
+toy_splice_genome <- function() {
+    Biostrings::DNAStringSet(setNames(
+        paste(rep("ACGT", 30), collapse = ""),
+        "chr1"
+    ))
+}
+
+test_that("applySnvsToSpliceSites keeps sequence columns once", {
+    genome <- toy_splice_genome()
+    exons <- GenomicRanges::GRanges(
+        c("chr1:10-30:+", "chr1:50-70:+"),
+        type = "exon",
+        transcript_id = "TX1"
+    )
+    donor <- extractSpliceSitesFromGtf(exons)$fiveSSs[1]
+    pos <- BiocGenerics::start(donor)
+    ref <- as.character(Biostrings::subseq(
+        genome[["chr1"]], start = pos, width = 1L
+    ))
+    alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
+    td <- tempfile("donor-")
+    dir.create(td)
+    write_splice_vcf(file.path(td, "splice.vcf"), pos, ref, alt)
+    res <- applySnvsToSpliceSites(
+        spliceSites = donor,
+        vcfFile = file.path(td, "splice.vcf"),
+        genome = genome
+    )
+    expect_true("transcript_id" %in% names(res$annotation))
+    expect_equal(sum(names(res$annotation) == "transcript_id"), 1L)
+    expect_equal(sum(names(res$annotation) == "seq_original"), 1L)
+    expect_equal(sum(names(res$annotation) == "seq_corrected"), 1L)
+    expect_false(any(grepl("\\.[0-9]+$", names(res$annotation))))
+})
+
+test_that("applySnvsToSpliceSites accepts a GRanges with no metadata", {
+    genome <- toy_splice_genome()
+    site <- GenomicRanges::GRanges("chr1:10-18:+")
+    pos <- 12L
+    ref <- as.character(Biostrings::subseq(
+        genome[["chr1"]], start = pos, width = 1L
+    ))
+    alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
+    td <- tempfile("bare-")
+    dir.create(td)
+    write_splice_vcf(file.path(td, "splice.vcf"), pos, ref, alt)
+    res <- applySnvsToSpliceSites(
+        spliceSites = site,
+        vcfFile = file.path(td, "splice.vcf"),
+        genome = genome
+    )
+    expect_equal(substr(res$annotation$seq_corrected, pos - 10L + 1L, pos - 10L + 1L), alt)
+    expect_equal(unname(as.character(res$sequences)), res$annotation$seq_corrected)
+})
+
+test_that("a minus-strand substitution is reverse-complemented around the edit", {
+    genome <- toy_splice_genome()
+    site <- GenomicRanges::GRanges("chr1:10-18:-")
+    pos <- 12L
+    genomic <- as.character(Biostrings::subseq(
+        genome[["chr1"]], start = 10L, width = 9L
+    ))
+    ref <- substr(genomic, pos - 10L + 1L, pos - 10L + 1L)
+    alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
+    td <- tempfile("minus-")
+    dir.create(td)
+    write_splice_vcf(file.path(td, "splice.vcf"), pos, ref, alt)
+    res <- applySnvsToSpliceSites(
+        spliceSites = site,
+        vcfFile = file.path(td, "splice.vcf"),
+        genome = genome
+    )
+    original <- as.character(Biostrings::reverseComplement(
+        Biostrings::DNAString(genomic)
+    ))
+    edited <- genomic
+    substr(edited, pos - 10L + 1L, pos - 10L + 1L) <- alt
+    expected <- as.character(Biostrings::reverseComplement(
+        Biostrings::DNAString(edited)
+    ))
+    expect_equal(res$annotation$seq_original, original)
+    expect_equal(res$annotation$seq_corrected, expected)
+    expect_equal(unname(as.character(res$sequences)), expected)
+})
+
 test_that("introduceSNVtoSSs substitutes the alternate base", {
     skip_if_not_installed("BSgenome.Hsapiens.UCSC.hg38")
     genome <- getExportedValue(

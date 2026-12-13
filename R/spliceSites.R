@@ -754,11 +754,12 @@ applySnvsToSpliceSites <- function(spliceSites,
 #' @noRd
 .buildIntroducedSpliceSiteResult <- function(spl.sites) {
     anno <- data.frame(spl.sites)
-    anno <- anno[, c(
-        seq_len(7),
-        (ncol(x = anno) - 1):ncol(x = anno),
-        seq(from = 8, to = ncol(x = anno) - 2)
-    )]
+    seqCols <- c("seq_original", "seq_corrected")
+    if (!all(seqCols %in% names(anno))) {
+        stop("seq_original and seq_corrected are required")
+    }
+    other <- setdiff(names(anno), seqCols)
+    anno <- anno[, c(other, seqCols), drop = FALSE]
     seqSSs <- DNAStringSet(x = anno$seq_corrected)
     names(x = seqSSs) <- paste(
         paste(seqnames(x = spl.sites),
