@@ -160,109 +160,61 @@ sites
 scores each row. `criteria` selects the score:
 
 - `binomial`, the default, is the exact binomial test of the
-  non-reference count. The null is `Binomial(depth, rate)` and the
-  reported value is the upper tail, the same probability as `binom.test`
-  with `alternative = "greater"`.
+  non-reference count. The null is `Binomial(depth, rate)` and the value
+  is the upper tail.
 - `poisson` is the exact Poisson test of that count. The null mean is
-  `depth * rate`. The reported value is the upper tail, the same
-  probability as `poisson.test` with `alternative = "greater"`.
-- `fisher` is a one-sided Fisher exact test of the same count against
-  `rate`. The sample row is the alternate count and the reference count.
-  The control row is an integer error sample whose alternate fraction is
-  `rate`. Its depth is the smallest multiple of the nearest integer to
-  `1/rate` that is at least the site depth, and its alternate count is
-  the nearest integer to `control depth * rate`. For the default rate
-  `0.001` that multiple is 1000, so a site of depth 100 is compared with
-  1 alternate read and 999 reference reads. The reported value is the
-  upper tail, the same probability as `fisher.test` with
-  `alternative = "greater"`. A site with no alternate read returns 1.
+  `depth * rate` and the value is the upper tail.
+- `fisher` is a one-sided Fisher exact test of that count against an
+  integer error sample whose alternate fraction is `rate`. The value is
+  the upper tail. A site with no alternate read returns 1.
 - All three use `rate` as the probability that one read does not match
-  the reference. The default `0.001` is that per-read probability.
-- `entropy` is the Shannon entropy of the A, C, G and T fractions, on
-  the natural log. The statistic is `2 * depth * entropy`. The reported
-  value is the upper tail of a chi-square distribution with 4 degrees of
-  freedom, one per base (Yatskou et al., 2023). The reference
-  distribution is a single base. A homozygous reference site and a
-  homozygous alternate site both have entropy 0 and a value of 1. A
-  50/50 site has a larger statistic and a smaller value. The chi-square
-  tail ranks that mixture. A cutoff of 0.05 does not estimate the
-  false-positive rate of a sequencing-error model.
+  the reference. The default is `0.001`.
+- `entropy` is the Shannon entropy of the A, C, G and T fractions. The
+  statistic is `2 * depth * entropy`, and the value is the upper tail of
+  a chi-square with 4 degrees of freedom, one per base. A single base
+  scores 1. A mixture scores less.
 - `counting` stores the fraction of reads that match the reference. It
   is not a p-value.
 - `ml` uses a classifier saved by SNPSimulatoR. That call is below.
 
+The size of the Fisher error sample is described in
+[`?callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md).
+
 `adjust = "BH"` is the Benjamini-Hochberg correction. It adds a
-`p_adjust` column for entropy, binomial, poisson and fisher.
+`p_adjust` column for binomial, poisson, fisher and entropy.
 `adjust = "none"` keeps the raw p-values. Counting and the classifier
 are not p-values, so they are not adjusted. `file` is an optional VCF
 path. The table is returned either way.
 
 ``` r
 
-called <- callSnvs(sites, criteria = "entropy", rate = 0.001, adjust = "BH")
+called <- callSnvs(
+    sites,
+    criteria = "binomial",
+    rate = 0.001,
+    adjust = "BH"
+)
 significant <- as.vector(
     SummarizedExperiment::rowData(called)$p_adjust
 ) < 0.05
 sum(significant)
-#> [1] 26
+#> [1] 27
 head(SummarizedExperiment::rowData(called)[significant, ])
 #> DataFrame with 6 rows and 3 columns
-#>                     reference     entropy    p_adjust
-#>                <DNAStringSet>   <numeric>   <numeric>
-#> chr22:17038630              G 3.00167e-28 1.61790e-25
-#> chr22:17038631              T 6.43120e-04 1.38657e-02
-#> chr22:17038636              G 1.84931e-25 4.98390e-23
-#> chr22:17038638              G 8.58452e-25 1.54235e-22
-#> chr22:17038642              G 6.59143e-12 4.44098e-10
-#> chr22:17038646              C 9.28201e-23 1.25075e-20
+#>                     reference     binomial     p_adjust
+#>                <DNAStringSet>    <numeric>    <numeric>
+#> chr22:17038630              G 1.75027e-107 9.43394e-105
+#> chr22:17038636              G  2.71338e-83  3.65627e-81
+#> chr22:17038638              G  5.79393e-99  1.56147e-96
+#> chr22:17038642              G  5.91467e-16  1.38609e-14
+#> chr22:17038646              C  5.17458e-98  9.29700e-96
+#> chr22:17038671              G  4.03079e-57  2.71575e-55
 ```
 
-Most counted sites match the reference, so their entropy value is 1.
-Twenty-six sites stay below the rank cutoff 0.05 after
-Benjamini-Hochberg correction across the window. At those positions
-about half the reads are not the reference base.
-
-The chunk below draws 500 sites of depth 100 from a pure reference. Each
-read is substituted with probability 0.001. The printed fraction is how
-often the entropy value falls below 0.05. The three values after it are
-a pure reference, a 50/50 site and a homozygous alternate allele. The
-first and the third are 1, because each of those sites is a single base.
-The middle value is the 50/50 mixture.
-
-``` r
-
-set.seed(1)
-depth <- 100L
-n <- 500L
-err <- rbinom(n, depth, 0.001)
-pure <- makeSiteTable(data.frame(
-    position = paste0("chr1:", seq_len(n)),
-    reference = "A",
-    A = depth - err,
-    C = err,
-    G = 0L,
-    T = 0L,
-    stringsAsFactors = FALSE
-))
-nullEntropy <- SummarizedExperiment::rowData(
-    callSnvs(pure, criteria = "entropy", adjust = "none")
-)$entropy
-mean(nullEntropy < 0.05)
-#> [1] 0.102
-hom <- makeSiteTable(data.frame(
-    position = paste0("chr1:", seq_len(3)),
-    reference = "A",
-    A = c(100L, 50L, 0L),
-    C = c(0L, 50L, 100L),
-    G = 0L,
-    T = 0L,
-    stringsAsFactors = FALSE
-))
-SummarizedExperiment::rowData(
-    callSnvs(hom, criteria = "entropy", adjust = "none")
-)$entropy
-#> [1] 1.000000e+00 5.546853e-29 1.000000e+00
-```
+The call above is the default: a binomial test at `rate = 0.001`, with
+Benjamini-Hochberg correction. Most counted sites have no non-reference
+read, so the binomial value is 1. Twenty-seven sites stay below 0.05
+after correction across the window.
 
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
@@ -325,7 +277,7 @@ are present. `minAlleleFraction` thresholds the allele fraction from the
 `regions` is a `GRanges` or the path of an interval file. `index = TRUE`
 bgzips the file written by `file` and builds a tabix index.
 
-The call set written below is the entropy calls that pass the
+The call set written below is the binomial calls that pass the
 correction. These records have no sample genotypes, so the variant
 fields are shown as a table. `depth = 40` keeps the deeper records and
 drops the shallower ones.
@@ -333,7 +285,7 @@ drops the shallower ones.
 ``` r
 
 vcf <- exportSnvsToVcf(
-    called[significant], score = "entropy"
+    called[significant], score = "binomial"
 )
 kept <- filterVariants(vcfFile = vcf, depth = 40)
 S4Vectors::DataFrame(
@@ -346,20 +298,19 @@ S4Vectors::DataFrame(
     ),
     DP = VariantAnnotation::info(kept)$DP
 )
-#> DataFrame with 11 rows and 4 columns
+#> DataFrame with 10 rows and 4 columns
 #>          pos         REF         ALT        DP
 #>    <integer> <character> <character> <integer>
 #> 1   17038630           G           A        98
-#> 2   17038631           T           A        96
-#> 3   17038636           G           A        91
-#> 4   17038638           G           A        86
-#> 5   17038642           G           T        89
-#> 6   17038646           C           T        79
-#> 7   17038671           G           A        45
-#> 8   17038766           C           T        41
-#> 9   17038798           T           G        44
-#> 10  17038816           G           C        46
-#> 11  17038834           G           A        40
+#> 2   17038636           G           A        91
+#> 3   17038638           G           A        86
+#> 4   17038642           G           T        89
+#> 5   17038646           C           T        79
+#> 6   17038671           G           A        45
+#> 7   17038766           C           T        41
+#> 8   17038798           T           G        44
+#> 9   17038816           G           C        46
+#> 10  17038834           G           A        40
 ```
 
 [`benchmarkVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/benchmarkVariants.md)
@@ -370,7 +321,7 @@ are that number minus true positives, false positives and false
 negatives, and `MCC` is the Matthews correlation. Without `nPositions`,
 `TN` and `MCC` are `NA`. `featureTable = TRUE` adds the per-site label,
 and `file` writes that table. Here `refVcf` is the logistic-regression
-calls and `queryVcf` is the entropy calls that pass the correction.
+calls and `queryVcf` is the binomial calls that pass the correction.
 `nPositions` is the number of counted sites, so a site that neither
 method called is a true negative. The function also returns an indel
 row. Both call sets are single-nucleotide, so that row is empty and is
@@ -388,8 +339,8 @@ benchmarkVariants(
     queryVcf = vcf,
     nPositions = nrow(called)
 )["SNVs", ]
-#>      TP FP FN  TN Precision Recall     F1   MCC
-#> SNVs 24  2  3 510    0.9231 0.8889 0.9057 0.901
+#>      TP FP FN  TN Precision Recall     F1    MCC
+#> SNVs 26  2  1 510    0.9286  0.963 0.9455 0.9427
 ```
 
 ## Splice sites
@@ -488,9 +439,8 @@ one <- makeSiteTable(data.frame(
     stringsAsFactors = FALSE
 ))
 oneVcf <- exportSnvsToVcf(
-    callSnvs(one, criteria = "entropy", adjust = "none"),
-    score = "entropy",
-    phred = FALSE
+    callSnvs(one),
+    score = "binomial"
 )
 applySnvsToSpliceSites(spliceSites = donor, vcfFile = oneVcf, genome = toy)
 #> $annotation
