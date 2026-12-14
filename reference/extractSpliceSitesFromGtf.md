@@ -1,6 +1,6 @@
 # Extract splice sites from a GTF or GFF file
 
-Turn exon annotations into donor and acceptor ranges.
+Extract donor and acceptor ranges from exon annotations.
 
 ## Usage
 
@@ -12,21 +12,35 @@ extractSpliceSitesFromGtf(exons)
 
 - exons:
 
-  A `GRanges` of exons, or the path of a GTF, GFF3 or gzipped annotation
-  file. Exon rows need a `transcript_id`
+  object of class `GRanges` with exon rows, or a character string giving
+  the path of a GTF, GFF3 or gzipped annotation file. Exon rows need a
+  `transcript_id` field. Valid formats are `"gtf"`, `"gff3"` and `"gz"`.
 
 ## Value
 
-A list with `fiveSSs` and `threeSSs`, each a `GRanges`. Both ranges are
-sorted
+list with two sorted objects of class `GRanges`:
+
+- fiveSSs:
+
+  donor splice sites. Each range is 9 bp.
+
+- threeSSs:
+
+  acceptor splice sites. Each range is 23 bp.
 
 ## Details
 
 Exons are grouped by `transcript_id`, or by `Name` when that column is
 missing. The gaps between those exons become the junctions. Donor ranges
 are 9 bp and acceptor ranges are 23 bp. Chromosome names are written in
-UCSC style. Only chromosomes 1-22, X, Y and M are kept. `chrMT` is
-renamed to `chrM`.
+UCSC style. Chromosomes 1-22, X, Y and M are kept. `chrMT` is renamed to
+`chrM`.
+
+## See also
+
+[`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md),
+[`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md),
+[`scoreSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md)
 
 ## Examples
 

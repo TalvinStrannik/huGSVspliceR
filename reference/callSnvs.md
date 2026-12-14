@@ -1,7 +1,7 @@
 # Call single-nucleotide variants from a site table
 
-Call SNVs with one statistical test or with a classifier saved by
-SNPSimulatoR.
+Call single-nucleotide variants with one statistical test or with a
+classifier saved by SNPSimulatoR.
 
 ## Usage
 
@@ -22,46 +22,101 @@ callSnvs(
 
 - sites:
 
-  A site table from `pileupBaseCounts` or `makeSiteTable`, a count file,
-  or a data.frame with the count columns
+  object of class `RangedSummarizedExperiment` from
+  [`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
+  or
+  [`makeSiteTable`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md),
+  a character string giving the path of a count file, or a data.frame.
+  The table should include six mandatory fields: i) `position` - genomic
+  position in the form `chrZ:coordinate`; ii) `reference` - reference
+  base; iii) `A` - count of A; iv) `C` - count of C; v) `G` - count of
+  G; vi) `T` - count of T. `seqnames` and `start` may replace
+  `position`.
 
 - criteria:
 
-  One of `binomial`, `poisson`, `fisher`, `entropy`, `counting` and
-  `ml`. Default value is `binomial`
+  character string giving the calling criterion. One of `"binomial"`,
+  `"poisson"`, `"fisher"`, `"entropy"`, `"counting"` and `"ml"`. Default
+  value is `"binomial"`.
 
 - rate:
 
-  Per-read probability of a non-reference base, used by `binomial`,
-  `poisson` and `fisher`. Default value is 0.001
+  numeric value giving the per-read probability of a non-reference base.
+  Used by `"binomial"`, `"poisson"` and `"fisher"`. Default value is
+  0.001.
 
 - adjust:
 
-  `"BH"` or `"none"`. Default value is `"BH"`
+  character string giving the p-value adjustment. `"BH"` adds a
+  Benjamini-Hochberg column `p_adjust`. `"none"` keeps the raw values.
+  Default value is `"BH"`.
 
 - model:
 
-  `"log_reg"`, a path to an RDS file, or an `SNPModel`. Used when
-  `criteria = "ml"`. Default value is `"log_reg"`
+  character string `"log_reg"`, a character string giving the path of an
+  RDS file, or an object of class `SNPModel`. Used when
+  `criteria = "ml"`. Default value is `"log_reg"`.
 
 - probability:
 
-  If `TRUE` and `criteria = "ml"`, `ML_Prediction` is the SNP
-  probability. Default value is `FALSE`
+  logical `TRUE` or `FALSE`. If `TRUE` and `criteria = "ml"`,
+  `ML_Prediction` stores the SNP probability. Default value is `FALSE`.
 
 - file:
 
-  Optional VCF path. `NULL`, the default, does not write a file
+  character string giving the path of a VCF file to write. Default value
+  is `NULL`, which returns the site table and skips the file.
 
 - threads:
 
-  Workers for the statistical callers and for classifier features.
-  Default value is 1
+  integer giving the number of workers for the statistical callers and
+  for the features used by `criteria = "ml"`. Default value is 1.
 
 ## Value
 
-A one-sample `RangedSummarizedExperiment`. The score is a column of
-`rowData`
+object of class `RangedSummarizedExperiment`. Assays `A`, `C`, `G` and
+`T` hold the base counts. Columns of `rowData`:
+
+- reference:
+
+  reference base.
+
+- binomial:
+
+  upper-tail binomial probability. Present when `criteria = "binomial"`.
+
+- poisson:
+
+  upper-tail Poisson probability. Present when `criteria = "poisson"`.
+
+- fisher:
+
+  upper-tail Fisher probability. Present when `criteria = "fisher"`.
+
+- entropy:
+
+  upper-tail chi-square probability. Present when
+  `criteria = "entropy"`.
+
+- counting:
+
+  fraction of reads that match the reference. Present when
+  `criteria = "counting"`.
+
+- p_adjust:
+
+  Benjamini-Hochberg adjustment of the selected p-value. Present when
+  `adjust = "BH"` and the criterion is `binomial`, `poisson`, `fisher`
+  or `entropy`.
+
+- ML_Probability:
+
+  SNP probability of the classifier. Present when `criteria = "ml"`.
+
+- ML_Prediction:
+
+  class label 0 or 1, or the SNP probability when `probability = TRUE`.
+  Present when `criteria = "ml"`.
 
 ## Details
 
@@ -85,8 +140,9 @@ alternate read and 999 reference reads. The reported value is the upper
 tail, the same probability as `fisher.test` with
 `alternative = "greater"`. A site with no alternate read returns 1.
 
-All three use `rate` as the probability that one read does not match the
-reference. The default `0.001` is that per-read probability.
+`binomial`, `poisson` and `fisher` use `rate` as the probability that
+one read does not match the reference. The default `0.001` is that
+per-read probability.
 
 `entropy` is the Shannon entropy of the A, C, G and T fractions, on the
 natural log. The statistic is `2 * depth * entropy`, and the reported
@@ -98,24 +154,41 @@ a larger statistic and a smaller value. The chi-square tail ranks that
 mixture. A cutoff such as 0.05 does not estimate the false-positive rate
 of a sequencing-error model.
 
-`counting` stores the reference-read fraction, which is not a p-value.
+`counting` stores the fraction of reads that match the reference. That
+fraction is not a p-value.
 
 `adjust = "BH"` adds a Benjamini-Hochberg column `p_adjust` for
-`entropy`, `binomial`, `fisher` and `poisson`. Counting and the
-classifier are left unchanged.
-
-`threads` is the worker count for the statistical callers and for the
-features used by `criteria = "ml"`. The default is 1.
+`entropy`, `binomial`, `fisher` and `poisson`. `counting` and `ml` are
+left unchanged.
 
 `criteria = "ml"` scores `model`. The default `"log_reg"` is the bundled
 chromosome 22 logistic regression. A path, an `SNPModel`, or a
 one-caller `SNPTrainResult` from SNPSimulatoR is accepted.
-`probability = TRUE` stores the SNP probability in `ML_Prediction`.
-Otherwise that column is the class label 0 or 1, and the probability
-stays in `ML_Probability`.
+`probability = TRUE` stores the SNP probability in `ML_Prediction`. With
+the default `FALSE`, that column is the class label 0 or 1, and the
+probability stays in `ML_Probability`. This function reads nucleotide
+counts. Genome sequence is supplied by the counting and splice-site
+functions.
 
-The human genome is only the default annotation of the surrounding
-helpers. This function itself sees nucleotide counts.
+## References
+
+Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. (2023).
+Detection of single nucleotide genetic polymorphism sites based on
+entropy. In: Applied Problems of Optics, Informatics, Radiophysics and
+Condensed Matter Physics: Proceedings of the Seventh International
+Scientific and Practical Conference, Minsk, pp. 191-193.
+
+Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. (2023).
+Identification of single nucleotide genetic polymorphism sites using
+machine learning methods. Advances in Transdisciplinary Engineering 42,
+1031-1037.
+
+## See also
+
+[`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md),
+[`makeSiteTable`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md),
+[`loadSnvModel`](https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.md),
+[`exportSnvsToVcf`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md)
 
 ## Examples
 

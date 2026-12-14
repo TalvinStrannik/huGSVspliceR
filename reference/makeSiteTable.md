@@ -1,8 +1,6 @@
-# Build a site table from a table or a file
+# Make a site table from a table or a file
 
-Build a one-sample site table from a data.frame or a count file.
-Counting and calling use the `RangedSummarizedExperiment` this
-constructor returns.
+Make a one-sample site table from a data.frame or a count file.
 
 ## Usage
 
@@ -14,26 +12,55 @@ makeSiteTable(data, sample = "sample")
 
 - data:
 
-  A data.frame, a file path, or a site table
+  data.frame, a character string giving the path of a delimited count
+  file, or an object of class `RangedSummarizedExperiment`. The table
+  should include six mandatory fields: i) `position` - genomic position
+  in the form `chrZ:coordinate`; ii) `reference` - reference base; iii)
+  `A` - count of A; iv) `C` - count of C; v) `G` - count of G; vi) `T` -
+  count of T.
 
 - sample:
 
-  Sample name used as the single column name. Ignored when `data` is
-  already a one-sample site table. Default value is `sample`
+  character string giving the sample name stored as the single column
+  name. Ignored when `data` is already a one-sample site table. Default
+  value is `"sample"`.
 
 ## Value
 
-A `RangedSummarizedExperiment` with assays `A`, `C`, `G` and `T`. The
-reference base is a column of `rowData`
+object of class `RangedSummarizedExperiment`. Assays:
+
+- A:
+
+  count of base A.
+
+- C:
+
+  count of base C.
+
+- G:
+
+  count of base G.
+
+- T:
+
+  count of base T.
+
+The `reference` column of `rowData` is the reference base. Further
+columns of the input table are kept in `rowData`.
 
 ## Details
 
-`data` is a data.frame or a path to a delimited table with columns
-`position`, `reference`, `A`, `C`, `G` and `T`. `position` has the form
-`chrZ:coordinate`. A table may use `seqnames` and `start` instead of
-`position`. An existing site table is returned in the same shape.
-[`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
-already returns this object.
+`position` has the form `chrZ:coordinate`. A table may use `seqnames`
+and `start` instead of `position`. An existing site table is returned in
+the same shape.
+[`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
+already returns this object. Counting and calling use the
+`RangedSummarizedExperiment` this constructor returns.
+
+## See also
+
+[`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md),
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 
 ## Examples
 

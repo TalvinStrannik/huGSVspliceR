@@ -47,35 +47,66 @@
 
 
 <dl><dt id="arg-sequences">sequences<a class="anchor" aria-label="anchor" href="#arg-sequences"></a></dt>
-<dd><p>A <code>DNAStringSet</code>, or the path of a FASTA file.
-Names may be missing. <code>extractSpliceSiteSequences</code> returns a
-suitable object</p></dd>
+<dd><p>object of class <code>DNAStringSet</code>, or a character
+string giving the path of a FASTA file. Names may be missing.
+<code><a href="extractSpliceSiteSequences.html">extractSpliceSiteSequences</a></code> returns a suitable object.
+Valid formats are <code>"fa"</code> and <code>"fasta"</code>.</p></dd>
 
 
 <dt id="arg-sitetype">siteType<a class="anchor" aria-label="anchor" href="#arg-sitetype"></a></dt>
-<dd><p><code>5</code> for a donor or <code>3</code> for an acceptor</p></dd>
+<dd><p>integer giving the splice-site type. <code>5</code> scores a
+donor. <code>3</code> scores an acceptor.</p></dd>
 
 
 <dt id="arg-alt">alt<a class="anchor" aria-label="anchor" href="#arg-alt"></a></dt>
-<dd><p>Optional alternate sequences, one for each reference
-sequence. <code>NULL</code>, the default, scores only <code>sequences</code></p></dd>
+<dd><p>object of class <code>DNAStringSet</code>, or a character string
+giving the path of a FASTA file, with one alternate sequence for
+each reference sequence. Default value is <code>NULL</code>, which scores
+only <code>sequences</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data.frame with <code>ss_id</code>, <code>ss_seq</code> and
-<code>max.ent_score</code>. When <code>alt</code> is supplied, the columns
-<code>score_alt</code> and <code>delta</code> are added</p>
-    </div>
+    <p>data.frame object with columns:</p><dl><dt>ss_id</dt>
+<dd><p>sequence identifier.</p></dd>
+
+<dt>ss_seq</dt>
+<dd><p>splice-site sequence.</p></dd>
+
+<dt>max.ent_score</dt>
+<dd><p>MaxEntScan score of <code>ss_seq</code>.</p></dd>
+
+<dt>score_alt</dt>
+<dd><p>MaxEntScan score of the alternate sequence. Present
+when <code>alt</code> is supplied.</p></dd>
+
+<dt>delta</dt>
+<dd><p><code>score_alt</code> minus <code>max.ent_score</code>. Present
+when <code>alt</code> is supplied.</p></dd>
+
+
+</dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A donor sequence (<code>siteType = 5</code>) is 9 nucleotides.
 An acceptor sequence (<code>siteType = 3</code>) is 23 nucleotides.
-Only A, C, G and T are accepted.
+Letters A, C, G and T are accepted.
 <code>alt</code> is scored with the same model. <code>delta</code> is
 <code>score_alt</code> minus <code>max.ent_score</code>.
 Duplicate rows are dropped.
 An unnamed <code>DNAStringSet</code> is labelled <code>1</code>, <code>2</code>, and so on.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+motifs with applications to RNA splicing signals. Journal of
+Computational Biology 11, 377-394.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="extractSpliceSiteSequences.html">extractSpliceSiteSequences</a></code>,
+<code><a href="applySnvsToSpliceSites.html">applySnvsToSpliceSites</a></code>,
+<code><a href="summarizeSnvEffects.html">summarizeSnvEffects</a></code></p></div>
     </div>
 
     <div class="section level2">

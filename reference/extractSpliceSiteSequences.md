@@ -1,6 +1,6 @@
 # Extract splice-site sequences from a reference genome
 
-Read the reference bases that cover each donor or acceptor range.
+Extract the reference sequence that covers each donor or acceptor range.
 
 ## Usage
 
@@ -12,25 +12,34 @@ extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 
 - spliceSites:
 
-  A `GRanges`, or the path of a tab-delimited file with columns
-  `seqnames`, `start`, `end` and `strand`
+  object of class `GRanges`, or a character string giving the path of a
+  tab-delimited file. This file should include four mandatory fields: i)
+  `seqnames` - chromosome name; ii) `start` - start coordinate; iii)
+  `end` - end coordinate; iv) `strand` - strand. Extra columns are kept.
 
 - genome:
 
-  A BSgenome, a DNAStringSet, or the name of a BSgenome package. Default
-  value is `BSgenome.Hsapiens.UCSC.hg38`
+  object of class `BSgenome` or `DNAStringSet`, or a character string
+  giving the name of a BSgenome package. Default value is
+  `"BSgenome.Hsapiens.UCSC.hg38"`.
 
 ## Value
 
-A `DNAStringSet` of the splice-site sequences
+object of class `DNAStringSet` with the extracted splice-site sequences.
 
 ## Details
 
-`spliceSites` is a `GRanges` or the path of a tab-delimited file. The
-columns are `seqnames`, `start`, `end` and `strand`. Extra columns are
-kept. Pass `fiveSSs` or `threeSSs` from
-`extractSpliceSitesFromJunctions` or `extractSpliceSitesFromGtf`.
+Pass `fiveSSs` or `threeSSs` from
+[`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md)
+or
+[`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md).
 Sequence names have the form `chr:start-end_str+`.
+
+## See also
+
+[`scoreSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md),
+[`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md),
+[`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md)
 
 ## Examples
 

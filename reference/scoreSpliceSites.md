@@ -12,30 +12,66 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 
 - sequences:
 
-  A `DNAStringSet`, or the path of a FASTA file. Names may be missing.
-  `extractSpliceSiteSequences` returns a suitable object
+  object of class `DNAStringSet`, or a character string giving the path
+  of a FASTA file. Names may be missing.
+  [`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md)
+  returns a suitable object. Valid formats are `"fa"` and `"fasta"`.
 
 - siteType:
 
-  `5` for a donor or `3` for an acceptor
+  integer giving the splice-site type. `5` scores a donor. `3` scores an
+  acceptor.
 
 - alt:
 
-  Optional alternate sequences, one for each reference sequence. `NULL`,
-  the default, scores only `sequences`
+  object of class `DNAStringSet`, or a character string giving the path
+  of a FASTA file, with one alternate sequence for each reference
+  sequence. Default value is `NULL`, which scores only `sequences`.
 
 ## Value
 
-A data.frame with `ss_id`, `ss_seq` and `max.ent_score`. When `alt` is
-supplied, the columns `score_alt` and `delta` are added
+data.frame object with columns:
+
+- ss_id:
+
+  sequence identifier.
+
+- ss_seq:
+
+  splice-site sequence.
+
+- max.ent_score:
+
+  MaxEntScan score of `ss_seq`.
+
+- score_alt:
+
+  MaxEntScan score of the alternate sequence. Present when `alt` is
+  supplied.
+
+- delta:
+
+  `score_alt` minus `max.ent_score`. Present when `alt` is supplied.
 
 ## Details
 
 A donor sequence (`siteType = 5`) is 9 nucleotides. An acceptor sequence
-(`siteType = 3`) is 23 nucleotides. Only A, C, G and T are accepted.
+(`siteType = 3`) is 23 nucleotides. Letters A, C, G and T are accepted.
 `alt` is scored with the same model. `delta` is `score_alt` minus
 `max.ent_score`. Duplicate rows are dropped. An unnamed `DNAStringSet`
 is labelled `1`, `2`, and so on.
+
+## References
+
+Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+motifs with applications to RNA splicing signals. Journal of
+Computational Biology 11, 377-394.
+
+## See also
+
+[`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md),
+[`applySnvsToSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md),
+[`summarizeSnvEffects`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md)
 
 ## Examples
 

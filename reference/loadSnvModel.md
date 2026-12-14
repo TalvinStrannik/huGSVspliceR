@@ -13,23 +13,29 @@ loadSnvModel(file)
 
 - file:
 
-  File path of an RDS file. A length-one `SNPModel` is returned
-  unchanged
+  character string giving the path of an RDS file, or an object of class
+  `SNPModel` or `SNPTrainResult`. An `SNPModel` is returned unchanged. A
+  `SNPTrainResult` must contain one caller.
 
 ## Value
 
-An `SNPModel`
+object of class `SNPModel`.
 
 ## Details
 
 The bundled caller is the chromosome 22 logistic regression from
-SNPSimulatoR, fitted on NA12878 pileups. `callSnvs(criteria = "ml")`
-loads it when `model = "log_reg"`. The same file is
-`system.file("extdata", "log_reg.rds", package = "huGSVspliceR")`. Pass
-any other saved caller through this function and then to
+SNPSimulatoR, fitted on NA12878 pileups.
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+loads it when `criteria = "ml"` and `model = "log_reg"`. The same file
+is `system.file("extdata", "log_reg.rds", package = "huGSVspliceR")`.
+Pass any other saved caller through this function and then to
 `callSnvs(criteria = "ml", model = ...)`. SVM, random forest, xgboost
 and nnet callers need the matching package at prediction time. Those
 packages are listed in Suggests.
+
+## See also
+
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 
 ## Examples
 

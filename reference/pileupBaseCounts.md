@@ -1,6 +1,6 @@
-# Count A, C, G and T coverage in a BAM file
+# Pile up A, C, G and T coverage in a BAM file
 
-Count A, C, G and T read coverage at piled positions.
+Pile up A, C, G and T read coverage at genomic positions.
 
 ## Usage
 
@@ -23,71 +23,97 @@ pileupBaseCounts(
 
 - bamFile:
 
-  A `BamFile` or the path of a BAM file
+  object of class `BamFile`, or a character string giving the path of a
+  BAM file.
 
 - gr:
 
-  `"SeqInfo"` uses every contig in the BAM header. A `GRanges` supplies
-  the regions directly. Any other string is the path of a region file
+  character string `"SeqInfo"`, an object of class `GRanges`, or a
+  character string giving the path of a region file. `"SeqInfo"` uses
+  every contig in the BAM header. A region file should include three
+  mandatory fields: i) `seqnames` - chromosome name; ii) `start` - start
+  coordinate; iii) `end` - end coordinate. Default value is `"SeqInfo"`.
 
 - canonicalOnly:
 
-  Drop contigs outside chromosomes 1-22, X, Y, M and MT when `TRUE`.
-  Default value is `TRUE`
+  logical `TRUE` or `FALSE`. If `TRUE`, keep chromosomes 1-22, X, Y, M
+  and MT. Default value is `TRUE`.
 
 - depth:
 
-  Maximum overlapping alignments at one position. Default value is `1e6`
+  numeric value giving the maximum number of overlapping alignments at
+  one position. Default value is `1e6`.
 
 - baseq:
 
-  Minimum base quality. Default value is 20
+  numeric value giving the minimum base quality. Default value is 20.
 
 - mapq:
 
-  Minimum mapping quality. Default value is 20
+  numeric value giving the minimum mapping quality. Default value is 20.
 
 - coverage:
 
-  Minimum sum of the A, C, G and T nucleotide counts. `NULL` keeps every
-  piled position
+  numeric value giving the minimum sum of the A, C, G and T counts.
+  Default value is `NULL`, which keeps every piled position.
 
 - genome:
 
-  BSgenome package name, a BSgenome object, or named reference
-  sequences. Default value is `BSgenome.Hsapiens.UCSC.hg38`
+  character string giving the name of a BSgenome package, an object of
+  class `BSgenome`, or a named `DNAStringSet` or character vector of
+  reference sequences. Default value is `"BSgenome.Hsapiens.UCSC.hg38"`.
 
 - threads:
 
-  Workers for the pileup. Default value is 1, which stays in the current
-  process. A larger value uses a PSOCK cluster and needs this package to
-  be installed
+  integer giving the number of pileup workers. Default value is 1, which
+  stays in the current process. A larger value uses a PSOCK cluster and
+  needs this package to be installed.
 
 - file:
 
-  Optional CSV path. `NULL`, the default, does not write a file
+  character string giving the path of a CSV file to write. Default value
+  is `NULL`, which returns the site table and skips the file.
 
 ## Value
 
-A `RangedSummarizedExperiment` with assays `A`, `C`, `G` and `T`
+object of class `RangedSummarizedExperiment`. Assays:
+
+- A:
+
+  count of base A.
+
+- C:
+
+  count of base C.
+
+- G:
+
+  count of base G.
+
+- T:
+
+  count of base T.
+
+The `reference` column of `rowData` is the reference base. Row ranges
+are the genomic positions.
 
 ## Details
 
-Alignments in `bamFile` are piled up. `bamFile` may be a file name or a
-`BamFile`. `gr = "SeqInfo"` uses every contig in the BAM header. A
-`GRanges` is used as the scan regions. Any other value of `gr` is a
-tab-separated region file with columns `seqnames`, `start` and `end`.
+`bamFile` may be a file name or a `BamFile`. `gr = "SeqInfo"` uses every
+contig in the BAM header. A `GRanges` is used as the scan regions. Any
+other value of `gr` is a tab-separated region file with columns
+`seqnames`, `start` and `end`.
 
 A position is kept when it passes the base-quality, mapping-quality and
 coverage filters. The result is a one-sample site table: one assay for
 each of A, C, G and T, and the reference base on the row ranges. Pass
 that object to
-[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md).
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md).
 
 The table is kept in memory. Chunk files are read back in full and bound
-into that one table. `file` writes that table to a CSV path. `NULL` does
-not write a file. `bamFile` and a region file in `gr` are paths, not
-names inside a working directory.
+into that one table. `file` writes that table to a CSV path. `bamFile`
+and a region file in `gr` are paths, not names inside a working
+directory.
 
 `genome` is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs. The example
@@ -98,8 +124,13 @@ public 10x Genomics NA12878 BAM on GRCh37 chromosome 22, positions
 `genome` is hg38. Pairing this BAM with that default looks up GRCh37
 coordinates in hg38. Pass the shipped FASTA as a `DNAStringSet`, as the
 vignette does, or pass another GRCh37 sequence. Canonical chromosomes
-are 1-22, X, Y, M and MT, with or without a `chr` prefix. Set
-`canonicalOnly = FALSE` to keep every contig in the header.
+are 1-22, X, Y, M and MT, with or without a `chr` prefix.
+`canonicalOnly = FALSE` keeps every contig in the header.
+
+## See also
+
+[`makeSiteTable`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md),
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 
 ## Examples
 

@@ -1,7 +1,6 @@
-# Substitute SNVs into splice-site sequences
+# Apply SNVs to splice-site sequences
 
-Replace the reference base at each overlapping SNV and return the
-corrected sequence.
+Apply each overlapping SNV to the reference splice-site sequence.
 
 ## Usage
 
@@ -17,23 +16,37 @@ applySnvsToSpliceSites(
 
 - spliceSites:
 
-  A `GRanges`, or the path of a tab-delimited file with columns
-  `seqnames`, `start`, `end` and `strand`
+  object of class `GRanges`, or a character string giving the path of a
+  tab-delimited file. This file should include four mandatory fields: i)
+  `seqnames` - chromosome name; ii) `start` - start coordinate; iii)
+  `end` - end coordinate; iv) `strand` - strand. Valid format is
+  `"txt"`.
 
 - vcfFile:
 
-  A `VCF` object or the path of a VCF file
+  object of class `VCF`, or a character string giving the path of a VCF
+  file.
 
 - genome:
 
-  A BSgenome, a DNAStringSet, or the name of a BSgenome package. Default
-  value is `BSgenome.Hsapiens.UCSC.hg38`
+  object of class `BSgenome` or `DNAStringSet`, or a character string
+  giving the name of a BSgenome package. Default value is
+  `"BSgenome.Hsapiens.UCSC.hg38"`.
 
 ## Value
 
-A list with `annotation` and `sequences`. `annotation` is a data.frame
-that includes `seq_original` and `seq_corrected`. `sequences` is a
-`DNAStringSet` of the corrected sequences. `NULL` when nothing overlaps
+list with the corrected sites. `NULL` when nothing overlaps.
+
+- annotation:
+
+  data.frame object. Columns copied from `spliceSites` are kept, then
+  `seq_original` (reference splice-site sequence) and `seq_corrected`
+  (sequence after the substitution).
+
+- sequences:
+
+  object of class `DNAStringSet` with the corrected sequences. Names
+  have the form `chr:start-end_str+`.
 
 ## Details
 
@@ -42,6 +55,12 @@ the minus strand is reverse-complemented before the substitution and
 again afterwards, so both stored sequences stay on the genomic strand.
 The function warns and returns `NULL` when nothing overlaps.
 Multi-allelic records are expanded to one allele each.
+
+## See also
+
+[`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md),
+[`scoreSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md),
+[`summarizeSnvEffects`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md)
 
 ## Examples
 

@@ -3,8 +3,8 @@
 Abstract
 
 huGSVspliceR calls single-nucleotide variants from A, C, G and T
-coverage and reports how those variants change annotated splice sites.
-The default test is binomial. Poisson, Fisher, entropy and the
+coverage and scores the change those variants make at annotated splice
+sites. The default test is binomial. Poisson, Fisher, entropy and the
 reference-read fraction are alternatives. Splice sites come from exons
 or from exon-exon junctions. Each overlapping variant is scored by the
 change in MaxEntScan strength.
@@ -26,7 +26,7 @@ and after the base is written in. On the consensus donor `CAGGTAAGT` the
 reference score is 10.86. The same model on `CACGTAAGT` returns the
 score after the third base changes, and `delta` is the difference.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-chooses the base that is written into the site. The default is a
+calls the variant whose base is written into the site. The default is a
 binomial test of the non-reference count. Poisson, Fisher, entropy and
 the bundled logistic regression are further ways to make that choice.
 Read trimming, alignment and GATK stay in the companion package
@@ -73,18 +73,18 @@ library("huGSVspliceR")
 ## Counting nucleotide bases from a BAM file
 
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
-counts A, C, G and T in `bamFile`. `gr` says where to count. `"SeqInfo"`
-means every contig in the BAM header, a `GRanges` is an explicit
-interval, and any other character value is the path of a region file.
-The call below passes the chromosome 22 window. `canonicalOnly = TRUE`
-keeps chromosomes 1-22, X, Y, M and MT and drops other contigs. `baseq`
-is the minimum base quality and `mapq` is the minimum mapping quality.
-Both default to 20. `coverage` drops sites below that depth. `genome`
-supplies the reference base at each genomic position. `threads` is the
-number of pileup workers. The FASTA shipped with the package holds only
-the window, so those bases are placed at the coordinate stored in the
-sequence name. The return value is a one-sample site table. The four
-assays are the base counts.
+piles up A, C, G and T coverage in `bamFile`. `gr` says where to count.
+`"SeqInfo"` means every contig in the BAM header, a `GRanges` is an
+explicit interval, and any other character value is the path of a region
+file. The call below passes the chromosome 22 window.
+`canonicalOnly = TRUE` keeps chromosomes 1-22, X, Y, M and MT and drops
+other contigs. `baseq` is the minimum base quality and `mapq` is the
+minimum mapping quality. Both default to 20. `coverage` drops sites
+below that depth. `genome` supplies the reference base at each genomic
+position. `threads` is the number of pileup workers. The FASTA shipped
+with the package holds only the window, so those bases are placed at the
+coordinate stored in the sequence name. The return value is a one-sample
+site table. The four assays are the base counts.
 
 ``` r
 
@@ -131,7 +131,7 @@ for the remaining arguments.
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
 already returns a site table.
 [`makeSiteTable()`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md)
-builds one from a count file or a `data.frame` that is not yet that
+makes one from a count file or a `data.frame` that is not yet that
 object. The file below is this same window. Its columns are `position`
 (`chrZ:coordinate`), `reference`, `A`, `C`, `G` and `T`. `sample` is
 stored as the column name.
@@ -157,7 +157,8 @@ sites
 ## Calling
 
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-scores each row. `criteria` selects the score:
+calls a single-nucleotide variant on each row. `criteria` selects the
+score:
 
 - `binomial`, the default, is the exact binomial test of the
   non-reference count. The null is `Binomial(depth, rate)` and the value
@@ -221,7 +222,7 @@ after correction across the window.
 fitted on NA12878 chromosome 22 pileups. The regression reads the
 reference-read fraction and the depth.
 [`loadSnvModel()`](https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.md)
-reads that file, or any other `SNPModel`, and the object can be passed
+loads that file, or any other `SNPModel`, and the object can be passed
 as `model`.
 
 `ML_Probability` is the probability that the site is a variant.
@@ -258,10 +259,10 @@ threshold: one just above 0.5 and the next ones below it.
 ## VCF, filtering and benchmark
 
 [`exportSnvsToVcf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md)
-returns a `CollapsedVCF`. Sites with no alternate read are omitted.
-`score` names the column written into `QUAL`. A p-value column
-(`entropy`, `binomial`, `poisson`, `fisher` or `p_adjust`) is written as
-`-10 * log10(p)`. A p-value of 0 is written as 1000.
+exports scored sites to a `CollapsedVCF`. Sites with no alternate read
+are omitted. `score` names the column written into `QUAL`. A p-value
+column (`entropy`, `binomial`, `poisson`, `fisher` or `p_adjust`) is
+written as `-10 * log10(p)`. A p-value of 0 is written as 1000.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 uses that same encoding when `file` is set. `phred = TRUE` turns a
 probability between 0 and 1, such as `ML_Probability`, into
@@ -269,13 +270,14 @@ probability between 0 and 1, such as `ML_Probability`, into
 label. `file` writes the VCF when it is set.
 
 [`filterVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md)
-keeps records. `depth` is the minimum `DP`. `score` is the minimum
-`QUAL`. `minHeterozygosity` thresholds `MMsum / DP`, and
-`minAlleleHeterozygosity` thresholds `MM / DP`, when those INFO fields
-are present. `minAlleleFraction` thresholds the allele fraction from the
-`AD` genotype field. A filter that needs a missing field is skipped.
-`regions` is a `GRanges` or the path of an interval file. `index = TRUE`
-bgzips the file written by `file` and builds a tabix index.
+filters records by region, score, depth and allele fraction. `depth` is
+the minimum `DP`. `score` is the minimum `QUAL`. `minHeterozygosity`
+thresholds `MMsum / DP`, and `minAlleleHeterozygosity` thresholds
+`MM / DP`, when those INFO fields are present. `minAlleleFraction`
+thresholds the allele fraction from the `AD` genotype field. A filter
+that needs a missing field is skipped. `regions` is a `GRanges` or the
+path of an interval file. `index = TRUE` bgzips the file written by
+`file` and builds a tabix index.
 
 The call set written below is the binomial calls that pass the
 correction. These records have no sample genotypes, so the variant
@@ -314,7 +316,8 @@ S4Vectors::DataFrame(
 ```
 
 [`benchmarkVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/benchmarkVariants.md)
-matches chromosome, position, REF and ALT. `refVcf` is the truth set and
+benchmarks called variants against a truth set. Records match on
+chromosome, position, REF and ALT. `refVcf` is the truth set and
 `queryVcf` is the call set. Each one is a `VCF` object or a path.
 `nPositions` is how many sites could have been called. True negatives
 are that number minus true positives, false positives and false
@@ -346,13 +349,13 @@ benchmarkVariants(
 ## Splice sites
 
 [`extractSpliceSitesFromGtf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
-takes a GTF path or a `GRanges` of exons with `type` and
-`transcript_id`.
+extracts donor and acceptor ranges from a GTF path or a `GRanges` of
+exons with `type` and `transcript_id`.
 [`extractSpliceSitesFromJunctions()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md)
-takes a junction table or its file. `start` is the last base of the
-upstream exon and `end` is the first base of the downstream exon.
-`minReads` is the minimum junction count. The gene below is typed here.
-The NA12878 window above has no annotated junction.
+extracts the same windows from a junction table or its file. `start` is
+the last base of the upstream exon and `end` is the first base of the
+downstream exon. `minReads` is the minimum junction count. The gene
+below is typed here. The NA12878 window above has no annotated junction.
 
 ``` r
 
@@ -388,13 +391,13 @@ sitesFromExons
 
 `fiveSSs` holds the donors and `threeSSs` the acceptors.
 [`extractSpliceSiteSequences()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md)
-reads those intervals from `genome`. The reference below is a short
+extracts those intervals from `genome`. The reference below is a short
 `chr1` sequence long enough to cover the two exons.
 [`scoreSpliceSites()`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md)
-needs `siteType`: 5 scores a donor of 9 bases, and 3 scores an acceptor
-of 23 bases. `alt` is the same sites after a base change. The result
-then also has `score_alt` and `delta`, the alternate score minus the
-reference score.
+scores a donor of 9 bases when `siteType` is 5 and an acceptor of 23
+bases when `siteType` is 3. `alt` is the same sites after a base change.
+The result then also has `score_alt` and `delta`, the alternate score
+minus the reference score.
 
 ``` r
 
@@ -416,11 +419,12 @@ scoreSpliceSites(sequences = strong, siteType = 5, alt = weaker)
 changed from G to C in `CACGTAAGT`.
 
 [`applySnvsToSpliceSites()`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md)
-writes the called allele into each overlapping site.
+applies the called allele to each overlapping site.
 [`summarizeSnvEffects()`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md)
-adds the MaxEntScan difference for every donor and acceptor. `calls` is
-a `VCF` object or a path. `sites` is the list from the extraction
-functions, or one `GRanges` of width 9 or 23.
+summarizes the MaxEntScan score before and after that substitution for
+every donor and acceptor. `calls` is a `VCF` object or a path. `sites`
+is the list from the extraction functions, or one `GRanges` of width 9
+or 23.
 
 ``` r
 
@@ -463,12 +467,12 @@ summarizeSnvEffects(calls = oneVcf, sites = sitesFromExons, genome = toy)
 ## Coding changes
 
 [`predictCodingChanges()`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md)
-adds the amino-acid consequence. `vcfFile` is a `VCF` object or a path.
-`proteins` maps transcripts to proteins. It is a `data.frame` or a path,
-and it needs `transcript_id` and `gene_id`. `OrgDb` is the gene
-annotation, `TxDb` the transcript models, and `genome` the reference
-sequence. The human hg38 packages are the defaults. They are large, so
-this call is not run here. See
+predicts the amino-acid change of each nonsynonymous SNV. `vcfFile` is a
+`VCF` object or a path. `proteins` maps transcripts to proteins. It is a
+`data.frame` or a path, and it needs `transcript_id` and `gene_id`.
+`OrgDb` is the gene annotation, `TxDb` the transcript models, and
+`genome` the reference sequence. The human hg38 packages are the
+defaults. They are large, so this call is not run here. See
 [`?predictCodingChanges`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md).
 
 ``` r

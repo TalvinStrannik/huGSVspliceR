@@ -1,7 +1,7 @@
-# Summarise how called SNVs change splice-site strength
+# Summarize how called SNVs change splice-site strength
 
-Overlap called SNVs with donor and acceptor sites and report the
-MaxEntScan score before and after the substitution.
+Summarize the MaxEntScan score of each overlapping splice site before
+and after the called substitution.
 
 ## Usage
 
@@ -13,32 +13,63 @@ summarizeSnvEffects(calls, sites, genome)
 
 - calls:
 
-  A `CollapsedVCF` or a VCF path
+  object of class `CollapsedVCF`, or a character string giving the path
+  of a VCF file.
 
 - sites:
 
-  Splice-site ranges, or a list with `fiveSSs` and `threeSSs`
+  list with `fiveSSs` and `threeSSs`, or one object of class `GRanges`.
+  A single `GRanges` must be all width 9 or all width 23.
 
 - genome:
 
-  A BSgenome, a DNAStringSet, or a BSgenome package name
+  object of class `BSgenome` or `DNAStringSet`, or a character string
+  giving the name of a BSgenome package.
 
 ## Value
 
-A `GRanges` with `score_ref`, `score_alt` and `delta`. An empty range is
-returned when nothing overlaps
+object of class `GRanges`. An empty range is returned when nothing
+overlaps. Metadata columns:
+
+- site_type:
+
+  `donor` or `acceptor`.
+
+- score_ref:
+
+  MaxEntScan score of the reference sequence.
+
+- score_alt:
+
+  MaxEntScan score after the substitution.
+
+- delta:
+
+  `score_alt` minus `score_ref`.
 
 ## Details
 
-`sites` is the list returned by `extractSpliceSitesFromGtf` or
-`extractSpliceSitesFromJunctions`, or one `GRanges` of sites that
-already have the MaxEnt width (9 for a donor, 23 for an acceptor). A
-single `GRanges` is treated as a donor when every range has width 9 and
-as an acceptor when every range has width 23. `calls` is a
-`CollapsedVCF` or the path of a VCF file. `genome` is a BSgenome, a
-DNAStringSet, or the name of a BSgenome package. The human package name
-is only the default elsewhere. The numeric score is calculated by
+`sites` is the list returned by
+[`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
+or
+[`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md),
+or one `GRanges` of sites that already have the MaxEnt width (9 for a
+donor, 23 for an acceptor). A single `GRanges` is treated as a donor
+when every range has width 9 and as an acceptor when every range has
+width 23. The numeric score is calculated by
 [`VarCon::calculateMaxEntScanScore`](https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html).
+
+## References
+
+Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+motifs with applications to RNA splicing signals. Journal of
+Computational Biology 11, 377-394.
+
+## See also
+
+[`applySnvsToSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md),
+[`scoreSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md),
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 
 ## Examples
 

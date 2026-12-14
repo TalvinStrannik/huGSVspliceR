@@ -1,26 +1,33 @@
 # huGSVspliceR: call SNVs and score their splice-site effect
 
-Call single-nucleotide variants from base counts and report how those
-variants change annotated splice sites.
+Call single-nucleotide variants from A, C, G and T base counts and score
+the change those variants make at annotated splice sites.
 
 ## Details
 
-huGSVspliceR counts A, C, G and T from a BAM file, calls SNVs with an
+huGSVspliceR piles up A, C, G and T from a BAM file, calls SNVs with a
 binomial test or an alternative statistical criterion, and scores the
 overlapping splice sites with the MaxEntScan implementation in VarCon. A
 classifier saved by SNPSimulatoR can be used in place of the statistical
-test. Read trimming, alignment and GATK preprocessing live in the
-companion package huGSVcalleR.
+test. Read trimming, alignment and GATK preprocessing are provided by
+the companion package huGSVcalleR.
 
 ## See also
 
-Useful links:
-
-- <https://github.com/TalvinStrannik/huGSVspliceR>
-
-- <https://talvinstrannik.github.io/huGSVspliceR/>
-
-- Report bugs at <https://github.com/TalvinStrannik/huGSVspliceR/issues>
+[`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md),
+[`makeSiteTable`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md),
+[`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md),
+[`exportSnvsToVcf`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md),
+[`filterVariants`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md),
+[`benchmarkVariants`](https://talvinstrannik.github.io/huGSVspliceR/reference/benchmarkVariants.md),
+[`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md),
+[`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md),
+[`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md),
+[`applySnvsToSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md),
+[`scoreSpliceSites`](https://talvinstrannik.github.io/huGSVspliceR/reference/scoreSpliceSites.md),
+[`summarizeSnvEffects`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md),
+[`predictCodingChanges`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md),
+[`loadSnvModel`](https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.md)
 
 ## Author
 

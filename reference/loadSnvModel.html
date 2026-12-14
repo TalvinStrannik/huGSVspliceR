@@ -50,25 +50,31 @@ SNPSimulatoR::saveModel or SNPSimulatoR::exportModels."></head><body>
 
 
 <dl><dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
-<dd><p>File path of an RDS file. A length-one <code>SNPModel</code> is
-returned unchanged</p></dd>
+<dd><p>character string giving the path of an RDS file, or an
+object of class <code>SNPModel</code> or <code>SNPTrainResult</code>. An
+<code>SNPModel</code> is returned unchanged. A <code>SNPTrainResult</code> must
+contain one caller.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <code>SNPModel</code></p>
+    <p>object of class <code>SNPModel</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The bundled caller is the chromosome 22 logistic regression from
 SNPSimulatoR, fitted on NA12878 pileups.
-<code>callSnvs(criteria = "ml")</code> loads it when <code>model = "log_reg"</code>.
-The same file is
+<code><a href="callSnvs.html">callSnvs</a></code> loads it when <code>criteria = "ml"</code> and
+<code>model = "log_reg"</code>. The same file is
 <code>system.file("extdata", "log_reg.rds", package = "huGSVspliceR")</code>.
 Pass any other saved caller through this function and then to
 <code>callSnvs(criteria = "ml", model = ...)</code>.
 SVM, random forest, xgboost and nnet callers need the matching package
 at prediction time. Those packages are listed in Suggests.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="callSnvs.html">callSnvs</a></code></p></div>
     </div>
 
     <div class="section level2">

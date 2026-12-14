@@ -1,7 +1,7 @@
 # Predict amino-acid changes for coding SNVs
 
-Annotate nonsynonymous substitutions with gene, transcript and protein
-identifiers.
+Predict nonsynonymous amino-acid changes and attach gene, transcript and
+protein identifiers.
 
 ## Usage
 
@@ -19,44 +19,142 @@ predictCodingChanges(
 
 - vcfFile:
 
-  A `VCF` object or the path of a VCF file
+  object of class `VCF`, or a character string giving the path of a VCF
+  file.
 
 - proteins:
 
-  A data.frame or the path of a tab-delimited table. The first column is
-  the transcript identifier used for the join. Columns 3 to 6 are the
-  protein identifier, the PDB identifier and the two UniProt identifiers
+  data.frame, or a character string giving the path of a tab-delimited
+  table. This table should include six fields: i) transcript identifier,
+  used for the join; ii) gene identifier; iii) protein identifier; iv)
+  PDB identifier; v) UniProt Swiss-Prot identifier; vi) UniProt TrEMBL
+  identifier.
 
 - OrgDb:
 
-  Name of an OrgDb package. Default value is `org.Hs.eg.db`
+  character string giving the name of an OrgDb package. Default value is
+  `"org.Hs.eg.db"`.
 
 - TxDb:
 
-  Name of a TxDb package. Default value is
-  `TxDb.Hsapiens.UCSC.hg38.knownGene`
+  character string giving the name of a TxDb package. Default value is
+  `"TxDb.Hsapiens.UCSC.hg38.knownGene"`.
 
 - genome:
 
-  Name of a BSgenome package. Default value is
-  `BSgenome.Hsapiens.UCSC.hg38`
+  character string giving the name of a BSgenome package. Default value
+  is `"BSgenome.Hsapiens.UCSC.hg38"`.
 
 ## Value
 
-A data.frame of nonsynonymous substitutions. Columns include the SNV,
-the reference and alternate codon and amino acid, and the gene,
-transcript and protein identifiers
+data.frame object of nonsynonymous substitutions with columns:
+
+- VARCODON.names:
+
+  names attached to the variant codon.
+
+- REFAA:
+
+  reference amino acid.
+
+- VARAA:
+
+  alternate amino acid.
+
+- snv_id:
+
+  variant identifier.
+
+- seqnames:
+
+  chromosome name.
+
+- start:
+
+  start coordinate.
+
+- end:
+
+  end coordinate.
+
+- width:
+
+  width of the variant.
+
+- strand:
+
+  strand.
+
+- snv_ref:
+
+  reference allele.
+
+- snv_alt:
+
+  alternate allele.
+
+- snv_qual:
+
+  QUAL value from the VCF.
+
+- Ensembl_gene_IDs:
+
+  Ensembl gene identifier.
+
+- Entrez_gene_IDs:
+
+  Entrez gene identifier.
+
+- HUGO_gene_symbols:
+
+  HGNC gene symbol.
+
+- Ensembl_tx_names:
+
+  transcript name.
+
+- SNV_CDS_loc:
+
+  position of the variant in the coding sequence.
+
+- ref_codon:
+
+  reference codon.
+
+- alt_codon:
+
+  alternate codon.
+
+- protein_id:
+
+  protein identifier from `proteins`.
+
+- pdb_id:
+
+  PDB identifier from `proteins`.
+
+- uniprot.swissprot_id:
+
+  UniProt Swiss-Prot identifier.
+
+- uniprot.trembl_id:
+
+  UniProt TrEMBL identifier.
 
 ## Details
 
 [`VariantAnnotation::predictCoding`](https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html)
-places each SNV on the coding sequence. Only rows with consequence
+places each SNV on the coding sequence. Rows with consequence
 `nonsynonymous` are kept. Gene symbols and Ensembl gene identifiers come
 from `OrgDb`. Transcript names come from `TxDb`. Protein, PDB and
 UniProt identifiers are copied from columns 3 to 6 of `proteins` where
-`Ensembl_tx_names` matches the first column. The codon columns are not
-part of that match. Multi-allelic records are expanded to one row per
-ALT allele.
+the transcript identifier in column 1 matches `Ensembl_tx_names`.
+Multi-allelic records are expanded to one row per ALT allele.
+
+## See also
+
+[`exportSnvsToVcf`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md),
+[`filterVariants`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md)
 
 ## Examples
 
