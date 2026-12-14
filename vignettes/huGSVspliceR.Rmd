@@ -8,7 +8,8 @@ output: BiocStyle::html_document
 package: huGSVspliceR
 abstract: |
   huGSVspliceR calls single-nucleotide variants from A, C, G and T
-  coverage and reports how those variants change annotated splice sites.
+  coverage and scores the change those variants make at annotated
+  splice sites.
   The default test is binomial. Poisson, Fisher, entropy and the
   reference-read fraction are alternatives. Splice sites come from exons
   or from exon-exon junctions. Each overlapping variant is scored by the
@@ -43,7 +44,7 @@ splice site it overlaps and reports the MaxEntScan score of that site
 before and after the base is written in. On the consensus donor
 `CAGGTAAGT` the reference score is 10.86. The same model on
 `CACGTAAGT` returns the score after the third base changes, and
-`delta` is the difference. `callSnvs()` chooses the base that is
+`delta` is the difference. `callSnvs()` calls the variant whose base is
 written into the site. The default is a binomial test of the
 non-reference count. Poisson, Fisher, entropy and the bundled
 logistic regression are further ways to make that choice. Read
@@ -89,7 +90,7 @@ library("huGSVspliceR")
 
 # Counting nucleotide bases from a BAM file
 
-`pileupBaseCounts()` counts A, C, G and T in `bamFile`. `gr` says where
+`pileupBaseCounts()` piles up A, C, G and T coverage in `bamFile`. `gr` says where
 to count. `"SeqInfo"` means every contig in the BAM header, a `GRanges`
 is an explicit interval, and any other character value is the path of a
 region file. The call below passes the chromosome 22 window.
@@ -134,7 +135,7 @@ remaining arguments.
 # Site table
 
 `pileupBaseCounts()` already returns a site table. `makeSiteTable()`
-builds one from a count file or a `data.frame` that is not yet that
+makes one from a count file or a `data.frame` that is not yet that
 object. The file below is this same window. Its columns are
 `position` (`chrZ:coordinate`), `reference`, `A`, `C`, `G` and `T`.
 `sample` is stored as the column name.
@@ -149,7 +150,8 @@ sites
 
 # Calling
 
-`callSnvs()` scores each row. `criteria` selects the score:
+`callSnvs()` calls a single-nucleotide variant on each row.
+`criteria` selects the score:
 
 - `binomial`, the default, is the exact binomial test of the
     non-reference count. The null is `Binomial(depth, rate)` and the
@@ -199,7 +201,7 @@ stay below 0.05 after correction across the window.
 `criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
 `model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
 fitted on NA12878 chromosome 22 pileups. The regression reads the
-reference-read fraction and the depth. `loadSnvModel()` reads that
+reference-read fraction and the depth. `loadSnvModel()` loads that
 file, or any other `SNPModel`, and the object can be passed as `model`.
 
 `ML_Probability` is the probability that the site is a variant.
@@ -224,8 +226,8 @@ threshold: one just above 0.5 and the next ones below it.
 
 # VCF, filtering and benchmark
 
-`exportSnvsToVcf()` returns a `CollapsedVCF`. Sites with no alternate
-read are omitted. `score` names the column written into `QUAL`.
+`exportSnvsToVcf()` exports scored sites to a `CollapsedVCF`. Sites
+with no alternate read are omitted. `score` names the column written into `QUAL`.
 A p-value column (`entropy`, `binomial`, `poisson`, `fisher` or
 `p_adjust`) is written as `-10 * log10(p)`. A p-value of 0 is written
 as 1000. `callSnvs()` uses that same encoding when `file` is set.
@@ -233,7 +235,8 @@ as 1000. `callSnvs()` uses that same encoding when `file` is set.
 `ML_Probability`, into `-10 * log10(1 - p)`. `phred = FALSE` copies a
 probability or a class label. `file` writes the VCF when it is set.
 
-`filterVariants()` keeps records. `depth` is the minimum `DP`.
+`filterVariants()` filters records by region, score, depth and allele
+fraction. `depth` is the minimum `DP`.
 `score` is the minimum `QUAL`. `minHeterozygosity` thresholds
 `MMsum / DP`, and `minAlleleHeterozygosity` thresholds `MM / DP`, when
 those INFO fields are present. `minAlleleFraction` thresholds the
@@ -264,7 +267,8 @@ S4Vectors::DataFrame(
 )
 ```
 
-`benchmarkVariants()` matches chromosome, position, REF and ALT.
+`benchmarkVariants()` benchmarks called variants against a truth set.
+Records match on chromosome, position, REF and ALT.
 `refVcf` is the truth set and `queryVcf` is the call set. Each one is
 a `VCF` object or a path. `nPositions` is how many sites could have
 been called. True negatives are that number minus true positives,
@@ -292,9 +296,10 @@ benchmarkVariants(
 
 # Splice sites
 
-`extractSpliceSitesFromGtf()` takes a GTF path or a `GRanges` of exons
-with `type` and `transcript_id`. `extractSpliceSitesFromJunctions()`
-takes a junction table or its file. `start` is the last base of the
+`extractSpliceSitesFromGtf()` extracts donor and acceptor ranges from
+a GTF path or a `GRanges` of exons with `type` and `transcript_id`.
+`extractSpliceSitesFromJunctions()` extracts the same windows from a
+junction table or its file. `start` is the last base of the
 upstream exon and `end` is the first base of the downstream exon.
 `minReads` is the minimum junction count. The gene below is typed here.
 The NA12878 window above has no annotated junction.
@@ -316,11 +321,11 @@ sitesFromExons
 ```
 
 `fiveSSs` holds the donors and `threeSSs` the acceptors.
-`extractSpliceSiteSequences()` reads those intervals from `genome`.
+`extractSpliceSiteSequences()` extracts those intervals from `genome`.
 The reference below is a short `chr1` sequence long enough to cover
-the two exons. `scoreSpliceSites()` needs `siteType`: 5 scores a donor
-of 9 bases, and 3 scores an acceptor of 23 bases. `alt` is the same
-sites after a base change. The result then also has `score_alt` and
+the two exons. `scoreSpliceSites()` scores a donor of 9 bases when
+`siteType` is 5 and an acceptor of 23 bases when `siteType` is 3.
+`alt` is the same sites after a base change. The result then also has `score_alt` and
 `delta`, the alternate score minus the reference score.
 
 ```{r score, eval = requireNamespace("VarCon", quietly = TRUE)}
@@ -337,9 +342,9 @@ scoreSpliceSites(sequences = strong, siteType = 5, alt = weaker)
 `CAGGTAAGT` is the usual human donor consensus. The third base is
 changed from G to C in `CACGTAAGT`.
 
-`applySnvsToSpliceSites()` writes the called allele into each
-overlapping site. `summarizeSnvEffects()` adds the MaxEntScan
-difference for every donor and acceptor. `calls` is a `VCF` object or
+`applySnvsToSpliceSites()` applies the called allele to each
+overlapping site. `summarizeSnvEffects()` summarizes the MaxEntScan
+score before and after that substitution for every donor and acceptor. `calls` is a `VCF` object or
 a path. `sites` is the list from the extraction functions, or one
 `GRanges` of width 9 or 23.
 
@@ -368,7 +373,8 @@ summarizeSnvEffects(calls = oneVcf, sites = sitesFromExons, genome = toy)
 
 # Coding changes
 
-`predictCodingChanges()` adds the amino-acid consequence.
+`predictCodingChanges()` predicts the amino-acid change of each
+nonsynonymous SNV.
 `vcfFile` is a `VCF` object or a path. `proteins` maps transcripts to
 proteins. It is a `data.frame` or a path, and it needs
 `transcript_id` and `gene_id`. `OrgDb` is the gene annotation,

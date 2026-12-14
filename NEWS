@@ -19,6 +19,10 @@ BUG FIXES
     o scoreSpliceSites() accepts an unnamed DNAStringSet
     o predictCodingChanges() joins protein identifiers on the transcript id
 
+DOCUMENTATION
+
+    o Help pages follow the Bioconductor reference-manual style. Each description starts with the verb in the function name, and arguments and returned columns are listed explicitly
+
 SIGNIFICANT USER-VISIBLE CHANGES
 
     o The example alignment na12878_chr22.bam is a GRCh37 chromosome 22 window, positions 17038600-17039150. The default genome is hg38

@@ -2,7 +2,7 @@
 % Please edit documentation in R/spliceSites.R
 \name{applySnvsToSpliceSites}
 \alias{applySnvsToSpliceSites}
-\title{Substitute SNVs into splice-site sequences}
+\title{Apply SNVs to splice-site sequences}
 \usage{
 applySnvsToSpliceSites(
   spliceSites,
@@ -11,24 +11,33 @@ applySnvsToSpliceSites(
 )
 }
 \arguments{
-\item{spliceSites}{A \code{GRanges}, or the path of a tab-delimited file
-with columns \code{seqnames}, \code{start}, \code{end} and
-\code{strand}}
+\item{spliceSites}{object of class \code{GRanges}, or a character string
+giving the path of a tab-delimited file. This file should include
+four mandatory fields: i) \code{seqnames} - chromosome name;
+ii) \code{start} - start coordinate; iii) \code{end} - end
+coordinate; iv) \code{strand} - strand. Valid format is \code{"txt"}.}
 
-\item{vcfFile}{A \code{VCF} object or the path of a VCF file}
+\item{vcfFile}{object of class \code{VCF}, or a character string giving
+the path of a VCF file.}
 
-\item{genome}{A BSgenome, a DNAStringSet, or the name of a BSgenome
-package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}}
+\item{genome}{object of class \code{BSgenome} or \code{DNAStringSet}, or
+a character string giving the name of a BSgenome package.
+Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
-A list with \code{annotation} and \code{sequences}.
-\code{annotation} is a data.frame that includes \code{seq_original}
-and \code{seq_corrected}. \code{sequences} is a \code{DNAStringSet}
-of the corrected sequences. \code{NULL} when nothing overlaps
+list with the corrected sites. \code{NULL} when nothing overlaps.
+\describe{
+\item{annotation}{data.frame object. Columns copied from
+\code{spliceSites} are kept, then \code{seq_original} (reference
+splice-site sequence) and \code{seq_corrected} (sequence after
+the substitution).}
+\item{sequences}{object of class \code{DNAStringSet} with the
+corrected sequences. Names have the form
+\code{chr:start-end_str+}.}
+}
 }
 \description{
-Replace the reference base at each overlapping SNV and return the
-corrected sequence.
+Apply each overlapping SNV to the reference splice-site sequence.
 }
 \details{
 Sites and VCF records are paired by overlap, ignoring strand.
@@ -70,4 +79,9 @@ if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
         vcfFile = file.path(workDir, "splice.vcf")
     )
 }
+}
+\seealso{
+\code{\link{extractSpliceSiteSequences}},
+\code{\link{scoreSpliceSites}},
+\code{\link{summarizeSnvEffects}}
 }

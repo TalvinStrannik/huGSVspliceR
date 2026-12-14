@@ -1,4 +1,4 @@
-#' Reference-base index coded from 0 for the C++ workers
+#' Return the reference-base index coded from 0 for the C++ workers
 #'
 #' @param reference Character vector of A, C, G, T
 #' @return An integer vector
@@ -8,7 +8,7 @@
     match(reference, BASES) - 1L
 }
 
-#' Keep a worker count inside the range parallelFor accepts
+#' Check that a worker count is inside the range parallelFor accepts
 #'
 #' @param threads Requested workers
 #' @return An integer of at least 1
@@ -24,7 +24,8 @@
 
 #' Extract coverage and the alternative-allele fraction
 #'
-#' Used by \code{callSnvs(criteria = "ml")}. Not part of the public API.
+#' Extract the features used by \code{callSnvs(criteria = "ml")}.
+#' Not part of the public API.
 #'
 #' @param data A site table
 #' @param threads Workers for the count
@@ -36,7 +37,7 @@ extractFeatures <- function(data, threads = 1L) {
     .featuresFromTable(.readPileup(data), threads)
 }
 
-#' Coverage and allele fraction for a validated count table
+#' Return coverage and allele fraction for a validated count table
 #'
 #' @param data A validated count table
 #' @param threads Worker count already checked by the caller

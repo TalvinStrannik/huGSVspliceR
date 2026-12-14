@@ -1,7 +1,7 @@
 #' Call single-nucleotide variants from a site table
 #'
-#' Call SNVs with one statistical test or with a classifier saved by
-#' SNPSimulatoR.
+#' Call single-nucleotide variants with one statistical test or with a
+#' classifier saved by SNPSimulatoR.
 #'
 #' @details
 #' The default criterion is \code{binomial}, the exact binomial test of
@@ -25,9 +25,9 @@
 #' the same probability as \code{fisher.test} with
 #' \code{alternative = "greater"}. A site with no alternate read returns 1.
 #'
-#' All three use \code{rate} as the probability that one read does not
-#' match the reference. The default \code{0.001} is that per-read
-#' probability.
+#' \code{binomial}, \code{poisson} and \code{fisher} use \code{rate} as
+#' the probability that one read does not match the reference. The default
+#' \code{0.001} is that per-read probability.
 #'
 #' \code{entropy} is the Shannon entropy of the A, C, G and T fractions,
 #' on the natural log. The statistic is \code{2 * depth * entropy}, and
@@ -39,48 +39,92 @@
 #' The chi-square tail ranks that mixture. A cutoff such as 0.05 does
 #' not estimate the false-positive rate of a sequencing-error model.
 #'
-#' \code{counting} stores the reference-read fraction, which is not a
-#' p-value.
+#' \code{counting} stores the fraction of reads that match the reference.
+#' That fraction is not a p-value.
 #'
 #' \code{adjust = "BH"} adds a Benjamini-Hochberg column \code{p_adjust}
 #' for \code{entropy}, \code{binomial}, \code{fisher} and \code{poisson}.
-#' Counting and the classifier are left unchanged.
-#'
-#' \code{threads} is the worker count for the statistical callers and for
-#' the features used by \code{criteria = "ml"}. The default is 1.
+#' \code{counting} and \code{ml} are left unchanged.
 #'
 #' \code{criteria = "ml"} scores \code{model}. The default \code{"log_reg"}
 #' is the bundled chromosome 22 logistic regression. A path, an
 #' \code{SNPModel}, or a one-caller \code{SNPTrainResult} from SNPSimulatoR
-#' is accepted.
-#' \code{probability = TRUE} stores the SNP probability in
-#' \code{ML_Prediction}. Otherwise that column is the class label 0 or 1,
-#' and the probability stays in \code{ML_Probability}.
+#' is accepted. \code{probability = TRUE} stores the SNP probability in
+#' \code{ML_Prediction}. With the default \code{FALSE}, that column is the
+#' class label 0 or 1, and the probability stays in \code{ML_Probability}.
+#' This function reads nucleotide counts. Genome sequence is supplied by
+#' the counting and splice-site functions.
 #'
-#' The human genome is only the default annotation of the surrounding
-#' helpers. This function itself sees nucleotide counts.
+#' @param sites object of class \code{RangedSummarizedExperiment} from
+#'     \code{\link{pileupBaseCounts}} or \code{\link{makeSiteTable}}, a
+#'     character string giving the path of a count file, or a data.frame.
+#'     The table should include six mandatory fields: i) \code{position} -
+#'     genomic position in the form \code{chrZ:coordinate}; ii)
+#'     \code{reference} - reference base; iii) \code{A} - count of A;
+#'     iv) \code{C} - count of C; v) \code{G} - count of G; vi) \code{T} -
+#'     count of T. \code{seqnames} and \code{start} may replace
+#'     \code{position}.
+#' @param criteria character string giving the calling criterion. One of
+#'     \code{"binomial"}, \code{"poisson"}, \code{"fisher"},
+#'     \code{"entropy"}, \code{"counting"} and \code{"ml"}.
+#'     Default value is \code{"binomial"}.
+#' @param rate numeric value giving the per-read probability of a
+#'     non-reference base. Used by \code{"binomial"}, \code{"poisson"} and
+#'     \code{"fisher"}. Default value is 0.001.
+#' @param adjust character string giving the p-value adjustment.
+#'     \code{"BH"} adds a Benjamini-Hochberg column \code{p_adjust}.
+#'     \code{"none"} keeps the raw values. Default value is \code{"BH"}.
+#' @param model character string \code{"log_reg"}, a character string
+#'     giving the path of an RDS file, or an object of class
+#'     \code{SNPModel}. Used when \code{criteria = "ml"}.
+#'     Default value is \code{"log_reg"}.
+#' @param probability logical \code{TRUE} or \code{FALSE}. If \code{TRUE}
+#'     and \code{criteria = "ml"}, \code{ML_Prediction} stores the SNP
+#'     probability. Default value is \code{FALSE}.
+#' @param file character string giving the path of a VCF file to write.
+#'     Default value is \code{NULL}, which returns the site table and
+#'     skips the file.
+#' @param threads integer giving the number of workers for the statistical
+#'     callers and for the features used by \code{criteria = "ml"}.
+#'     Default value is 1.
+#' @return object of class \code{RangedSummarizedExperiment}. Assays
+#'     \code{A}, \code{C}, \code{G} and \code{T} hold the base counts.
+#'     Columns of \code{rowData}:
+#' \describe{
+#'     \item{reference}{reference base.}
+#'     \item{binomial}{upper-tail binomial probability. Present when
+#'         \code{criteria = "binomial"}.}
+#'     \item{poisson}{upper-tail Poisson probability. Present when
+#'         \code{criteria = "poisson"}.}
+#'     \item{fisher}{upper-tail Fisher probability. Present when
+#'         \code{criteria = "fisher"}.}
+#'     \item{entropy}{upper-tail chi-square probability. Present when
+#'         \code{criteria = "entropy"}.}
+#'     \item{counting}{fraction of reads that match the reference. Present
+#'         when \code{criteria = "counting"}.}
+#'     \item{p_adjust}{Benjamini-Hochberg adjustment of the selected
+#'         p-value. Present when \code{adjust = "BH"} and the criterion is
+#'         \code{binomial}, \code{poisson}, \code{fisher} or
+#'         \code{entropy}.}
+#'     \item{ML_Probability}{SNP probability of the classifier. Present
+#'         when \code{criteria = "ml"}.}
+#'     \item{ML_Prediction}{class label 0 or 1, or the SNP probability when
+#'         \code{probability = TRUE}. Present when \code{criteria = "ml"}.}
+#' }
+#' @references
+#' Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. (2023).
+#' Detection of single nucleotide genetic polymorphism sites based on
+#' entropy. In: Applied Problems of Optics, Informatics, Radiophysics and
+#' Condensed Matter Physics: Proceedings of the Seventh International
+#' Scientific and Practical Conference, Minsk, pp. 191-193.
 #'
-#' @param sites A site table from \code{pileupBaseCounts} or
-#'     \code{makeSiteTable}, a count file, or a data.frame with the count
-#'     columns
-#' @param criteria One of \code{binomial}, \code{poisson}, \code{fisher},
-#'     \code{entropy}, \code{counting} and \code{ml}. Default value is
-#'     \code{binomial}
-#' @param rate Per-read probability of a non-reference base, used by
-#'     \code{binomial}, \code{poisson} and \code{fisher}. Default value
-#'     is 0.001
-#' @param adjust \code{"BH"} or \code{"none"}. Default value is \code{"BH"}
-#' @param model \code{"log_reg"}, a path to an RDS file, or an \code{SNPModel}.
-#'     Used when \code{criteria = "ml"}. Default value is \code{"log_reg"}
-#' @param probability If \code{TRUE} and \code{criteria = "ml"},
-#'     \code{ML_Prediction} is the SNP probability. Default value is
-#'     \code{FALSE}
-#' @param file Optional VCF path. \code{NULL}, the default, does not write
-#'     a file
-#' @param threads Workers for the statistical callers and for classifier
-#'     features. Default value is 1
-#' @return A one-sample \code{RangedSummarizedExperiment}. The score is a
-#'     column of \code{rowData}
+#' Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. (2023).
+#' Identification of single nucleotide genetic polymorphism sites using
+#' machine learning methods. Advances in Transdisciplinary Engineering
+#' 42, 1031-1037.
+#' @seealso
+#' \code{\link{pileupBaseCounts}}, \code{\link{makeSiteTable}},
+#' \code{\link{loadSnvModel}}, \code{\link{exportSnvsToVcf}}
 #' @examples
 #' counts <- makeSiteTable(system.file(
 #'     "extdata", "test_pileup.csv", package = "huGSVspliceR"
@@ -163,7 +207,7 @@ callSnvs <- function(sites,
     stop("Unknown criterion: ", criteria)
 }
 
-#' Store a Benjamini-Hochberg adjustment for p-value callers
+#' Adjust p-values of the statistical callers with Benjamini-Hochberg
 #'
 #' @param sites Scored site table
 #' @param criteria Criterion name

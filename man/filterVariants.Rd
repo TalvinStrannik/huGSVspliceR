@@ -17,52 +17,60 @@ filterVariants(
 )
 }
 \arguments{
-\item{vcfFile}{A \code{VCF} object or the path of a VCF file}
+\item{vcfFile}{object of class \code{VCF}, or a character string giving
+the path of a VCF file.}
 
-\item{regions}{A \code{GRanges}, or the path of a tab-delimited file
-with columns \code{seqnames}, \code{start} and \code{end}.
-\code{NULL}, the default, does not restrict the ranges}
+\item{regions}{object of class \code{GRanges}, or a character string
+giving the path of a tab-delimited file. This file should include
+three mandatory fields: i) \code{seqnames} - chromosome name;
+ii) \code{start} - start coordinate; iii) \code{end} - end
+coordinate. Default value is \code{NULL}, which keeps every range.}
 
-\item{depth}{Minimum INFO/DP. Default value is 1, which does not drop
-sites}
+\item{depth}{numeric value giving the minimum INFO/DP. Default value is
+1, which keeps every site.}
 
-\item{minAlleleFraction}{Minimum allele fraction from GENO/AD.
-\code{NULL}, the default, skips this filter}
+\item{minAlleleFraction}{numeric value giving the minimum allele
+fraction from GENO/AD. Default value is \code{NULL}, which skips
+this filter.}
 
-\item{score}{Minimum QUAL. \code{NULL}, the default, skips this filter}
+\item{score}{numeric value giving the minimum QUAL. Default value is
+\code{NULL}, which skips this filter.}
 
-\item{minHeterozygosity}{Minimum INFO/MMsum divided by INFO/DP.
-Default value is 0}
+\item{minHeterozygosity}{numeric value giving the minimum INFO/MMsum
+divided by INFO/DP. Default value is 0.}
 
-\item{minAlleleHeterozygosity}{Minimum largest INFO/MM count divided by
-INFO/DP. Default value is 0}
+\item{minAlleleHeterozygosity}{numeric value giving the minimum of the
+largest INFO/MM count divided by INFO/DP. Default value is 0.}
 
-\item{index}{If \code{TRUE}, bgzip the file and write a tabix index.
-Used only when \code{file} is not \code{NULL}. Default value is
-\code{FALSE}}
+\item{index}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, bgzip
+the file and write a tabix index. Used only when \code{file} is not
+\code{NULL}. Default value is \code{FALSE}.}
 
-\item{file}{VCF path. \code{NULL}, the default, does not write a file}
+\item{file}{character string giving the path of a VCF file to write.
+Default value is \code{NULL}, which returns the object and skips
+the file.}
 }
 \value{
-A \code{CollapsedVCF} of the variants that passed. The same
-object is written when \code{file} is not \code{NULL}
+object of class \code{CollapsedVCF} with the variants that
+passed the filters. The same object is written when \code{file} is
+not \code{NULL}.
 }
 \description{
-Keep variants that pass region, score, depth and allele-fraction cuts.
+Filter variants by genomic region, QUAL, depth and allele fraction.
 }
 \details{
-A depth filter uses INFO/DP and runs only when that field is present
-and \code{depth} is greater than 1.
+The depth filter uses INFO/DP. It runs when that field is present and
+\code{depth} is greater than 1.
 \code{minHeterozygosity} is INFO/MMsum divided by INFO/DP.
-\code{minAlleleHeterozygosity} uses the largest INFO/MM count divided
-by INFO/DP. A value of 0 skips either filter.
-\code{minAlleleFraction} uses GENO/AD and runs only when that field is
+\code{minAlleleHeterozygosity} is the largest INFO/MM count divided by
+INFO/DP. A value of 0 leaves that ratio unfiltered.
+\code{minAlleleFraction} uses GENO/AD. It runs when that field is
 present. The fraction is the first alternate depth divided by the sum
 of the reference depth and that alternate depth. A record is kept when
 the largest fraction across samples reaches the threshold. A sample
 whose depth vector has fewer than two values is ignored.
+A filter that needs a missing INFO or GENO field is skipped.
 A FILTER value of \code{.} is replaced by \code{PASS}.
-\code{file = NULL} returns the object and does not write a file.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
@@ -76,4 +84,8 @@ filterVariants(
     vcfFile = file.path(workDir, "test.vcf"),
     depth = 5
 )
+}
+\seealso{
+\code{\link{exportSnvsToVcf}}, \code{\link{benchmarkVariants}},
+\code{\link{callSnvs}}
 }

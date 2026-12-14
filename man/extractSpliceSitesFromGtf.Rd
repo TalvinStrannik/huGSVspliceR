@@ -7,24 +7,34 @@
 extractSpliceSitesFromGtf(exons)
 }
 \arguments{
-\item{exons}{A \code{GRanges} of exons, or the path of a GTF, GFF3 or
-gzipped annotation file. Exon rows need a \code{transcript_id}}
+\item{exons}{object of class \code{GRanges} with exon rows, or a
+character string giving the path of a GTF, GFF3 or gzipped
+annotation file. Exon rows need a \code{transcript_id} field.
+Valid formats are \code{"gtf"}, \code{"gff3"} and \code{"gz"}.}
 }
 \value{
-A list with \code{fiveSSs} and \code{threeSSs}, each a
-\code{GRanges}. Both ranges are sorted
+list with two sorted objects of class \code{GRanges}:
+\describe{
+\item{fiveSSs}{donor splice sites. Each range is 9 bp.}
+\item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
+}
 }
 \description{
-Turn exon annotations into donor and acceptor ranges.
+Extract donor and acceptor ranges from exon annotations.
 }
 \details{
 Exons are grouped by \code{transcript_id}, or by \code{Name} when that
 column is missing. The gaps between those exons become the junctions.
 Donor ranges are 9 bp and acceptor ranges are 23 bp.
-Chromosome names are written in UCSC style. Only chromosomes 1-22, X,
-Y and M are kept. \code{chrMT} is renamed to \code{chrM}.
+Chromosome names are written in UCSC style. Chromosomes 1-22, X, Y and
+M are kept. \code{chrMT} is renamed to \code{chrM}.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromGtf(exons = file.path(ex, "test_annotation.gtf"))
+}
+\seealso{
+\code{\link{extractSpliceSitesFromJunctions}},
+\code{\link{extractSpliceSiteSequences}},
+\code{\link{scoreSpliceSites}}
 }

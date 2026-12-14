@@ -2,7 +2,7 @@
 % Please edit documentation in R/pileup.R
 \name{pileupBaseCounts}
 \alias{pileupBaseCounts}
-\title{Count A, C, G and T coverage in a BAM file}
+\title{Pile up A, C, G and T coverage in a BAM file}
 \usage{
 pileupBaseCounts(
   bamFile,
@@ -18,45 +18,61 @@ pileupBaseCounts(
 )
 }
 \arguments{
-\item{bamFile}{A \code{BamFile} or the path of a BAM file}
+\item{bamFile}{object of class \code{BamFile}, or a character string
+giving the path of a BAM file.}
 
-\item{gr}{\code{"SeqInfo"} uses every contig in the BAM header.
-A \code{GRanges} supplies the regions directly.
-Any other string is the path of a region file}
+\item{gr}{character string \code{"SeqInfo"}, an object of class
+\code{GRanges}, or a character string giving the path of a region
+file. \code{"SeqInfo"} uses every contig in the BAM header. A region
+file should include three mandatory fields: i) \code{seqnames} -
+chromosome name; ii) \code{start} - start coordinate; iii)
+\code{end} - end coordinate. Default value is \code{"SeqInfo"}.}
 
-\item{canonicalOnly}{Drop contigs outside chromosomes 1-22, X, Y, M and MT
-when \code{TRUE}. Default value is \code{TRUE}}
+\item{canonicalOnly}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+keep chromosomes 1-22, X, Y, M and MT. Default value is \code{TRUE}.}
 
-\item{depth}{Maximum overlapping alignments at one position. Default value
-is \code{1e6}}
+\item{depth}{numeric value giving the maximum number of overlapping
+alignments at one position. Default value is \code{1e6}.}
 
-\item{baseq}{Minimum base quality. Default value is 20}
+\item{baseq}{numeric value giving the minimum base quality.
+Default value is 20.}
 
-\item{mapq}{Minimum mapping quality. Default value is 20}
+\item{mapq}{numeric value giving the minimum mapping quality.
+Default value is 20.}
 
-\item{coverage}{Minimum sum of the A, C, G and T nucleotide counts.
-\code{NULL} keeps every piled position}
+\item{coverage}{numeric value giving the minimum sum of the A, C, G and
+T counts. Default value is \code{NULL}, which keeps every piled
+position.}
 
-\item{genome}{BSgenome package name, a BSgenome object, or named reference
-sequences. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}}
+\item{genome}{character string giving the name of a BSgenome package, an
+object of class \code{BSgenome}, or a named \code{DNAStringSet} or
+character vector of reference sequences. Default value is
+\code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 
-\item{threads}{Workers for the pileup. Default value is 1, which stays in
-the current process. A larger value uses a PSOCK cluster and needs
-this package to be installed}
+\item{threads}{integer giving the number of pileup workers.
+Default value is 1, which stays in the current process. A larger
+value uses a PSOCK cluster and needs this package to be installed.}
 
-\item{file}{Optional CSV path. \code{NULL}, the default, does not write
-a file}
+\item{file}{character string giving the path of a CSV file to write.
+Default value is \code{NULL}, which returns the site table and skips
+the file.}
 }
 \value{
-A \code{RangedSummarizedExperiment} with assays \code{A},
-\code{C}, \code{G} and \code{T}
+object of class \code{RangedSummarizedExperiment}. Assays:
+\describe{
+\item{A}{count of base A.}
+\item{C}{count of base C.}
+\item{G}{count of base G.}
+\item{T}{count of base T.}
+}
+The \code{reference} column of \code{rowData} is the reference base.
+Row ranges are the genomic positions.
 }
 \description{
-Count A, C, G and T read coverage at piled positions.
+Pile up A, C, G and T read coverage at genomic positions.
 }
 \details{
-Alignments in \code{bamFile} are piled up. \code{bamFile} may be a file
-name or a \code{BamFile}.
+\code{bamFile} may be a file name or a \code{BamFile}.
 \code{gr = "SeqInfo"} uses every contig in the BAM header.
 A \code{GRanges} is used as the scan regions.
 Any other value of \code{gr} is a tab-separated region file with columns
@@ -65,12 +81,12 @@ Any other value of \code{gr} is a tab-separated region file with columns
 A position is kept when it passes the base-quality, mapping-quality and
 coverage filters. The result is a one-sample site table: one assay for
 each of A, C, G and T, and the reference base on the row ranges.
-Pass that object to \code{callSnvs()}.
+Pass that object to \code{\link{callSnvs}}.
 
 The table is kept in memory. Chunk files are read back in full and bound
 into that one table. \code{file} writes that table to a CSV path.
-\code{NULL} does not write a file. \code{bamFile} and a region file in
-\code{gr} are paths, not names inside a working directory.
+\code{bamFile} and a region file in \code{gr} are paths, not names inside
+a working directory.
 
 \code{genome} is the name of a BSgenome package, a BSgenome object, or any
 named set of sequences whose names match the BAM contigs.
@@ -84,7 +100,7 @@ looks up GRCh37 coordinates in hg38. Pass the shipped FASTA as a
 sequence.
 Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 \code{chr} prefix.
-Set \code{canonicalOnly = FALSE} to keep every contig in the header.
+\code{canonicalOnly = FALSE} keeps every contig in the header.
 }
 \examples{
 bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
@@ -113,4 +129,7 @@ if (nzchar(bam)) {
         threads = 1
     )
 }
+}
+\seealso{
+\code{\link{makeSiteTable}}, \code{\link{callSnvs}}
 }

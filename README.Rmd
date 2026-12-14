@@ -23,7 +23,7 @@ Sys.setlocale("LC_ALL", "C")
 <!-- badges: end -->
 
 `huGSVspliceR` calls single-nucleotide variants from A, C, G and T base
-counts and reports how those variants change annotated splice sites.
+counts and scores the change those variants make at annotated splice sites.
 The default caller is a binomial test. A classifier saved by
 [SNPSimulatoR](https://github.com/TalvinStrannik/SNPSimulatoR) can be
 loaded and used for calling. MaxEntScan scores are computed by

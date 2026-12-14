@@ -6,25 +6,27 @@
 \alias{huGSVspliceR}
 \title{huGSVspliceR: call SNVs and score their splice-site effect}
 \description{
-Call single-nucleotide variants from base counts and report how those
-variants change annotated splice sites.
+Call single-nucleotide variants from A, C, G and T base counts and
+score the change those variants make at annotated splice sites.
 }
 \details{
-huGSVspliceR counts A, C, G and T from a BAM file, calls SNVs with an
+huGSVspliceR piles up A, C, G and T from a BAM file, calls SNVs with a
 binomial test or an alternative statistical criterion, and scores the
 overlapping splice sites with the MaxEntScan implementation in VarCon.
 A classifier saved by SNPSimulatoR can be used in place of the
-statistical test. Read trimming, alignment and GATK preprocessing live
-in the companion package huGSVcalleR.
+statistical test. Read trimming, alignment and GATK preprocessing are
+provided by the companion package huGSVcalleR.
 }
 \seealso{
-Useful links:
-\itemize{
-  \item \url{https://github.com/TalvinStrannik/huGSVspliceR}
-  \item \url{https://talvinstrannik.github.io/huGSVspliceR/}
-  \item Report bugs at \url{https://github.com/TalvinStrannik/huGSVspliceR/issues}
-}
-
+\code{\link{pileupBaseCounts}}, \code{\link{makeSiteTable}},
+\code{\link{callSnvs}}, \code{\link{exportSnvsToVcf}},
+\code{\link{filterVariants}}, \code{\link{benchmarkVariants}},
+\code{\link{extractSpliceSitesFromGtf}},
+\code{\link{extractSpliceSitesFromJunctions}},
+\code{\link{extractSpliceSiteSequences}},
+\code{\link{applySnvsToSpliceSites}},
+\code{\link{scoreSpliceSites}}, \code{\link{summarizeSnvEffects}},
+\code{\link{predictCodingChanges}}, \code{\link{loadSnvModel}}
 }
 \author{
 \strong{Maintainer}: Dzianis D. Sarnatski \email{denisiussarnatski@gmail.com} (\href{https://orcid.org/0009-0006-4382-1062}{ORCID})

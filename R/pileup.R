@@ -1,5 +1,7 @@
 #' Load a BSgenome package by name
 #'
+#' Load a BSgenome package, or return a genome object unchanged.
+#'
 #' @param genome Package name, or a genome object that is returned unchanged
 #' @return A genome object that \code{.referenceBases} can read
 #' @keywords internal
@@ -20,11 +22,11 @@
     get(genome, envir = asNamespace(genome))
 }
 
-#' Reference base at each genomic position
+#' Read the reference base at each genomic position
 #'
-#' A BSgenome object is read with \code{getSeq}. A named \code{DNAStringSet}
+#' Read a BSgenome object with \code{getSeq}. A named \code{DNAStringSet}
 #' or a named character vector is indexed by chromosome name, which lets a
-#' caller supply any reference without installing a genome package
+#' caller supply any reference without installing a genome package.
 #'
 #' @param genome A BSgenome object, a package name, or named sequences
 #' @param seqnames Chromosome names
@@ -59,10 +61,10 @@
     }, character(1))
 }
 
-#' Rank of a sequence name for pileup sorting
+#' Rank a sequence name for pileup sorting
 #'
-#' Canonical names rank as 1-22, X, Y and M. Other names follow the BAM
-#' header, after the canonical chromosomes
+#' Rank canonical names as 1-22, X, Y and M. Other names follow the BAM
+#' header, after the canonical chromosomes.
 #'
 #' @param seqnames Sequence names
 #' @param header BAM sequence names, or NULL
@@ -96,10 +98,10 @@
     rank
 }
 
-#' Whether sequence names use a chr prefix
+#' Detect whether sequence names use a chr prefix
 #'
-#' Canonical chromosome names decide the style. A non-canonical first contig
-#' does not
+#' Detect the prefix style from canonical chromosome names. A non-canonical
+#' name is ignored when a canonical chromosome is present.
 #'
 #' @param seqnames Sequence names
 #' @return Logical
@@ -119,7 +121,7 @@
     sum(prefixed) >= sum(!prefixed)
 }
 
-#' Whether BAM sequence names use a chr prefix
+#' Check whether BAM sequence names use a chr prefix
 #'
 #' @param bam_link A BamFile
 #' @return Logical
@@ -129,7 +131,7 @@
     .chrPrefixFromNames(Seqinfo::seqnames(Rsamtools::seqinfo(bam_link)))
 }
 
-#' Make region names use the BAM chromosome style
+#' Align region names to the BAM chromosome style
 #'
 #' @param seqnames Region sequence names
 #' @param hasChr TRUE when the BAM uses a chr prefix
@@ -147,7 +149,7 @@
     seqnames
 }
 
-#' Canonical chromosome names for the prefix style of a BAM file
+#' List canonical chromosome names for the prefix style of a BAM file
 #'
 #' @param has_chr Logical, whether names start with chr
 #' @return Character vector of chromosome names
@@ -158,7 +160,7 @@
     if (isTRUE(has_chr)) paste0("chr", base) else base
 }
 
-#' Keep canonical chromosomes
+#' Filter regions to canonical chromosomes
 #'
 #' @param regions data.frame with a \code{seqnames} column
 #' @param bam_link A BamFile
@@ -170,7 +172,7 @@
     regions[regions$seqnames %in% keep, , drop = FALSE]
 }
 
-#' Genomic ranges taken from a GRanges
+#' Build genomic ranges from a GRanges
 #'
 #' @param gr A GRanges
 #' @param bam_link A BamFile
@@ -190,7 +192,7 @@
     regions
 }
 
-#' Genomic ranges taken from the BAM header
+#' Build genomic ranges from the BAM header
 #'
 #' @param bam_link A BamFile
 #' @return A data.frame with seqnames, start and end
@@ -213,7 +215,7 @@
     regions
 }
 
-#' Genomic ranges taken from a region file
+#' Build genomic ranges from a region file
 #'
 #' @param gr Path of a region table
 #' @param bam_link A BamFile
@@ -246,7 +248,7 @@
     regions
 }
 
-#' Genomic ranges to scan
+#' Build the genomic ranges to scan
 #'
 #' @param gr \code{"SeqInfo"}, a \code{GRanges}, or a path to a region table
 #' @param canChr Drop non-canonical chromosomes when \code{TRUE}
@@ -272,7 +274,7 @@
     GenomicRanges::makeGRangesFromDataFrame(regions)
 }
 
-#' Collapse pileup records to one row per position
+#' Summarize pileup records as one row per position
 #'
 #' @param pileup_data data.frame returned by \code{Rsamtools::pileup}
 #' @return A data.table with position, sequence, coordinate and base counts
@@ -318,7 +320,7 @@
     ), with = FALSE]
 }
 
-#' Fill the reference column and drop the helper coordinates
+#' Assign the reference base and drop the helper coordinates
 #'
 #' @param temp_stat Table from \code{.summarizePileupCounts}
 #' @param genome Genome object or package name
@@ -354,7 +356,7 @@
     invisible(NULL)
 }
 
-#' Pile up one genomic range and write a temporary table
+#' Compute the pileup of one genomic range and write a temporary table
 #'
 #' @param i Range index
 #' @param GRs Genomic ranges
@@ -408,7 +410,7 @@
     NULL
 }
 
-#' Scan ranges on one process or on a PSOCK cluster
+#' Run the pileup on one process or on a PSOCK cluster
 #'
 #' @param threads Number of workers
 #' @param ... Arguments passed to \code{bplapply}
@@ -428,7 +430,7 @@
     BiocParallel::bplapply(..., BPPARAM = bpparam)
 }
 
-#' Keep one row per position when overlapping windows agree
+#' Return one row per position when overlapping windows agree
 #'
 #' @param table Count rows, already in the order to keep
 #' @return The table with duplicate positions removed
@@ -456,7 +458,7 @@
     as.data.frame(kept, stringsAsFactors = FALSE)
 }
 
-#' Sort count rows by chromosome rank, name and coordinate
+#' Merge count rows by chromosome rank, name and coordinate
 #'
 #' @param tables A list of count tables
 #' @param header BAM sequence names used to order non-canonical contigs
@@ -477,7 +479,7 @@
     .oneRowPerPosition(merged[ord, , drop = FALSE])
 }
 
-#' Merge chunk files into one count table
+#' Consolidate chunk files into one count table
 #'
 #' @param tmpDir Directory of \code{temp_stat_*.csv} files
 #' @param header BAM sequence names used to order non-canonical contigs
@@ -601,7 +603,7 @@
     )
 }
 
-#' Path of the optional count file
+#' Resolve the path of the optional count file
 #'
 #' @param file Explicit path, or \code{NULL}
 #' @param bam BAM path
@@ -615,13 +617,12 @@
     file
 }
 
-#' Count A, C, G and T coverage in a BAM file
+#' Pile up A, C, G and T coverage in a BAM file
 #'
-#' Count A, C, G and T read coverage at piled positions.
+#' Pile up A, C, G and T read coverage at genomic positions.
 #'
 #' @details
-#' Alignments in \code{bamFile} are piled up. \code{bamFile} may be a file
-#' name or a \code{BamFile}.
+#' \code{bamFile} may be a file name or a \code{BamFile}.
 #' \code{gr = "SeqInfo"} uses every contig in the BAM header.
 #' A \code{GRanges} is used as the scan regions.
 #' Any other value of \code{gr} is a tab-separated region file with columns
@@ -630,12 +631,12 @@
 #' A position is kept when it passes the base-quality, mapping-quality and
 #' coverage filters. The result is a one-sample site table: one assay for
 #' each of A, C, G and T, and the reference base on the row ranges.
-#' Pass that object to \code{callSnvs()}.
+#' Pass that object to \code{\link{callSnvs}}.
 #'
 #' The table is kept in memory. Chunk files are read back in full and bound
 #' into that one table. \code{file} writes that table to a CSV path.
-#' \code{NULL} does not write a file. \code{bamFile} and a region file in
-#' \code{gr} are paths, not names inside a working directory.
+#' \code{bamFile} and a region file in \code{gr} are paths, not names inside
+#' a working directory.
 #'
 #' \code{genome} is the name of a BSgenome package, a BSgenome object, or any
 #' named set of sequences whose names match the BAM contigs.
@@ -649,29 +650,48 @@
 #' sequence.
 #' Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 #' \code{chr} prefix.
-#' Set \code{canonicalOnly = FALSE} to keep every contig in the header.
+#' \code{canonicalOnly = FALSE} keeps every contig in the header.
 #'
-#' @param bamFile A \code{BamFile} or the path of a BAM file
-#' @param gr \code{"SeqInfo"} uses every contig in the BAM header.
-#'     A \code{GRanges} supplies the regions directly.
-#'     Any other string is the path of a region file
-#' @param canonicalOnly Drop contigs outside chromosomes 1-22, X, Y, M and MT
-#'     when \code{TRUE}. Default value is \code{TRUE}
-#' @param depth Maximum overlapping alignments at one position. Default value
-#'     is \code{1e6}
-#' @param baseq Minimum base quality. Default value is 20
-#' @param mapq Minimum mapping quality. Default value is 20
-#' @param coverage Minimum sum of the A, C, G and T nucleotide counts.
-#'     \code{NULL} keeps every piled position
-#' @param genome BSgenome package name, a BSgenome object, or named reference
-#'     sequences. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}
-#' @param threads Workers for the pileup. Default value is 1, which stays in
-#'     the current process. A larger value uses a PSOCK cluster and needs
-#'     this package to be installed
-#' @param file Optional CSV path. \code{NULL}, the default, does not write
-#'     a file
-#' @return A \code{RangedSummarizedExperiment} with assays \code{A},
-#'     \code{C}, \code{G} and \code{T}
+#' @param bamFile object of class \code{BamFile}, or a character string
+#'     giving the path of a BAM file.
+#' @param gr character string \code{"SeqInfo"}, an object of class
+#'     \code{GRanges}, or a character string giving the path of a region
+#'     file. \code{"SeqInfo"} uses every contig in the BAM header. A region
+#'     file should include three mandatory fields: i) \code{seqnames} -
+#'     chromosome name; ii) \code{start} - start coordinate; iii)
+#'     \code{end} - end coordinate. Default value is \code{"SeqInfo"}.
+#' @param canonicalOnly logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+#'     keep chromosomes 1-22, X, Y, M and MT. Default value is \code{TRUE}.
+#' @param depth numeric value giving the maximum number of overlapping
+#'     alignments at one position. Default value is \code{1e6}.
+#' @param baseq numeric value giving the minimum base quality.
+#'     Default value is 20.
+#' @param mapq numeric value giving the minimum mapping quality.
+#'     Default value is 20.
+#' @param coverage numeric value giving the minimum sum of the A, C, G and
+#'     T counts. Default value is \code{NULL}, which keeps every piled
+#'     position.
+#' @param genome character string giving the name of a BSgenome package, an
+#'     object of class \code{BSgenome}, or a named \code{DNAStringSet} or
+#'     character vector of reference sequences. Default value is
+#'     \code{"BSgenome.Hsapiens.UCSC.hg38"}.
+#' @param threads integer giving the number of pileup workers.
+#'     Default value is 1, which stays in the current process. A larger
+#'     value uses a PSOCK cluster and needs this package to be installed.
+#' @param file character string giving the path of a CSV file to write.
+#'     Default value is \code{NULL}, which returns the site table and skips
+#'     the file.
+#' @return object of class \code{RangedSummarizedExperiment}. Assays:
+#' \describe{
+#'     \item{A}{count of base A.}
+#'     \item{C}{count of base C.}
+#'     \item{G}{count of base G.}
+#'     \item{T}{count of base T.}
+#' }
+#' The \code{reference} column of \code{rowData} is the reference base.
+#' Row ranges are the genomic positions.
+#' @seealso
+#' \code{\link{makeSiteTable}}, \code{\link{callSnvs}}
 #' @examples
 #' bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
 #' if (nzchar(bam)) {

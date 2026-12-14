@@ -2,22 +2,28 @@
 
 #' Extract splice-site sequences from a reference genome
 #'
-#' Read the reference bases that cover each donor or acceptor range.
+#' Extract the reference sequence that covers each donor or acceptor range.
 #'
 #' @details
-#' \code{spliceSites} is a \code{GRanges} or the path of a tab-delimited
-#' file. The columns are \code{seqnames}, \code{start}, \code{end} and
-#' \code{strand}. Extra columns are kept. Pass \code{fiveSSs} or
-#' \code{threeSSs} from \code{extractSpliceSitesFromJunctions} or
-#' \code{extractSpliceSitesFromGtf}.
-#' Sequence names have the form \code{chr:start-end_str+}.
+#' Pass \code{fiveSSs} or \code{threeSSs} from
+#' \code{\link{extractSpliceSitesFromJunctions}} or
+#' \code{\link{extractSpliceSitesFromGtf}}. Sequence names have the form
+#' \code{chr:start-end_str+}.
 #'
-#' @param spliceSites A \code{GRanges}, or the path of a tab-delimited file
-#'     with columns \code{seqnames}, \code{start}, \code{end} and
-#'     \code{strand}
-#' @param genome A BSgenome, a DNAStringSet, or the name of a BSgenome
-#'     package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}
-#' @return A \code{DNAStringSet} of the splice-site sequences
+#' @param spliceSites object of class \code{GRanges}, or a character string
+#'     giving the path of a tab-delimited file. This file should include
+#'     four mandatory fields: i) \code{seqnames} - chromosome name;
+#'     ii) \code{start} - start coordinate; iii) \code{end} - end
+#'     coordinate; iv) \code{strand} - strand. Extra columns are kept.
+#' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
+#'     a character string giving the name of a BSgenome package.
+#'     Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.
+#' @return object of class \code{DNAStringSet} with the extracted
+#'     splice-site sequences.
+#' @seealso
+#' \code{\link{scoreSpliceSites}},
+#' \code{\link{extractSpliceSitesFromGtf}},
+#' \code{\link{extractSpliceSitesFromJunctions}}
 #' @examples
 #' if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
 #'     coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
@@ -38,8 +44,7 @@ extractSpliceSiteSequences <- function(spliceSites,
 
 #' Load splice-site coordinates
 #'
-#' A \code{GRanges} is returned unchanged. A path is read as a
-#' tab-delimited table.
+#' Load a \code{GRanges} unchanged, or read a path as a tab-delimited table.
 #'
 #' @param x A \code{GRanges} or a file path
 #' @return A \code{GRanges}
@@ -68,7 +73,7 @@ extractSpliceSiteSequences <- function(spliceSites,
 
 #' Build splice-site sequence names
 #'
-#' Names have the form \code{chr:start-end_str+}.
+#' Build sequence names of the form \code{chr:start-end_str+}.
 #'
 #' @param coordsSSs A \code{GRanges} of splice sites
 #' @return A character vector
@@ -90,26 +95,38 @@ extractSpliceSiteSequences <- function(spliceSites,
 
 #' Extract splice sites from exon-exon junctions
 #'
-#' Turn each junction into a donor window and an acceptor window.
+#' Extract a donor window and an acceptor window from each exon-exon
+#' junction.
 #'
 #' @details
 #' \code{start} is the last nucleotide of the upstream exon.
 #' \code{end} is the first nucleotide of the downstream exon.
 #' The donor window is 9 bp and the acceptor window is 23 bp, the widths
-#' \code{scoreSpliceSites} expects. The window is placed on the exon
+#' \code{\link{scoreSpliceSites}} expects. The window is placed on the exon
 #' boundary and flipped for the minus strand.
 #' Columns after \code{strand} are sample counts. A junction is kept when
 #' at least one sample reaches \code{minReads}. A table with no count
-#' columns is not filtered.
+#' columns is left unfiltered.
 #'
-#' @param junctions A data.frame or the path of a tab-delimited file.
-#'     Columns are \code{eej_id}, \code{gene_id}, \code{seqnames},
-#'     \code{start}, \code{end} and \code{strand}. Further columns are
-#'     sample counts of reads that span the junction
-#' @param minReads Minimum count in at least one sample column.
-#'     \code{NULL} skips the filter. Default value is 5
-#' @return A list with \code{fiveSSs} and \code{threeSSs}, each a
-#'     \code{GRanges}
+#' @param junctions data.frame, or a character string giving the path of a
+#'     tab-delimited TXT file. This file should include six mandatory
+#'     fields: i) \code{eej_id} - junction identifier; ii) \code{gene_id} -
+#'     gene identifier; iii) \code{seqnames} - chromosome name;
+#'     iv) \code{start} - last nucleotide of the upstream exon;
+#'     v) \code{end} - first nucleotide of the downstream exon;
+#'     vi) \code{strand} - strand. Further columns are sample counts of
+#'     reads that span the junction. Valid format is \code{"txt"}.
+#' @param minReads integer giving the minimum count in at least one sample
+#'     column. \code{NULL} skips the filter. Default value is 5.
+#' @return list with two objects of class \code{GRanges}:
+#' \describe{
+#'     \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
+#'     \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
+#' }
+#' @seealso
+#' \code{\link{extractSpliceSitesFromGtf}},
+#' \code{\link{extractSpliceSiteSequences}},
+#' \code{\link{scoreSpliceSites}}
 #' @examples
 #' ex <- system.file("extdata", package = "huGSVspliceR")
 #' extractSpliceSitesFromJunctions(junctions = file.path(ex, "test_eejs.txt"))
@@ -149,8 +166,9 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     .eejToSpliceSites(EEJs)
 }
 
-#' Keep junctions that reach minReads in at least one sample
+#' Filter junctions by the minimum read count
 #'
+#' Filter junctions so that at least one sample reaches \code{minReads}.
 #' Columns after \code{strand} are sample counts. One count column is
 #' kept as a matrix so the row sum has two dimensions. A table with no
 #' count column is returned unchanged.
@@ -178,8 +196,9 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
 
 #' Convert junction ranges to donor and acceptor windows
 #'
-#' A donor window is 9 bp and an acceptor window is 23 bp. The window is
-#' placed on the exon boundary and flipped for the minus strand.
+#' Convert each junction to a donor window of 9 bp and an acceptor window
+#' of 23 bp. The window is placed on the exon boundary and flipped for
+#' the minus strand.
 #'
 #' @param EEJs A \code{GRanges} of exon-exon junctions
 #' @return A list with \code{fiveSSs} and \code{threeSSs}
@@ -210,19 +229,28 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
 
 #' Extract splice sites from a GTF or GFF file
 #'
-#' Turn exon annotations into donor and acceptor ranges.
+#' Extract donor and acceptor ranges from exon annotations.
 #'
 #' @details
 #' Exons are grouped by \code{transcript_id}, or by \code{Name} when that
 #' column is missing. The gaps between those exons become the junctions.
 #' Donor ranges are 9 bp and acceptor ranges are 23 bp.
-#' Chromosome names are written in UCSC style. Only chromosomes 1-22, X,
-#' Y and M are kept. \code{chrMT} is renamed to \code{chrM}.
+#' Chromosome names are written in UCSC style. Chromosomes 1-22, X, Y and
+#' M are kept. \code{chrMT} is renamed to \code{chrM}.
 #'
-#' @param exons A \code{GRanges} of exons, or the path of a GTF, GFF3 or
-#'     gzipped annotation file. Exon rows need a \code{transcript_id}
-#' @return A list with \code{fiveSSs} and \code{threeSSs}, each a
-#'     \code{GRanges}. Both ranges are sorted
+#' @param exons object of class \code{GRanges} with exon rows, or a
+#'     character string giving the path of a GTF, GFF3 or gzipped
+#'     annotation file. Exon rows need a \code{transcript_id} field.
+#'     Valid formats are \code{"gtf"}, \code{"gff3"} and \code{"gz"}.
+#' @return list with two sorted objects of class \code{GRanges}:
+#' \describe{
+#'     \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
+#'     \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
+#' }
+#' @seealso
+#' \code{\link{extractSpliceSitesFromJunctions}},
+#' \code{\link{extractSpliceSiteSequences}},
+#' \code{\link{scoreSpliceSites}}
 #' @examples
 #' ex <- system.file("extdata", package = "huGSVspliceR")
 #' extractSpliceSitesFromGtf(exons = file.path(ex, "test_annotation.gtf"))
@@ -256,10 +284,10 @@ extractSpliceSitesFromGtf <- function(exons) {
     )
 }
 
-#' Turn exon rows into junction ranges
+#' Normalize exon rows into junction ranges
 #'
-#' Exons are grouped by transcript, and the gaps between them become
-#' junctions. Chromosome names are written in UCSC style and restricted
+#' Normalize exons into the gaps between them. Exons are grouped by
+#' transcript. Chromosome names are written in UCSC style and restricted
 #' to chromosomes 1-22, X, Y and M.
 #'
 #' @param EEJs A \code{GRanges} imported from GTF or GFF
@@ -307,33 +335,63 @@ extractSpliceSitesFromGtf <- function(exons) {
 
 #' Predict amino-acid changes for coding SNVs
 #'
-#' Annotate nonsynonymous substitutions with gene, transcript and protein
-#' identifiers.
+#' Predict nonsynonymous amino-acid changes and attach gene, transcript
+#' and protein identifiers.
 #'
 #' @details
 #' \code{VariantAnnotation::predictCoding} places each SNV on the coding
-#' sequence. Only rows with consequence \code{nonsynonymous} are kept.
+#' sequence. Rows with consequence \code{nonsynonymous} are kept.
 #' Gene symbols and Ensembl gene identifiers come from \code{OrgDb}.
 #' Transcript names come from \code{TxDb}.
 #' Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
-#' \code{proteins} where \code{Ensembl_tx_names} matches the first column.
-#' The codon columns are not part of that match.
+#' \code{proteins} where the transcript identifier in column 1 matches
+#' \code{Ensembl_tx_names}.
 #' Multi-allelic records are expanded to one row per ALT allele.
 #'
-#' @param vcfFile A \code{VCF} object or the path of a VCF file
-#' @param proteins A data.frame or the path of a tab-delimited table.
-#'     The first column is the transcript identifier used for the join.
-#'     Columns 3 to 6 are the protein identifier, the PDB identifier and
-#'     the two UniProt identifiers
-#' @param OrgDb Name of an OrgDb package. Default value is
-#'     \code{org.Hs.eg.db}
-#' @param TxDb Name of a TxDb package. Default value is
-#'     \code{TxDb.Hsapiens.UCSC.hg38.knownGene}
-#' @param genome Name of a BSgenome package. Default value is
-#'     \code{BSgenome.Hsapiens.UCSC.hg38}
-#' @return A data.frame of nonsynonymous substitutions. Columns include
-#'     the SNV, the reference and alternate codon and amino acid, and the
-#'     gene, transcript and protein identifiers
+#' @param vcfFile object of class \code{VCF}, or a character string giving
+#'     the path of a VCF file.
+#' @param proteins data.frame, or a character string giving the path of a
+#'     tab-delimited table. This table should include six fields:
+#'     i) transcript identifier, used for the join;
+#'     ii) gene identifier;
+#'     iii) protein identifier;
+#'     iv) PDB identifier;
+#'     v) UniProt Swiss-Prot identifier;
+#'     vi) UniProt TrEMBL identifier.
+#' @param OrgDb character string giving the name of an OrgDb package.
+#'     Default value is \code{"org.Hs.eg.db"}.
+#' @param TxDb character string giving the name of a TxDb package.
+#'     Default value is \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.
+#' @param genome character string giving the name of a BSgenome package.
+#'     Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.
+#' @return data.frame object of nonsynonymous substitutions with columns:
+#' \describe{
+#'     \item{VARCODON.names}{names attached to the variant codon.}
+#'     \item{REFAA}{reference amino acid.}
+#'     \item{VARAA}{alternate amino acid.}
+#'     \item{snv_id}{variant identifier.}
+#'     \item{seqnames}{chromosome name.}
+#'     \item{start}{start coordinate.}
+#'     \item{end}{end coordinate.}
+#'     \item{width}{width of the variant.}
+#'     \item{strand}{strand.}
+#'     \item{snv_ref}{reference allele.}
+#'     \item{snv_alt}{alternate allele.}
+#'     \item{snv_qual}{QUAL value from the VCF.}
+#'     \item{Ensembl_gene_IDs}{Ensembl gene identifier.}
+#'     \item{Entrez_gene_IDs}{Entrez gene identifier.}
+#'     \item{HUGO_gene_symbols}{HGNC gene symbol.}
+#'     \item{Ensembl_tx_names}{transcript name.}
+#'     \item{SNV_CDS_loc}{position of the variant in the coding sequence.}
+#'     \item{ref_codon}{reference codon.}
+#'     \item{alt_codon}{alternate codon.}
+#'     \item{protein_id}{protein identifier from \code{proteins}.}
+#'     \item{pdb_id}{PDB identifier from \code{proteins}.}
+#'     \item{uniprot.swissprot_id}{UniProt Swiss-Prot identifier.}
+#'     \item{uniprot.trembl_id}{UniProt TrEMBL identifier.}
+#' }
+#' @seealso
+#' \code{\link{exportSnvsToVcf}}, \code{\link{filterVariants}}
 #' @examples
 #' ready <- all(vapply(
 #'     c(
@@ -433,7 +491,7 @@ predictCodingChanges <- function(
     .buildAaAnnotationFrame(AAs, models$txDb, models$orgDb, pr)
 }
 
-#' Read a VCF and expand multi-allelic ALT alleles
+#' Load a coding VCF and expand multi-allelic ALT alleles
 #'
 #' @param path Path of a VCF file
 #' @return A \code{CollapsedVCF} with one record per ALT allele
@@ -444,6 +502,8 @@ predictCodingChanges <- function(
 }
 
 #' Expand a coding VCF to one record per ALT allele
+#'
+#' Expand multi-allelic ALT alleles so that each allele is one record.
 #'
 #' @param vcf A VCF object
 #' @return The expanded VCF
@@ -461,9 +521,10 @@ predictCodingChanges <- function(
     vcf
 }
 
-#' Read a protein-identifier table
+#' Load a protein-identifier table
 #'
-#' The first column becomes the row names.
+#' Load a tab-delimited protein table and use the first column as the
+#' row names.
 #'
 #' @param proteins Path of a tab-delimited table
 #' @return A data.frame
@@ -482,6 +543,8 @@ predictCodingChanges <- function(
 }
 
 #' Load OrgDb, TxDb and BSgenome packages
+#'
+#' Load the annotation packages used to predict coding changes.
 #'
 #' @param OrgDb Name of an OrgDb package
 #' @param TxDb Name of a TxDb package
@@ -505,10 +568,11 @@ predictCodingChanges <- function(
     )
 }
 
-#' Assemble the amino-acid annotation table
+#' Build the amino-acid annotation table
 #'
-#' Identifier, codon and amino-acid columns are added, then protein
-#' identifiers are copied from \code{pr} where the transcript matches.
+#' Build the annotation table by adding identifier, codon and amino-acid
+#' columns, then copying protein identifiers from \code{pr} where the
+#' transcript matches.
 #'
 #' @param AAs Result of \code{predictCoding}
 #' @param txDb A TxDb object
@@ -526,11 +590,12 @@ predictCodingChanges <- function(
     .joinProteinIds(AAs, pr)
 }
 
-#' Copy protein identifiers onto matching transcripts
+#' Join protein identifiers onto matching transcripts
 #'
-#' The first column of \code{pr} is the transcript id. Columns 3 to 6 are
-#' written into \code{protein_id}, \code{pdb_id},
-#' \code{uniprot.swissprot_id} and \code{uniprot.trembl_id}
+#' Join protein identifiers where the first column of \code{pr} matches
+#' the transcript id. Columns 3 to 6 are written into \code{protein_id},
+#' \code{pdb_id}, \code{uniprot.swissprot_id} and
+#' \code{uniprot.trembl_id}.
 #'
 #' @param AAs Annotation data.frame
 #' @param pr Protein-identifier table
@@ -566,7 +631,7 @@ predictCodingChanges <- function(
 
 #' Add SNV and gene-identifier columns
 #'
-#' Ensembl, Entrez and HUGO identifiers are looked up with \code{mapIds}.
+#' Add Ensembl, Entrez and HUGO identifiers looked up with \code{mapIds}.
 #'
 #' @param AAs Result of \code{predictCoding}
 #' @param txDb A TxDb object
@@ -611,7 +676,8 @@ predictCodingChanges <- function(
 
 #' Add codon and amino-acid columns
 #'
-#' Protein, PDB and UniProt columns are left empty for the later join.
+#' Add codon and amino-acid columns. Protein, PDB and UniProt columns are
+#' left empty for the later join.
 #'
 #' @param AAs Annotation object with the identifier columns already added
 #' @return The same object with the codon and amino-acid columns added
@@ -631,7 +697,7 @@ predictCodingChanges <- function(
     AAs
 }
 
-#' Columns returned by predictCodingChanges
+#' List the columns returned by predictCodingChanges
 #'
 #' @return Column names in result order
 #' @keywords internal
@@ -651,8 +717,8 @@ predictCodingChanges <- function(
 
 #' Reorder the amino-acid annotation columns
 #'
-#' Columns are chosen by name, in the order written by
-#' \code{predictCodingChanges}
+#' Reorder columns by name, in the order written by
+#' \code{predictCodingChanges}.
 #'
 #' @param AAs Annotation object with the identifier and codon columns
 #' @return A data.frame
@@ -672,10 +738,9 @@ predictCodingChanges <- function(
 }
 
 
-#' Substitute SNVs into splice-site sequences
+#' Apply SNVs to splice-site sequences
 #'
-#' Replace the reference base at each overlapping SNV and return the
-#' corrected sequence.
+#' Apply each overlapping SNV to the reference splice-site sequence.
 #'
 #' @details
 #' Sites and VCF records are paired by overlap, ignoring strand.
@@ -685,16 +750,30 @@ predictCodingChanges <- function(
 #' The function warns and returns \code{NULL} when nothing overlaps.
 #' Multi-allelic records are expanded to one allele each.
 #'
-#' @param spliceSites A \code{GRanges}, or the path of a tab-delimited file
-#'     with columns \code{seqnames}, \code{start}, \code{end} and
-#'     \code{strand}
-#' @param vcfFile A \code{VCF} object or the path of a VCF file
-#' @param genome A BSgenome, a DNAStringSet, or the name of a BSgenome
-#'     package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}
-#' @return A list with \code{annotation} and \code{sequences}.
-#'     \code{annotation} is a data.frame that includes \code{seq_original}
-#'     and \code{seq_corrected}. \code{sequences} is a \code{DNAStringSet}
-#'     of the corrected sequences. \code{NULL} when nothing overlaps
+#' @param spliceSites object of class \code{GRanges}, or a character string
+#'     giving the path of a tab-delimited file. This file should include
+#'     four mandatory fields: i) \code{seqnames} - chromosome name;
+#'     ii) \code{start} - start coordinate; iii) \code{end} - end
+#'     coordinate; iv) \code{strand} - strand. Valid format is \code{"txt"}.
+#' @param vcfFile object of class \code{VCF}, or a character string giving
+#'     the path of a VCF file.
+#' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
+#'     a character string giving the name of a BSgenome package.
+#'     Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.
+#' @return list with the corrected sites. \code{NULL} when nothing overlaps.
+#' \describe{
+#'     \item{annotation}{data.frame object. Columns copied from
+#'         \code{spliceSites} are kept, then \code{seq_original} (reference
+#'         splice-site sequence) and \code{seq_corrected} (sequence after
+#'         the substitution).}
+#'     \item{sequences}{object of class \code{DNAStringSet} with the
+#'         corrected sequences. Names have the form
+#'         \code{chr:start-end_str+}.}
+#' }
+#' @seealso
+#' \code{\link{extractSpliceSiteSequences}},
+#' \code{\link{scoreSpliceSites}},
+#' \code{\link{summarizeSnvEffects}}
 #' @examples
 #' if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
 #'     genome <- getExportedValue(
@@ -763,8 +842,7 @@ applySnvsToSpliceSites <- function(spliceSites,
 
 #' Load splice-site ranges for sequence editing
 #'
-#' A \code{GRanges} is returned unchanged. A path is read as a
-#' tab-delimited table.
+#' Load a \code{GRanges} unchanged, or read a path as a tab-delimited table.
 #'
 #' @param x A \code{GRanges} or a file path
 #' @return A \code{GRanges}
@@ -788,7 +866,7 @@ applySnvsToSpliceSites <- function(spliceSites,
     makeGRangesFromDataFrame(df = spl.sites, keep.extra.columns = TRUE)
 }
 
-#' Pair the annotation table with the corrected sequences
+#' Build the annotation table and the corrected sequences
 #'
 #' @param spl.sites A \code{GRanges} with \code{seq_corrected}
 #' @return A list with \code{annotation} and \code{sequences}
@@ -817,7 +895,7 @@ applySnvsToSpliceSites <- function(spliceSites,
     list(annotation = anno, sequences = seqSSs)
 }
 
-#' Read ALT alleles from a VCF file
+#' Load ALT alleles from a VCF file
 #'
 #' @param path Path of a VCF file
 #' @return A \code{GRanges} with an \code{ALT} column
@@ -828,6 +906,8 @@ applySnvsToSpliceSites <- function(spliceSites,
 }
 
 #' Expand ALT alleles of a VCF into one range per allele
+#'
+#' Expand multi-allelic ALT alleles so that each allele is one range.
 #'
 #' @param vcf A VCF object
 #' @return A GRanges with an ALT column
@@ -841,9 +921,10 @@ applySnvsToSpliceSites <- function(spliceSites,
     vcf
 }
 
-#' Substitute one ALT base into each splice-site sequence
+#' Correct each splice-site sequence with one ALT base
 #'
-#' Minus-strand sequences are reverse-complemented around the substitution.
+#' Correct the reference base at the overlapping SNV. Minus-strand
+#' sequences are reverse-complemented around the substitution.
 #'
 #' @param spl.sites A \code{GRanges} of splice sites
 #' @param vcf A \code{GRanges} with an \code{ALT} column
@@ -889,21 +970,40 @@ applySnvsToSpliceSites <- function(spliceSites,
 #' @details
 #' A donor sequence (\code{siteType = 5}) is 9 nucleotides.
 #' An acceptor sequence (\code{siteType = 3}) is 23 nucleotides.
-#' Only A, C, G and T are accepted.
+#' Letters A, C, G and T are accepted.
 #' \code{alt} is scored with the same model. \code{delta} is
 #' \code{score_alt} minus \code{max.ent_score}.
 #' Duplicate rows are dropped.
 #' An unnamed \code{DNAStringSet} is labelled \code{1}, \code{2}, and so on.
 #'
-#' @param sequences A \code{DNAStringSet}, or the path of a FASTA file.
-#'     Names may be missing. \code{extractSpliceSiteSequences} returns a
-#'     suitable object
-#' @param siteType \code{5} for a donor or \code{3} for an acceptor
-#' @param alt Optional alternate sequences, one for each reference
-#'     sequence. \code{NULL}, the default, scores only \code{sequences}
-#' @return A data.frame with \code{ss_id}, \code{ss_seq} and
-#'     \code{max.ent_score}. When \code{alt} is supplied, the columns
-#'     \code{score_alt} and \code{delta} are added
+#' @param sequences object of class \code{DNAStringSet}, or a character
+#'     string giving the path of a FASTA file. Names may be missing.
+#'     \code{\link{extractSpliceSiteSequences}} returns a suitable object.
+#'     Valid formats are \code{"fa"} and \code{"fasta"}.
+#' @param siteType integer giving the splice-site type. \code{5} scores a
+#'     donor. \code{3} scores an acceptor.
+#' @param alt object of class \code{DNAStringSet}, or a character string
+#'     giving the path of a FASTA file, with one alternate sequence for
+#'     each reference sequence. Default value is \code{NULL}, which scores
+#'     only \code{sequences}.
+#' @return data.frame object with columns:
+#' \describe{
+#'     \item{ss_id}{sequence identifier.}
+#'     \item{ss_seq}{splice-site sequence.}
+#'     \item{max.ent_score}{MaxEntScan score of \code{ss_seq}.}
+#'     \item{score_alt}{MaxEntScan score of the alternate sequence. Present
+#'         when \code{alt} is supplied.}
+#'     \item{delta}{\code{score_alt} minus \code{max.ent_score}. Present
+#'         when \code{alt} is supplied.}
+#' }
+#' @references
+#' Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+#' motifs with applications to RNA splicing signals. Journal of
+#' Computational Biology 11, 377-394.
+#' @seealso
+#' \code{\link{extractSpliceSiteSequences}},
+#' \code{\link{applySnvsToSpliceSites}},
+#' \code{\link{summarizeSnvEffects}}
 #' @examples
 #' if (requireNamespace("VarCon", quietly = TRUE)) {
 #'     donor <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))
@@ -930,8 +1030,8 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 
 #' Load splice-site sequences
 #'
-#' A \code{DNAStringSet} is returned unchanged. A FASTA path is read
-#' with \code{readDNAStringSet}.
+#' Load a \code{DNAStringSet} unchanged, or read a FASTA path with
+#' \code{readDNAStringSet}.
 #'
 #' @param x A \code{DNAStringSet} or a file path
 #' @return A \code{DNAStringSet}
@@ -951,10 +1051,10 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
     )
 }
 
-#' Check splice-site type, length and alphabet
+#' Validate splice-site type, length and alphabet
 #'
-#' Donors must be 9 nucleotides and acceptors 23. Letters outside
-#' A, C, G and T are rejected.
+#' Validate that donors are 9 nucleotides, acceptors are 23 nucleotides,
+#' and every letter is A, C, G or T.
 #'
 #' @param seqSSs A \code{DNAStringSet}
 #' @param type \code{5} or \code{3}
@@ -999,6 +1099,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 
 #' Resolve a genome argument to an object getSeq can read
 #'
+#' Resolve a package name, a \code{BSgenome} or a \code{DNAStringSet} to
+#' the object passed to \code{getSeq}.
+#'
 #' @param genome A BSgenome, a DNAStringSet, or a BSgenome package name
 #' @return The genome object
 #' @keywords internal
@@ -1023,6 +1126,8 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 }
 
 #' Read splice-site sequences from a genome object
+#'
+#' Read the reference bases that cover each range.
 #'
 #' @param genome A BSgenome or DNAStringSet
 #' @param coords GRanges of the sites
@@ -1053,7 +1158,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
     out
 }
 
-#' MaxEntScan scores from VarCon
+#' Calculate MaxEntScan scores from VarCon
+#'
+#' Calculate one MaxEntScan score for each donor or acceptor sequence.
 #'
 #' @param seqSSs DNAStringSet of donor or acceptor sequences
 #' @param type 5 or 3
@@ -1071,6 +1178,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 }
 
 #' Assemble the MaxEntScan score table
+#'
+#' Assemble \code{ss_id}, \code{ss_seq} and \code{max.ent_score} into one
+#' data.frame.
 #'
 #' @param seqSSs DNAStringSet of sequences
 #' @param scores Numeric scores
@@ -1093,28 +1203,43 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
     scores[!duplicated(scores), ]
 }
 
-#' Summarise how called SNVs change splice-site strength
+#' Summarize how called SNVs change splice-site strength
 #'
-#' Overlap called SNVs with donor and acceptor sites and report the
-#' MaxEntScan score before and after the substitution.
+#' Summarize the MaxEntScan score of each overlapping splice site before
+#' and after the called substitution.
 #'
 #' @details
-#' \code{sites} is the list returned by \code{extractSpliceSitesFromGtf} or
-#' \code{extractSpliceSitesFromJunctions}, or one \code{GRanges} of sites that
-#' already have the MaxEnt width (9 for a donor, 23 for an acceptor).
-#' A single \code{GRanges} is treated as a donor when every range has width
-#' 9 and as an acceptor when every range has width 23.
-#' \code{calls} is a \code{CollapsedVCF} or the path of a VCF file.
-#' \code{genome} is a BSgenome, a DNAStringSet, or the name of a BSgenome
-#' package. The human package name is only the default elsewhere.
-#' The numeric score is calculated by \code{VarCon::calculateMaxEntScanScore}.
+#' \code{sites} is the list returned by
+#' \code{\link{extractSpliceSitesFromGtf}} or
+#' \code{\link{extractSpliceSitesFromJunctions}}, or one \code{GRanges} of
+#' sites that already have the MaxEnt width (9 for a donor, 23 for an
+#' acceptor). A single \code{GRanges} is treated as a donor when every
+#' range has width 9 and as an acceptor when every range has width 23.
+#' The numeric score is calculated by
+#' \code{VarCon::calculateMaxEntScanScore}.
 #'
-#' @param calls A \code{CollapsedVCF} or a VCF path
-#' @param sites Splice-site ranges, or a list with \code{fiveSSs} and
-#'     \code{threeSSs}
-#' @param genome A BSgenome, a DNAStringSet, or a BSgenome package name
-#' @return A \code{GRanges} with \code{score_ref}, \code{score_alt} and
-#'     \code{delta}. An empty range is returned when nothing overlaps
+#' @param calls object of class \code{CollapsedVCF}, or a character string
+#'     giving the path of a VCF file.
+#' @param sites list with \code{fiveSSs} and \code{threeSSs}, or one object
+#'     of class \code{GRanges}. A single \code{GRanges} must be all width 9
+#'     or all width 23.
+#' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
+#'     a character string giving the name of a BSgenome package.
+#' @return object of class \code{GRanges}. An empty range is returned when
+#'     nothing overlaps. Metadata columns:
+#' \describe{
+#'     \item{site_type}{\code{donor} or \code{acceptor}.}
+#'     \item{score_ref}{MaxEntScan score of the reference sequence.}
+#'     \item{score_alt}{MaxEntScan score after the substitution.}
+#'     \item{delta}{\code{score_alt} minus \code{score_ref}.}
+#' }
+#' @references
+#' Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+#' motifs with applications to RNA splicing signals. Journal of
+#' Computational Biology 11, 377-394.
+#' @seealso
+#' \code{\link{applySnvsToSpliceSites}}, \code{\link{scoreSpliceSites}},
+#' \code{\link{callSnvs}}
 #' @examples
 #' if (requireNamespace("VarCon", quietly = TRUE)) {
 #'     genome <- Biostrings::DNAStringSet(
@@ -1147,6 +1272,9 @@ summarizeSnvEffects <- function(calls, sites, genome) {
 }
 
 #' Split splice sites into donor and acceptor groups
+#'
+#' Split a site list or a \code{GRanges} into donor groups of width 9 and
+#' acceptor groups of width 23.
 #'
 #' @param sites A list or a GRanges
 #' @return A list of lists with sites and type
@@ -1184,7 +1312,7 @@ summarizeSnvEffects <- function(calls, sites, genome) {
 
 #' Read calls as a VCF object
 #'
-#' A path is read from disk. A VCF object is returned as given
+#' Read a path from disk, or return a VCF object as given.
 #'
 #' @param calls A CollapsedVCF or a file path
 #' @return A VCF object
@@ -1203,7 +1331,9 @@ summarizeSnvEffects <- function(calls, sites, genome) {
     calls
 }
 
-#' Score one donor or acceptor set against a VCF file
+#' Score one donor or acceptor set against a VCF
+#'
+#' Score the MaxEntScan change for every site that overlaps a called SNV.
 #'
 #' @param sites GRanges of splice sites
 #' @param type 5 or 3

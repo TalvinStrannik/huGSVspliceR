@@ -2,34 +2,44 @@
 % Please edit documentation in R/sites.R
 \name{makeSiteTable}
 \alias{makeSiteTable}
-\title{Build a site table from a table or a file}
+\title{Make a site table from a table or a file}
 \usage{
 makeSiteTable(data, sample = "sample")
 }
 \arguments{
-\item{data}{A data.frame, a file path, or a site table}
+\item{data}{data.frame, a character string giving the path of a
+delimited count file, or an object of class
+\code{RangedSummarizedExperiment}. The table should include six
+mandatory fields: i) \code{position} - genomic position in the form
+\code{chrZ:coordinate}; ii) \code{reference} - reference base;
+iii) \code{A} - count of A; iv) \code{C} - count of C;
+v) \code{G} - count of G; vi) \code{T} - count of T.}
 
-\item{sample}{Sample name used as the single column name. Ignored when
-\code{data} is already a one-sample site table. Default value is
-\code{sample}}
+\item{sample}{character string giving the sample name stored as the
+single column name. Ignored when \code{data} is already a one-sample
+site table. Default value is \code{"sample"}.}
 }
 \value{
-A \code{RangedSummarizedExperiment} with assays \code{A},
-\code{C}, \code{G} and \code{T}. The reference base is a column of
-\code{rowData}
+object of class \code{RangedSummarizedExperiment}. Assays:
+\describe{
+\item{A}{count of base A.}
+\item{C}{count of base C.}
+\item{G}{count of base G.}
+\item{T}{count of base T.}
+}
+The \code{reference} column of \code{rowData} is the reference base.
+Further columns of the input table are kept in \code{rowData}.
 }
 \description{
-Build a one-sample site table from a data.frame or a count file.
-Counting and calling use the \code{RangedSummarizedExperiment}
-this constructor returns.
+Make a one-sample site table from a data.frame or a count file.
 }
 \details{
-\code{data} is a data.frame or a path to a delimited table with columns
-\code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
-\code{T}. \code{position} has the form \code{chrZ:coordinate}. A table
-may use \code{seqnames} and \code{start} instead of \code{position}.
+\code{position} has the form \code{chrZ:coordinate}. A table may use
+\code{seqnames} and \code{start} instead of \code{position}.
 An existing site table is returned in the same shape.
-\code{pileupBaseCounts()} already returns this object.
+\code{\link{pileupBaseCounts}} already returns this object. Counting
+and calling use the \code{RangedSummarizedExperiment} this constructor
+returns.
 }
 \examples{
 sites <- data.frame(
@@ -42,4 +52,7 @@ sites <- data.frame(
     stringsAsFactors = FALSE
 )
 makeSiteTable(sites)
+}
+\seealso{
+\code{\link{pileupBaseCounts}}, \code{\link{callSnvs}}
 }

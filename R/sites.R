@@ -7,7 +7,7 @@ utils::globalVariables(c(
     "CHROM.truth", "CHROM.test"
 ))
 
-#' Sample name stored on a one-column site table
+#' Return the sample name stored on a one-column site table
 #'
 #' @param data Object passed by the user
 #' @return A length-one character name
@@ -25,6 +25,8 @@ utils::globalVariables(c(
 
 #' Build a position key from genomic coordinates
 #'
+#' Build labels of the form \code{chrZ:coordinate}.
+#'
 #' @param seqnames Chromosome names
 #' @param pos Positions
 #' @return Character vector \code{seqname:pos}
@@ -35,6 +37,9 @@ utils::globalVariables(c(
 }
 
 #' Add a position column when the table already has coordinates
+#'
+#' Add \code{position} from \code{seqnames} and \code{start} when that
+#' column is missing.
 #'
 #' @param data A data.frame
 #' @return The same table, with \code{position} when it can be derived
@@ -48,9 +53,9 @@ utils::globalVariables(c(
     data
 }
 
-#' Pull one base assay out of a site table
+#' Return one base assay from a site table
 #'
-#' Four assays named A, C, G and T are the stored form. A single
+#' Return one of the assays named A, C, G and T. A single
 #' \code{counts} assay with those column names is accepted as well
 #'
 #' @param sites A SummarizedExperiment
@@ -79,7 +84,7 @@ utils::globalVariables(c(
     )
 }
 
-#' Frequency table from a RangedSummarizedExperiment
+#' Return a frequency table from a RangedSummarizedExperiment
 #'
 #' @param sites Site table
 #' @return A data.frame with \code{position} and the base counts
@@ -119,7 +124,8 @@ utils::globalVariables(c(
 
 #' Read a site table
 #'
-#' A data.frame or a file is accepted only by \code{makeSiteTable}
+#' Read a data.frame or a count file. This helper is used by
+#' \code{makeSiteTable}.
 #'
 #' @param data A \code{RangedSummarizedExperiment} site table
 #' @return A data.frame with the pileup columns coerced to the expected types
@@ -147,7 +153,7 @@ utils::globalVariables(c(
     .validatePileup(.tableFromSites(data))
 }
 
-#' Check pileup columns and count values
+#' Validate pileup columns and count values
 #'
 #' @param data A frequency table
 #' @return The same table with reference and counts coerced
@@ -200,6 +206,8 @@ utils::globalVariables(c(
 
 #' Split chr:coordinate labels
 #'
+#' Split each label into a chromosome name and an integer coordinate.
+#'
 #' @param position Character vector of genomic positions
 #' @return A list with chromosome names and integer coordinates
 #' @keywords internal
@@ -219,27 +227,39 @@ utils::globalVariables(c(
     list(chrom = chrom, pos = pos)
 }
 
-#' Build a site table from a table or a file
+#' Make a site table from a table or a file
 #'
-#' Build a one-sample site table from a data.frame or a count file.
-#' Counting and calling use the \code{RangedSummarizedExperiment}
-#' this constructor returns.
+#' Make a one-sample site table from a data.frame or a count file.
 #'
 #' @details
-#' \code{data} is a data.frame or a path to a delimited table with columns
-#' \code{position}, \code{reference}, \code{A}, \code{C}, \code{G} and
-#' \code{T}. \code{position} has the form \code{chrZ:coordinate}. A table
-#' may use \code{seqnames} and \code{start} instead of \code{position}.
+#' \code{position} has the form \code{chrZ:coordinate}. A table may use
+#' \code{seqnames} and \code{start} instead of \code{position}.
 #' An existing site table is returned in the same shape.
-#' \code{pileupBaseCounts()} already returns this object.
+#' \code{\link{pileupBaseCounts}} already returns this object. Counting
+#' and calling use the \code{RangedSummarizedExperiment} this constructor
+#' returns.
 #'
-#' @param data A data.frame, a file path, or a site table
-#' @param sample Sample name used as the single column name. Ignored when
-#'     \code{data} is already a one-sample site table. Default value is
-#'     \code{sample}
-#' @return A \code{RangedSummarizedExperiment} with assays \code{A},
-#'     \code{C}, \code{G} and \code{T}. The reference base is a column of
-#'     \code{rowData}
+#' @param data data.frame, a character string giving the path of a
+#'     delimited count file, or an object of class
+#'     \code{RangedSummarizedExperiment}. The table should include six
+#'     mandatory fields: i) \code{position} - genomic position in the form
+#'     \code{chrZ:coordinate}; ii) \code{reference} - reference base;
+#'     iii) \code{A} - count of A; iv) \code{C} - count of C;
+#'     v) \code{G} - count of G; vi) \code{T} - count of T.
+#' @param sample character string giving the sample name stored as the
+#'     single column name. Ignored when \code{data} is already a one-sample
+#'     site table. Default value is \code{"sample"}.
+#' @return object of class \code{RangedSummarizedExperiment}. Assays:
+#' \describe{
+#'     \item{A}{count of base A.}
+#'     \item{C}{count of base C.}
+#'     \item{G}{count of base G.}
+#'     \item{T}{count of base T.}
+#' }
+#' The \code{reference} column of \code{rowData} is the reference base.
+#' Further columns of the input table are kept in \code{rowData}.
+#' @seealso
+#' \code{\link{pileupBaseCounts}}, \code{\link{callSnvs}}
 #' @examples
 #' sites <- data.frame(
 #'     position = c("chr1:1", "chr1:2"),
@@ -276,7 +296,7 @@ makeSiteTable <- function(data, sample = "sample") {
     .asSites(.validatePileup(.withPosition(data)), sample = sample)
 }
 
-#' Wrap a frequency table as a one-sample site table
+#' Coerce a frequency table into a one-sample site table
 #'
 #' @param data A validated frequency table
 #' @param sample Column name

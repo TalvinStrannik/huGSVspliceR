@@ -23,7 +23,8 @@ Authors@R:
         person("Belarusian State University", role = "fnd")
     )
 Description: Calls single-nucleotide variants from A, C, G and T base
-    counts and reports how those variants change annotated splice sites.
+    counts and scores the change those variants make at annotated splice
+    sites.
     Counting accepts a BAM file or a prepared site table. Calling uses a
     binomial test by default, with Poisson, Fisher, entropy and reference
     fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice

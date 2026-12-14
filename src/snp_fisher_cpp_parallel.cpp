@@ -83,9 +83,10 @@ struct FisherWorker : public Worker {
   }
 };
 
-//' One-sided Fisher test of the non-reference count against a rate
+//' Calculate a one-sided Fisher test of the non-reference count
 //'
-//' The sample row is the alternate count and the reference count. The
+//' Calculate the upper tail of a Fisher exact test. The sample row is
+//' the alternate count and the reference count. The
 //' control row is an integer error sample whose alternate fraction is
 //' \code{rate}. Its depth is the smallest multiple of the nearest
 //' integer to \code{1/rate} that is at least the site depth, and its

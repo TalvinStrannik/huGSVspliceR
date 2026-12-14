@@ -44,9 +44,10 @@ struct FeatureWorker : public Worker {
     }
 };
 
-//' Coverage and the non-reference fraction
+//' Extract coverage and the non-reference fraction
 //'
-//' Same calculation as SNPSimulatoR::extract_features_cpp. \code{total} is
+//' Extract the same features as SNPSimulatoR::extract_features_cpp.
+//' \code{total} is
 //' the sum of A, C, G and T. \code{x_sum_norm} is the share of that sum
 //' that does not match the reference base. A site with no reads, or a
 //' reference index outside 0-3, gets \code{NA} for the fraction.

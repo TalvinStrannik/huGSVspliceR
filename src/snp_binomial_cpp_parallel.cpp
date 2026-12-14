@@ -38,10 +38,10 @@ struct SNPBinomialWorker : public Worker
   }
 };
 
-//' Exact binomial test of the non-reference count
+//' Calculate the exact binomial tail of the non-reference count
 //'
-//' The null is \code{Binomial(depth, p)}. The reported value is the
-//' upper tail, the same probability as \code{binom.test} with
+//' Calculate the upper tail under the null \code{Binomial(depth, p)}.
+//' The reported value is the same probability as \code{binom.test} with
 //' \code{alternative = "greater"}. A site with no non-reference read
 //' returns 1.
 //'

@@ -2,36 +2,44 @@
 % Please edit documentation in R/spliceSites.R
 \name{summarizeSnvEffects}
 \alias{summarizeSnvEffects}
-\title{Summarise how called SNVs change splice-site strength}
+\title{Summarize how called SNVs change splice-site strength}
 \usage{
 summarizeSnvEffects(calls, sites, genome)
 }
 \arguments{
-\item{calls}{A \code{CollapsedVCF} or a VCF path}
+\item{calls}{object of class \code{CollapsedVCF}, or a character string
+giving the path of a VCF file.}
 
-\item{sites}{Splice-site ranges, or a list with \code{fiveSSs} and
-\code{threeSSs}}
+\item{sites}{list with \code{fiveSSs} and \code{threeSSs}, or one object
+of class \code{GRanges}. A single \code{GRanges} must be all width 9
+or all width 23.}
 
-\item{genome}{A BSgenome, a DNAStringSet, or a BSgenome package name}
+\item{genome}{object of class \code{BSgenome} or \code{DNAStringSet}, or
+a character string giving the name of a BSgenome package.}
 }
 \value{
-A \code{GRanges} with \code{score_ref}, \code{score_alt} and
-\code{delta}. An empty range is returned when nothing overlaps
+object of class \code{GRanges}. An empty range is returned when
+nothing overlaps. Metadata columns:
+\describe{
+\item{site_type}{\code{donor} or \code{acceptor}.}
+\item{score_ref}{MaxEntScan score of the reference sequence.}
+\item{score_alt}{MaxEntScan score after the substitution.}
+\item{delta}{\code{score_alt} minus \code{score_ref}.}
+}
 }
 \description{
-Overlap called SNVs with donor and acceptor sites and report the
-MaxEntScan score before and after the substitution.
+Summarize the MaxEntScan score of each overlapping splice site before
+and after the called substitution.
 }
 \details{
-\code{sites} is the list returned by \code{extractSpliceSitesFromGtf} or
-\code{extractSpliceSitesFromJunctions}, or one \code{GRanges} of sites that
-already have the MaxEnt width (9 for a donor, 23 for an acceptor).
-A single \code{GRanges} is treated as a donor when every range has width
-9 and as an acceptor when every range has width 23.
-\code{calls} is a \code{CollapsedVCF} or the path of a VCF file.
-\code{genome} is a BSgenome, a DNAStringSet, or the name of a BSgenome
-package. The human package name is only the default elsewhere.
-The numeric score is calculated by \code{VarCon::calculateMaxEntScanScore}.
+\code{sites} is the list returned by
+\code{\link{extractSpliceSitesFromGtf}} or
+\code{\link{extractSpliceSitesFromJunctions}}, or one \code{GRanges} of
+sites that already have the MaxEnt width (9 for a donor, 23 for an
+acceptor). A single \code{GRanges} is treated as a donor when every
+range has width 9 and as an acceptor when every range has width 23.
+The numeric score is calculated by
+\code{VarCon::calculateMaxEntScanScore}.
 }
 \examples{
 if (requireNamespace("VarCon", quietly = TRUE)) {
@@ -49,4 +57,13 @@ if (requireNamespace("VarCon", quietly = TRUE)) {
     )), score = "entropy", phred = FALSE)
     summarizeSnvEffects(vcf, sites, genome)
 }
+}
+\references{
+Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+motifs with applications to RNA splicing signals. Journal of
+Computational Biology 11, 377-394.
+}
+\seealso{
+\code{\link{applySnvsToSpliceSites}}, \code{\link{scoreSpliceSites}},
+\code{\link{callSnvs}}
 }

@@ -7,19 +7,30 @@
 scoreSpliceSites(sequences, siteType, alt = NULL)
 }
 \arguments{
-\item{sequences}{A \code{DNAStringSet}, or the path of a FASTA file.
-Names may be missing. \code{extractSpliceSiteSequences} returns a
-suitable object}
+\item{sequences}{object of class \code{DNAStringSet}, or a character
+string giving the path of a FASTA file. Names may be missing.
+\code{\link{extractSpliceSiteSequences}} returns a suitable object.
+Valid formats are \code{"fa"} and \code{"fasta"}.}
 
-\item{siteType}{\code{5} for a donor or \code{3} for an acceptor}
+\item{siteType}{integer giving the splice-site type. \code{5} scores a
+donor. \code{3} scores an acceptor.}
 
-\item{alt}{Optional alternate sequences, one for each reference
-sequence. \code{NULL}, the default, scores only \code{sequences}}
+\item{alt}{object of class \code{DNAStringSet}, or a character string
+giving the path of a FASTA file, with one alternate sequence for
+each reference sequence. Default value is \code{NULL}, which scores
+only \code{sequences}.}
 }
 \value{
-A data.frame with \code{ss_id}, \code{ss_seq} and
-\code{max.ent_score}. When \code{alt} is supplied, the columns
-\code{score_alt} and \code{delta} are added
+data.frame object with columns:
+\describe{
+\item{ss_id}{sequence identifier.}
+\item{ss_seq}{splice-site sequence.}
+\item{max.ent_score}{MaxEntScan score of \code{ss_seq}.}
+\item{score_alt}{MaxEntScan score of the alternate sequence. Present
+when \code{alt} is supplied.}
+\item{delta}{\code{score_alt} minus \code{max.ent_score}. Present
+when \code{alt} is supplied.}
+}
 }
 \description{
 Score donor or acceptor sequences with the MaxEntScan model in VarCon.
@@ -27,7 +38,7 @@ Score donor or acceptor sequences with the MaxEntScan model in VarCon.
 \details{
 A donor sequence (\code{siteType = 5}) is 9 nucleotides.
 An acceptor sequence (\code{siteType = 3}) is 23 nucleotides.
-Only A, C, G and T are accepted.
+Letters A, C, G and T are accepted.
 \code{alt} is scored with the same model. \code{delta} is
 \code{score_alt} minus \code{max.ent_score}.
 Duplicate rows are dropped.
@@ -38,4 +49,14 @@ if (requireNamespace("VarCon", quietly = TRUE)) {
     donor <- Biostrings::DNAStringSet(c(donor = "CAGGTAAGT"))
     scoreSpliceSites(sequences = donor, siteType = 5)
 }
+}
+\references{
+Yeo G., Burge C. B. (2004). Maximum entropy modeling of short sequence
+motifs with applications to RNA splicing signals. Journal of
+Computational Biology 11, 377-394.
+}
+\seealso{
+\code{\link{extractSpliceSiteSequences}},
+\code{\link{applySnvsToSpliceSites}},
+\code{\link{summarizeSnvEffects}}
 }

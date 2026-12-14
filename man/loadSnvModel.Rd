@@ -7,11 +7,13 @@
 loadSnvModel(file)
 }
 \arguments{
-\item{file}{File path of an RDS file. A length-one \code{SNPModel} is
-returned unchanged}
+\item{file}{character string giving the path of an RDS file, or an
+object of class \code{SNPModel} or \code{SNPTrainResult}. An
+\code{SNPModel} is returned unchanged. A \code{SNPTrainResult} must
+contain one caller.}
 }
 \value{
-An \code{SNPModel}
+object of class \code{SNPModel}.
 }
 \description{
 Load an \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
@@ -20,8 +22,8 @@ Load an \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
 \details{
 The bundled caller is the chromosome 22 logistic regression from
 SNPSimulatoR, fitted on NA12878 pileups.
-\code{callSnvs(criteria = "ml")} loads it when \code{model = "log_reg"}.
-The same file is
+\code{\link{callSnvs}} loads it when \code{criteria = "ml"} and
+\code{model = "log_reg"}. The same file is
 \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
 Pass any other saved caller through this function and then to
 \code{callSnvs(criteria = "ml", model = ...)}.
@@ -33,4 +35,7 @@ model <- loadSnvModel(system.file(
     "extdata", "log_reg.rds", package = "huGSVspliceR"
 ))
 model
+}
+\seealso{
+\code{\link{callSnvs}}
 }

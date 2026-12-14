@@ -7,32 +7,45 @@
 extractSpliceSitesFromJunctions(junctions, minReads = 5)
 }
 \arguments{
-\item{junctions}{A data.frame or the path of a tab-delimited file.
-Columns are \code{eej_id}, \code{gene_id}, \code{seqnames},
-\code{start}, \code{end} and \code{strand}. Further columns are
-sample counts of reads that span the junction}
+\item{junctions}{data.frame, or a character string giving the path of a
+tab-delimited TXT file. This file should include six mandatory
+fields: i) \code{eej_id} - junction identifier; ii) \code{gene_id} -
+gene identifier; iii) \code{seqnames} - chromosome name;
+iv) \code{start} - last nucleotide of the upstream exon;
+v) \code{end} - first nucleotide of the downstream exon;
+vi) \code{strand} - strand. Further columns are sample counts of
+reads that span the junction. Valid format is \code{"txt"}.}
 
-\item{minReads}{Minimum count in at least one sample column.
-\code{NULL} skips the filter. Default value is 5}
+\item{minReads}{integer giving the minimum count in at least one sample
+column. \code{NULL} skips the filter. Default value is 5.}
 }
 \value{
-A list with \code{fiveSSs} and \code{threeSSs}, each a
-\code{GRanges}
+list with two objects of class \code{GRanges}:
+\describe{
+\item{fiveSSs}{donor splice sites. Each range is 9 bp.}
+\item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
+}
 }
 \description{
-Turn each junction into a donor window and an acceptor window.
+Extract a donor window and an acceptor window from each exon-exon
+junction.
 }
 \details{
 \code{start} is the last nucleotide of the upstream exon.
 \code{end} is the first nucleotide of the downstream exon.
 The donor window is 9 bp and the acceptor window is 23 bp, the widths
-\code{scoreSpliceSites} expects. The window is placed on the exon
+\code{\link{scoreSpliceSites}} expects. The window is placed on the exon
 boundary and flipped for the minus strand.
 Columns after \code{strand} are sample counts. A junction is kept when
 at least one sample reaches \code{minReads}. A table with no count
-columns is not filtered.
+columns is left unfiltered.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromJunctions(junctions = file.path(ex, "test_eejs.txt"))
+}
+\seealso{
+\code{\link{extractSpliceSitesFromGtf}},
+\code{\link{extractSpliceSiteSequences}},
+\code{\link{scoreSpliceSites}}
 }

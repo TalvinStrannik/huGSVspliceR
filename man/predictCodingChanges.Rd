@@ -13,39 +13,67 @@ predictCodingChanges(
 )
 }
 \arguments{
-\item{vcfFile}{A \code{VCF} object or the path of a VCF file}
+\item{vcfFile}{object of class \code{VCF}, or a character string giving
+the path of a VCF file.}
 
-\item{proteins}{A data.frame or the path of a tab-delimited table.
-The first column is the transcript identifier used for the join.
-Columns 3 to 6 are the protein identifier, the PDB identifier and
-the two UniProt identifiers}
+\item{proteins}{data.frame, or a character string giving the path of a
+tab-delimited table. This table should include six fields:
+i) transcript identifier, used for the join;
+ii) gene identifier;
+iii) protein identifier;
+iv) PDB identifier;
+v) UniProt Swiss-Prot identifier;
+vi) UniProt TrEMBL identifier.}
 
-\item{OrgDb}{Name of an OrgDb package. Default value is
-\code{org.Hs.eg.db}}
+\item{OrgDb}{character string giving the name of an OrgDb package.
+Default value is \code{"org.Hs.eg.db"}.}
 
-\item{TxDb}{Name of a TxDb package. Default value is
-\code{TxDb.Hsapiens.UCSC.hg38.knownGene}}
+\item{TxDb}{character string giving the name of a TxDb package.
+Default value is \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.}
 
-\item{genome}{Name of a BSgenome package. Default value is
-\code{BSgenome.Hsapiens.UCSC.hg38}}
+\item{genome}{character string giving the name of a BSgenome package.
+Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
-A data.frame of nonsynonymous substitutions. Columns include
-the SNV, the reference and alternate codon and amino acid, and the
-gene, transcript and protein identifiers
+data.frame object of nonsynonymous substitutions with columns:
+\describe{
+\item{VARCODON.names}{names attached to the variant codon.}
+\item{REFAA}{reference amino acid.}
+\item{VARAA}{alternate amino acid.}
+\item{snv_id}{variant identifier.}
+\item{seqnames}{chromosome name.}
+\item{start}{start coordinate.}
+\item{end}{end coordinate.}
+\item{width}{width of the variant.}
+\item{strand}{strand.}
+\item{snv_ref}{reference allele.}
+\item{snv_alt}{alternate allele.}
+\item{snv_qual}{QUAL value from the VCF.}
+\item{Ensembl_gene_IDs}{Ensembl gene identifier.}
+\item{Entrez_gene_IDs}{Entrez gene identifier.}
+\item{HUGO_gene_symbols}{HGNC gene symbol.}
+\item{Ensembl_tx_names}{transcript name.}
+\item{SNV_CDS_loc}{position of the variant in the coding sequence.}
+\item{ref_codon}{reference codon.}
+\item{alt_codon}{alternate codon.}
+\item{protein_id}{protein identifier from \code{proteins}.}
+\item{pdb_id}{PDB identifier from \code{proteins}.}
+\item{uniprot.swissprot_id}{UniProt Swiss-Prot identifier.}
+\item{uniprot.trembl_id}{UniProt TrEMBL identifier.}
+}
 }
 \description{
-Annotate nonsynonymous substitutions with gene, transcript and protein
-identifiers.
+Predict nonsynonymous amino-acid changes and attach gene, transcript
+and protein identifiers.
 }
 \details{
 \code{VariantAnnotation::predictCoding} places each SNV on the coding
-sequence. Only rows with consequence \code{nonsynonymous} are kept.
+sequence. Rows with consequence \code{nonsynonymous} are kept.
 Gene symbols and Ensembl gene identifiers come from \code{OrgDb}.
 Transcript names come from \code{TxDb}.
 Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
-\code{proteins} where \code{Ensembl_tx_names} matches the first column.
-The codon columns are not part of that match.
+\code{proteins} where the transcript identifier in column 1 matches
+\code{Ensembl_tx_names}.
 Multi-allelic records are expanded to one row per ALT allele.
 }
 \examples{
@@ -111,4 +139,7 @@ if (ready) {
         proteins = file.path(workDir, "proteins.txt")
     )
 }
+}
+\seealso{
+\code{\link{exportSnvsToVcf}}, \code{\link{filterVariants}}
 }

@@ -7,30 +7,37 @@
 extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 }
 \arguments{
-\item{spliceSites}{A \code{GRanges}, or the path of a tab-delimited file
-with columns \code{seqnames}, \code{start}, \code{end} and
-\code{strand}}
+\item{spliceSites}{object of class \code{GRanges}, or a character string
+giving the path of a tab-delimited file. This file should include
+four mandatory fields: i) \code{seqnames} - chromosome name;
+ii) \code{start} - start coordinate; iii) \code{end} - end
+coordinate; iv) \code{strand} - strand. Extra columns are kept.}
 
-\item{genome}{A BSgenome, a DNAStringSet, or the name of a BSgenome
-package. Default value is \code{BSgenome.Hsapiens.UCSC.hg38}}
+\item{genome}{object of class \code{BSgenome} or \code{DNAStringSet}, or
+a character string giving the name of a BSgenome package.
+Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
-A \code{DNAStringSet} of the splice-site sequences
+object of class \code{DNAStringSet} with the extracted
+splice-site sequences.
 }
 \description{
-Read the reference bases that cover each donor or acceptor range.
+Extract the reference sequence that covers each donor or acceptor range.
 }
 \details{
-\code{spliceSites} is a \code{GRanges} or the path of a tab-delimited
-file. The columns are \code{seqnames}, \code{start}, \code{end} and
-\code{strand}. Extra columns are kept. Pass \code{fiveSSs} or
-\code{threeSSs} from \code{extractSpliceSitesFromJunctions} or
-\code{extractSpliceSitesFromGtf}.
-Sequence names have the form \code{chr:start-end_str+}.
+Pass \code{fiveSSs} or \code{threeSSs} from
+\code{\link{extractSpliceSitesFromJunctions}} or
+\code{\link{extractSpliceSitesFromGtf}}. Sequence names have the form
+\code{chr:start-end_str+}.
 }
 \examples{
 if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
     coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
     extractSpliceSiteSequences(spliceSites = coords)
 }
+}
+\seealso{
+\code{\link{scoreSpliceSites}},
+\code{\link{extractSpliceSitesFromGtf}},
+\code{\link{extractSpliceSitesFromJunctions}}
 }

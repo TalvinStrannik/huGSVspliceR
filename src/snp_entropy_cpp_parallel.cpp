@@ -63,9 +63,9 @@ struct SNPEntropyWorker : public Worker
   }
 };
 
-//' Entropy of the base counts, or its chi-square tail
+//' Calculate the entropy of the base counts, or its chi-square tail
 //'
-//' The entropy is the Shannon entropy of the four base fractions, in
+//' Calculate the Shannon entropy of the four base fractions, in
 //' nats. A site with no reads returns 1. A site whose reads are a
 //' single base has entropy 0. \code{p_value = TRUE} returns the upper
 //' tail of a chi-square with 4 degrees of freedom. The statistic is

@@ -39,9 +39,9 @@
    }
  };
 
-//' Reference-read fraction at each site
+//' Calculate the reference-read fraction at each site
 //'
-//' The fraction is the reference count divided by the sum of A, C, G and
+//' Calculate the reference count divided by the sum of A, C, G and
 //' T. A site with no reads is \code{NA}.
 //'
 //' @param df_d A data.frame with \code{reference}, \code{A}, \code{C},

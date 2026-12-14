@@ -38,9 +38,10 @@
   }
 };
 
-//' Upper tail of a Poisson count of non-reference reads
+//' Calculate the upper tail of a Poisson count of non-reference reads
 //'
-//' The count is Poisson with mean \code{depth * p}. The tail starts at
+//' Calculate the upper tail of a Poisson count with mean
+//' \code{depth * p}. The tail starts at
 //' the observed non-reference count. A site with no non-reference read
 //' returns 1.
 //'

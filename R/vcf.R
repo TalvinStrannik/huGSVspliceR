@@ -1,8 +1,9 @@
 
 
-#' Score columns that store a tail probability
+#' List score columns that store a tail probability
 #'
-#' \code{p_adjust} is the Benjamini-Hochberg column for those tests
+#' List the caller columns stored as tail probabilities. \code{p_adjust}
+#' is the Benjamini-Hochberg column for those tests.
 #'
 #' @return Column names
 #' @keywords internal
@@ -11,11 +12,11 @@
     c(PVALUE_CALLERS, "p_adjust")
 }
 
-#' QUAL value written for one test
+#' Convert one test score to the QUAL value
 #'
-#' P-value columns are stored on the site table as p-values and written as
-#' \code{-10 * log10(p)}. A p-value of 0 is written as 1000.
-#' Counting and machine-learning scores are copied after rounding
+#' Convert p-value columns to \code{-10 * log10(p)}. A p-value of 0 is
+#' written as 1000. Counting and machine-learning scores are copied after
+#' rounding.
 #'
 #' @param scores Numeric or class-label scores
 #' @param test Criterion or column name
@@ -64,7 +65,7 @@
 
 #' Rank chromosomes for VCF coordinate order
 #'
-#' Puts 1-22, X, Y and M ahead of other names, with or without a chr prefix
+#' Rank 1-22, X, Y and M ahead of other names, with or without a chr prefix.
 #'
 #' @param chrom Character vector of chromosome names
 #' @return Integer vector of sort keys
@@ -88,9 +89,10 @@
     rank
 }
 
-#' Caller columns that can be written into QUAL
+#' List caller columns that can be written into QUAL
 #'
-#' \code{p_adjust} and \code{ML_Probability} are not chosen on their own
+#' List the caller columns eligible for QUAL. \code{p_adjust} and
+#' \code{ML_Probability} are omitted from that list.
 #'
 #' @return Column names
 #' @keywords internal
@@ -99,7 +101,7 @@
     c(PVALUE_CALLERS, "counting", "ML_Prediction")
 }
 
-#' Column names visible on a site table
+#' List column names visible on a site table
 #'
 #' @param calls A site table or another object
 #' @return A character vector, or NULL when the object has no columns
@@ -115,9 +117,10 @@
     NULL
 }
 
-#' Score column written by one call to callSnvs
+#' Infer the score column written by one call to callSnvs
 #'
-#' One caller column is used. Several caller columns need \code{score}
+#' Infer the single caller column on the table. Several caller columns
+#' need \code{score}.
 #'
 #' @param calls A site table
 #' @return Column name
@@ -148,10 +151,11 @@
     )
 }
 
-#' Column converted to QUAL
+#' Select the column converted to QUAL
 #'
-#' A class label in \code{ML_Prediction} is not a probability. When both
-#' columns are present, Phred conversion reads \code{ML_Probability}
+#' Select the column written into QUAL. A class label in
+#' \code{ML_Prediction} is a label. When both columns are present, Phred
+#' conversion reads \code{ML_Probability}.
 #'
 #' @param calls A site table
 #' @param score Requested score column
@@ -171,7 +175,10 @@
     if ("ML_Probability" %in% names) "ML_Probability" else score
 }
 
-#' Validate a scored call table
+#' Coerce a scored call table to a validated data.frame
+#'
+#' Coerce the site table to a data.frame and check that the requested
+#' score column is present.
 #'
 #' @param calls A site table
 #' @param score Name of the score column
@@ -186,7 +193,7 @@
     calls
 }
 
-#' Empty VCF body
+#' Build an empty VCF body
 #'
 #' @return A zero-row data.frame with the VCF columns
 #' @keywords internal
@@ -207,7 +214,8 @@
 
 #' Collapse allele rows into one VCF record per site
 #'
-#' One VCF row for every non-reference base that was seen
+#' Collapse counts so that each non-reference base that was seen becomes
+#' one VCF row.
 #'
 #' @param calls A frequency table with a score column and \code{DP}
 #' @param score Score column name
@@ -245,7 +253,7 @@
     ), by = position]
 }
 
-#' QUAL, FILTER and INFO columns of a VCF table
+#' Finish the QUAL, FILTER and INFO columns of a VCF table
 #'
 #' @param collapsed Collapsed alternate-allele rows
 #' @param phred If TRUE, convert the score to a Phred quality
@@ -296,7 +304,7 @@
     out
 }
 
-#' Build the eight VCF columns from a scored frequency table
+#' Prepare the eight VCF columns from a scored frequency table
 #'
 #' @param calls A frequency table
 #' @param score Score column name
@@ -329,7 +337,7 @@
     file
 }
 
-#' Header for the depth and allele-support fields
+#' Build the header for the depth and allele-support fields
 #'
 #' @return A VCFHeader
 #' @keywords internal
@@ -356,7 +364,7 @@
     header
 }
 
-#' CollapsedVCF from the eight text columns
+#' Coerce the eight text columns into a CollapsedVCF
 #'
 #' @param table Data.frame from \code{.prepareVcfTable}
 #' @return A CollapsedVCF
@@ -396,46 +404,56 @@
     vcf
 }
 
-#' Convert scored sites to a VCF object
+#' Export scored sites to a VCF object
 #'
-#' Convert sites that carry an alternative allele into a
-#' \code{CollapsedVCF} object.
+#' Export sites that carry an alternative allele to a \code{CollapsedVCF}
+#' object.
 #'
 #' @details
 #' Each site with at least one non-reference read becomes one record.
 #' A p-value column, one of \code{binomial}, \code{poisson}, \code{fisher},
 #' \code{entropy} and \code{p_adjust}, is written as
 #' \eqn{-10 \log_{10}(p)}. A p-value of 0 is written as 1000.
-#' \code{callSnvs()} uses that same encoding when \code{file} is set.
+#' \code{\link{callSnvs}} uses that same encoding when \code{file} is set.
 #' \code{phred = TRUE} is for a probability from 0 to 1, such as
 #' \code{ML_Probability}. It writes \eqn{-10 \log_{10}(1 - p)}. A score of
 #' 1, and any score whose complement is below \code{1e-10}, is written as
 #' 100. \code{phred = FALSE} copies a probability or a class label and
 #' rounds a numeric value to four digits.
 #' \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
-#' alternative reads are skipped, because a VCF record needs an ALT allele.
-#'
-#' \code{file = NULL} returns the object and does not write a file.
+#' alternative reads are omitted, because a VCF record needs an ALT allele.
 #' A path is used as given, and \code{.vcf} is added when it is missing.
-#'
 #' When \code{phred} is \code{TRUE} and \code{score} is \code{ML_Prediction},
 #' an \code{ML_Probability} column is the value converted to \code{QUAL}.
-#' A table that only has \code{ML_Prediction} is converted from that column.
+#' A table that only has \code{ML_Prediction} is exported from that column.
 #'
-#' @param calls A site table from \code{callSnvs()} or \code{makeSiteTable()}.
-#'     The score is a column of the row data
-#' @param file VCF path. \code{NULL}, the default, does not write a file
-#' @param score Name of the column copied into \code{QUAL}. \code{NULL},
-#'     the default, uses the one caller column on the table:
-#'     \code{binomial}, \code{poisson}, \code{fisher}, \code{entropy},
-#'     \code{counting} or \code{ML_Prediction}. With \code{phred = TRUE}
-#'     and \code{score = "ML_Prediction"}, \code{ML_Probability} is used
-#'     when that column is present
-#' @param phred If \code{TRUE}, the default, convert a probability to a
-#'     Phred quality \eqn{-10 \log_{10}(1 - p)}. P-value columns are always
-#'     written as \eqn{-10 \log_{10}(p)}. If \code{FALSE}, copy a
-#'     probability or a class label as it is
-#' @return A \code{CollapsedVCF} object
+#' @param calls object of class \code{RangedSummarizedExperiment} from
+#'     \code{\link{callSnvs}} or \code{\link{makeSiteTable}}. The score is
+#'     a column of the row data.
+#' @param file character string giving the path of a VCF file to write.
+#'     Default value is \code{NULL}, which returns the object and skips
+#'     the file.
+#' @param score character string giving the name of the column copied into
+#'     \code{QUAL}. Default value is \code{NULL}, which uses the one caller
+#'     column on the table: \code{binomial}, \code{poisson}, \code{fisher},
+#'     \code{entropy}, \code{counting} or \code{ML_Prediction}. With
+#'     \code{phred = TRUE} and \code{score = "ML_Prediction"},
+#'     \code{ML_Probability} is used when that column is present.
+#' @param phred logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
+#'     a probability to a Phred quality \eqn{-10 \log_{10}(1 - p)}.
+#'     P-value columns are always written as \eqn{-10 \log_{10}(p)}.
+#'     If \code{FALSE}, copy a probability or a class label as it is.
+#'     Default value is \code{TRUE}.
+#' @return object of class \code{CollapsedVCF}. Fixed fields are
+#'     \code{REF}, \code{ALT}, \code{QUAL} and \code{FILTER}. INFO fields:
+#' \describe{
+#'     \item{DP}{total depth, the sum of A, C, G and T.}
+#'     \item{MMsum}{sum of non-reference base counts.}
+#'     \item{MM}{per-allele non-reference counts.}
+#' }
+#' @seealso
+#' \code{\link{callSnvs}}, \code{\link{filterVariants}},
+#' \code{\link{benchmarkVariants}}
 #' @examples
 #' calls <- data.frame(
 #'     position = c("chr1:100", "chr1:200"),

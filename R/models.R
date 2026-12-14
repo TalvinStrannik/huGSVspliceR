@@ -6,17 +6,21 @@
 #' @details
 #' The bundled caller is the chromosome 22 logistic regression from
 #' SNPSimulatoR, fitted on NA12878 pileups.
-#' \code{callSnvs(criteria = "ml")} loads it when \code{model = "log_reg"}.
-#' The same file is
+#' \code{\link{callSnvs}} loads it when \code{criteria = "ml"} and
+#' \code{model = "log_reg"}. The same file is
 #' \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
 #' Pass any other saved caller through this function and then to
 #' \code{callSnvs(criteria = "ml", model = ...)}.
 #' SVM, random forest, xgboost and nnet callers need the matching package
 #' at prediction time. Those packages are listed in Suggests.
 #'
-#' @param file File path of an RDS file. A length-one \code{SNPModel} is
-#'     returned unchanged
-#' @return An \code{SNPModel}
+#' @param file character string giving the path of an RDS file, or an
+#'     object of class \code{SNPModel} or \code{SNPTrainResult}. An
+#'     \code{SNPModel} is returned unchanged. A \code{SNPTrainResult} must
+#'     contain one caller.
+#' @return object of class \code{SNPModel}.
+#' @seealso
+#' \code{\link{callSnvs}}
 #' @examples
 #' model <- loadSnvModel(system.file(
 #'     "extdata", "log_reg.rds", package = "huGSVspliceR"
@@ -40,7 +44,7 @@ loadSnvModel <- function(file) {
     .validateSnpModel(model)
 }
 
-#' Keep one caller from a training result
+#' Return one caller from a training result
 #'
 #' @param model An \code{SNPTrainResult}
 #' @return An \code{SNPModel}
@@ -57,7 +61,7 @@ loadSnvModel <- function(file) {
     .validateSnpModel(callers[[1L]])
 }
 
-#' Check the fields callSnvs() reads from an SNPModel
+#' Validate the fields callSnvs() reads from an SNPModel
 #'
 #' @param model Object loaded from RDS
 #' @return The same object when it is usable
@@ -101,7 +105,7 @@ loadSnvModel <- function(file) {
     loadSnvModel(model)
 }
 
-#' Probability of the positive class
+#' Return the probability of the positive class
 #'
 #' @param prob A vector, matrix or data.frame of class probabilities
 #' @return A numeric vector
@@ -123,6 +127,8 @@ loadSnvModel <- function(file) {
 
 #' Scale features with the moments stored in an SVM caller
 #'
+#' Scale features by the center and spread stored in the SVM caller.
+#'
 #' @param x Feature data.frame
 #' @param center Training column means
 #' @param spread Training column standard deviations
@@ -133,7 +139,7 @@ loadSnvModel <- function(file) {
     scale(x, center = center, scale = spread)
 }
 
-#' Decision value that favors the SNP class
+#' Score the decision value that favors the SNP class
 #'
 #' @param model A fitted LiblineaR model
 #' @param scaled Scaled feature matrix
@@ -152,6 +158,8 @@ loadSnvModel <- function(file) {
 
 #' Require a Suggests package before scoring that caller
 #'
+#' Require the package that implements the saved caller.
+#'
 #' @param package Package name
 #' @param model Model name shown in the error
 #' @return Invisible NULL
@@ -167,7 +175,7 @@ loadSnvModel <- function(file) {
     invisible(NULL)
 }
 
-#' SNP probability from one SNPModel
+#' Predict the SNP probability from one SNPModel
 #'
 #' @param model An \code{SNPModel}
 #' @param features Data.frame with the stored feature columns
@@ -210,7 +218,9 @@ loadSnvModel <- function(file) {
     stop("Unsupported SNPModel type: ", kind)
 }
 
-#' Score a site table with an SNPModel
+#' Call sites with an SNPModel
+#'
+#' Call each site and store \code{ML_Probability} and \code{ML_Prediction}.
 #'
 #' @param sites A one-sample site table
 #' @param model An \code{SNPModel}

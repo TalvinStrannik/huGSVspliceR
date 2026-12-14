@@ -2,55 +2,62 @@
 % Please edit documentation in R/vcf.R
 \name{exportSnvsToVcf}
 \alias{exportSnvsToVcf}
-\title{Convert scored sites to a VCF object}
+\title{Export scored sites to a VCF object}
 \usage{
 exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 }
 \arguments{
-\item{calls}{A site table from \code{callSnvs()} or \code{makeSiteTable()}.
-The score is a column of the row data}
+\item{calls}{object of class \code{RangedSummarizedExperiment} from
+\code{\link{callSnvs}} or \code{\link{makeSiteTable}}. The score is
+a column of the row data.}
 
-\item{file}{VCF path. \code{NULL}, the default, does not write a file}
+\item{file}{character string giving the path of a VCF file to write.
+Default value is \code{NULL}, which returns the object and skips
+the file.}
 
-\item{score}{Name of the column copied into \code{QUAL}. \code{NULL},
-the default, uses the one caller column on the table:
-\code{binomial}, \code{poisson}, \code{fisher}, \code{entropy},
-\code{counting} or \code{ML_Prediction}. With \code{phred = TRUE}
-and \code{score = "ML_Prediction"}, \code{ML_Probability} is used
-when that column is present}
+\item{score}{character string giving the name of the column copied into
+\code{QUAL}. Default value is \code{NULL}, which uses the one caller
+column on the table: \code{binomial}, \code{poisson}, \code{fisher},
+\code{entropy}, \code{counting} or \code{ML_Prediction}. With
+\code{phred = TRUE} and \code{score = "ML_Prediction"},
+\code{ML_Probability} is used when that column is present.}
 
-\item{phred}{If \code{TRUE}, the default, convert a probability to a
-Phred quality \eqn{-10 \log_{10}(1 - p)}. P-value columns are always
-written as \eqn{-10 \log_{10}(p)}. If \code{FALSE}, copy a
-probability or a class label as it is}
+\item{phred}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
+a probability to a Phred quality \eqn{-10 \log_{10}(1 - p)}.
+P-value columns are always written as \eqn{-10 \log_{10}(p)}.
+If \code{FALSE}, copy a probability or a class label as it is.
+Default value is \code{TRUE}.}
 }
 \value{
-A \code{CollapsedVCF} object
+object of class \code{CollapsedVCF}. Fixed fields are
+\code{REF}, \code{ALT}, \code{QUAL} and \code{FILTER}. INFO fields:
+\describe{
+\item{DP}{total depth, the sum of A, C, G and T.}
+\item{MMsum}{sum of non-reference base counts.}
+\item{MM}{per-allele non-reference counts.}
+}
 }
 \description{
-Convert sites that carry an alternative allele into a
-\code{CollapsedVCF} object.
+Export sites that carry an alternative allele to a \code{CollapsedVCF}
+object.
 }
 \details{
 Each site with at least one non-reference read becomes one record.
 A p-value column, one of \code{binomial}, \code{poisson}, \code{fisher},
 \code{entropy} and \code{p_adjust}, is written as
 \eqn{-10 \log_{10}(p)}. A p-value of 0 is written as 1000.
-\code{callSnvs()} uses that same encoding when \code{file} is set.
+\code{\link{callSnvs}} uses that same encoding when \code{file} is set.
 \code{phred = TRUE} is for a probability from 0 to 1, such as
 \code{ML_Probability}. It writes \eqn{-10 \log_{10}(1 - p)}. A score of
 1, and any score whose complement is below \code{1e-10}, is written as
 100. \code{phred = FALSE} copies a probability or a class label and
 rounds a numeric value to four digits.
 \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
-alternative reads are skipped, because a VCF record needs an ALT allele.
-
-\code{file = NULL} returns the object and does not write a file.
+alternative reads are omitted, because a VCF record needs an ALT allele.
 A path is used as given, and \code{.vcf} is added when it is missing.
-
 When \code{phred} is \code{TRUE} and \code{score} is \code{ML_Prediction},
 an \code{ML_Probability} column is the value converted to \code{QUAL}.
-A table that only has \code{ML_Prediction} is converted from that column.
+A table that only has \code{ML_Prediction} is exported from that column.
 }
 \examples{
 calls <- data.frame(
@@ -67,4 +74,8 @@ exportSnvsToVcf(
     makeSiteTable(calls),
     file = file.path(tempdir(), "example.vcf")
 )
+}
+\seealso{
+\code{\link{callSnvs}}, \code{\link{filterVariants}},
+\code{\link{benchmarkVariants}}
 }

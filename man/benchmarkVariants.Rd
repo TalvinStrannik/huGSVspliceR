@@ -2,7 +2,7 @@
 % Please edit documentation in R/variants.R
 \name{benchmarkVariants}
 \alias{benchmarkVariants}
-\title{Compare called variants with a truth set}
+\title{Benchmark called variants against a truth set}
 \usage{
 benchmarkVariants(
   refVcf,
@@ -13,31 +13,54 @@ benchmarkVariants(
 )
 }
 \arguments{
-\item{refVcf}{A \code{VCF} object or the path of the truth VCF}
+\item{refVcf}{object of class \code{VCF}, or a character string giving
+the path of the truth VCF.}
 
-\item{queryVcf}{A \code{VCF} object or the path of the called VCF}
+\item{queryVcf}{object of class \code{VCF}, or a character string giving
+the path of the called VCF.}
 
-\item{featureTable}{If \code{TRUE}, attach a per-variant table as the
-\code{featureTable} attribute. Default value is \code{FALSE}}
+\item{featureTable}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+attach a per-variant table as the \code{featureTable} attribute.
+Default value is \code{FALSE}.}
 
-\item{nPositions}{Number of positions at which a variant could have been
-called. \code{NULL}, the default, leaves \code{TN} and \code{MCC}
-as \code{NA}}
+\item{nPositions}{integer giving the number of positions at which a
+variant could have been called. Default value is \code{NULL}, which
+leaves \code{TN} and \code{MCC} as \code{NA}.}
 
-\item{file}{CSV path for the per-variant table. \code{NULL}, the default,
-does not write that table. A path also builds the table when
-\code{featureTable} is \code{FALSE}}
+\item{file}{character string giving the path of a CSV file for the
+per-variant table. Default value is \code{NULL}, which skips that
+file. A path also builds the table when \code{featureTable} is
+\code{FALSE}.}
 }
 \value{
-A data.frame with rows \code{SNVs}, \code{INDELs} and \code{ALL}.
-Columns are \code{TP}, \code{FP}, \code{FN}, \code{TN},
-\code{Precision}, \code{Recall}, \code{F1} and \code{MCC}.
-The per-variant table is the \code{featureTable} attribute when it
-is built
+data.frame object with rows \code{SNVs}, \code{INDELs} and
+\code{ALL}, and with columns:
+\describe{
+\item{TP}{true positives.}
+\item{FP}{false positives.}
+\item{FN}{false negatives.}
+\item{TN}{true negatives. \code{NA} when \code{nPositions} is
+\code{NULL}.}
+\item{Precision}{\code{TP / (TP + FP)}.}
+\item{Recall}{\code{TP / (TP + FN)}.}
+\item{F1}{harmonic mean of precision and recall.}
+\item{MCC}{Matthews correlation coefficient. \code{NA} when
+\code{nPositions} is \code{NULL}.}
+}
+The \code{featureTable} attribute, when built, is a data.frame with
+columns:
+\describe{
+\item{CHROM}{chromosome name.}
+\item{POS}{position.}
+\item{REF}{called reference allele.}
+\item{REF.truth}{truth reference allele.}
+\item{ALT}{alternate allele.}
+\item{type}{\code{SNP} or \code{INDEL}.}
+\item{tag}{\code{TP}, \code{FP} or \code{FN}.}
+}
 }
 \description{
-Count true positives, false positives and false negatives by chromosome,
-position and allele.
+Benchmark called variants by chromosome, position and allele.
 }
 \details{
 Records are split into SNV and indel classes by the length of REF and
@@ -45,10 +68,11 @@ ALT. Metrics are reported for each class and for all records together.
 Precision is \code{TP / (TP + FP)}. Recall is \code{TP / (TP + FN)}.
 F1 is their harmonic mean.
 Precision and F1 are \code{NA} when the query has no variants of that
-class. Recall is 0 in that case when the truth set is not empty.
-MCC needs \code{nPositions}, the number of positions that could have
+class. Recall is 0 when the query is empty and the truth set is not.
+MCC uses \code{nPositions}, the number of positions that could have
 been called. True negatives are \code{nPositions - TP - FP - FN}.
-Without \code{nPositions}, \code{TN} and \code{MCC} are \code{NA}.
+With the default \code{nPositions = NULL}, \code{TN} and \code{MCC} are
+\code{NA}.
 }
 \examples{
 ex <- system.file("extdata", package = "huGSVspliceR")
@@ -67,4 +91,7 @@ benchmarkVariants(
     refVcf = file.path(workDir, "ref.vcf"),
     queryVcf = file.path(workDir, "query.vcf")
 )
+}
+\seealso{
+\code{\link{filterVariants}}, \code{\link{exportSnvsToVcf}}
 }
