@@ -22,12 +22,12 @@ filterVariants(
 
 - vcfFile:
 
-  object of class `VCF`, or a character string giving the path of a VCF
+  object of class `VCF`, or a character string giving the path to a VCF
   file.
 
 - regions:
 
-  object of class `GRanges`, or a character string giving the path of a
+  object of class `GRanges`, or a character string giving the path to a
   tab-delimited file. This file should include three mandatory
   fields: i) `seqnames` - chromosome name; ii) `start` - start
   coordinate; iii) `end` - end coordinate. Default value is `NULL`,
@@ -60,12 +60,13 @@ filterVariants(
 
 - index:
 
-  logical `TRUE` or `FALSE`. If `TRUE`, bgzip the file and write a tabix
-  index. Used only when `file` is not `NULL`. Default value is `FALSE`.
+  a logical value, `TRUE` or `FALSE`. If `TRUE`, bgzip the file and
+  write a tabix index. Used only when `file` is not `NULL`. Default
+  value is `FALSE`.
 
 - file:
 
-  character string giving the path of a VCF file to write. Default value
+  character string giving the path to a VCF file to write. Default value
   is `NULL`, which returns the object and skips the file.
 
 ## Value

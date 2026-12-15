@@ -57,11 +57,11 @@ and protein identifiers.</p>
 
 <dl><dt id="arg-vcffile">vcfFile<a class="anchor" aria-label="anchor" href="#arg-vcffile"></a></dt>
 <dd><p>object of class <code>VCF</code>, or a character string giving
-the path of a VCF file.</p></dd>
+the path to a VCF file.</p></dd>
 
 
 <dt id="arg-proteins">proteins<a class="anchor" aria-label="anchor" href="#arg-proteins"></a></dt>
-<dd><p>data.frame, or a character string giving the path of a
+<dd><p>data.frame, or a character string giving the path to a
 tab-delimited table. This table should include six fields:
 i) transcript identifier, used for the join;
 ii) gene identifier;
@@ -72,17 +72,21 @@ vi) UniProt TrEMBL identifier.</p></dd>
 
 
 <dt id="arg-orgdb">OrgDb<a class="anchor" aria-label="anchor" href="#arg-orgdb"></a></dt>
-<dd><p>character string giving the name of an OrgDb package.
-Default value is <code>"org.Hs.eg.db"</code>.</p></dd>
+<dd><p>object of class <code>OrgDb</code>, the name of an OrgDb
+package, or a data.frame with columns <code>gene_id</code>,
+<code>ensembl</code> and <code>symbol</code>. Default value is
+<code>"org.Hs.eg.db"</code>.</p></dd>
 
 
 <dt id="arg-txdb">TxDb<a class="anchor" aria-label="anchor" href="#arg-txdb"></a></dt>
-<dd><p>character string giving the name of a TxDb package.
-Default value is <code>"TxDb.Hsapiens.UCSC.hg38.knownGene"</code>.</p></dd>
+<dd><p>object of class <code>TxDb</code>, or a character string giving
+the name of a TxDb package. Default value is
+<code>"TxDb.Hsapiens.UCSC.hg38.knownGene"</code>.</p></dd>
 
 
 <dt id="arg-genome">genome<a class="anchor" aria-label="anchor" href="#arg-genome"></a></dt>
-<dd><p>character string giving the name of a BSgenome package.
+<dd><p>object of class <code>BSgenome</code> or <code>DNAStringSet</code>, or
+a character string giving the name of a BSgenome package.
 Default value is <code>"BSgenome.Hsapiens.UCSC.hg38"</code>.</p></dd>
 
 </dl></div>
@@ -168,7 +172,12 @@ Transcript names come from <code>TxDb</code>.
 Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
 <code>proteins</code> where the transcript identifier in column 1 matches
 <code>Ensembl_tx_names</code>.
-Multi-allelic records are expanded to one row per ALT allele.</p>
+Multi-allelic records are expanded to one row per ALT allele.
+<code>OrgDb</code>, <code>TxDb</code> and <code>genome</code> take the annotation object
+or the name of the package that provides it. <code>genome</code> also takes
+a <code>DNAStringSet</code> named by chromosome. <code>OrgDb</code> also takes a
+data.frame with columns <code>gene_id</code>, <code>ensembl</code> and
+<code>symbol</code>. <code>gene_id</code> is matched to the gene id on <code>TxDb</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -177,72 +186,64 @@ Multi-allelic records are expanded to one row per ALT allele.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">ready</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>        <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span>,</span></span>
-<span class="r-in"><span>        <span class="st">"org.Hs.eg.db"</span>,</span></span>
-<span class="r-in"><span>        <span class="st">"TxDb.Hsapiens.UCSC.hg38.knownGene"</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span>,</span></span>
-<span class="r-in"><span>    <span class="va">requireNamespace</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    quietly <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="va">ready</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">txdb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getExportedValue</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>        <span class="st">"TxDb.Hsapiens.UCSC.hg38.knownGene"</span>,</span></span>
-<span class="r-in"><span>        <span class="st">"TxDb.Hsapiens.UCSC.hg38.knownGene"</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"txdbmaker"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="va">seq</span> <span class="op">&lt;-</span> <span class="st">"ATGCCCAAAGGGAAAAAAAAA"</span></span></span>
+<span class="r-in"><span>    <span class="va">genome</span> <span class="op">&lt;-</span> <span class="fu">Biostrings</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/XStringSet-class.html" class="external-link">DNAStringSet</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="va">seq</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">txdb</span> <span class="op">&lt;-</span> <span class="fu">txdbmaker</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/txdbmaker/man/makeTxDb.html" class="external-link">makeTxDb</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>        transcripts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>            tx_id <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            tx_name <span class="op">=</span> <span class="st">"TX1"</span>,</span></span>
+<span class="r-in"><span>            tx_chrom <span class="op">=</span> <span class="st">"chr1"</span>,</span></span>
+<span class="r-in"><span>            tx_strand <span class="op">=</span> <span class="st">"+"</span>,</span></span>
+<span class="r-in"><span>            tx_start <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            tx_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            gene_id <span class="op">=</span> <span class="st">"GENE1"</span></span></span>
+<span class="r-in"><span>        <span class="op">)</span>,</span></span>
+<span class="r-in"><span>        splicings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>            tx_id <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            exon_rank <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            exon_start <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            exon_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            cds_start <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>            cds_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span></span></span>
+<span class="r-in"><span>        <span class="op">)</span>,</span></span>
+<span class="r-in"><span>        chrominfo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>            chrom <span class="op">=</span> <span class="st">"chr1"</span>,</span></span>
+<span class="r-in"><span>            length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            is_circular <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
+<span class="r-in"><span>            genome <span class="op">=</span> <span class="st">"toy"</span></span></span>
+<span class="r-in"><span>        <span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">genome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getExportedValue</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>        <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span>,</span></span>
-<span class="r-in"><span>        <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">cds</span> <span class="op">&lt;-</span> <span class="fu">GenomicFeatures</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicFeatures/man/transcriptsBy.html" class="external-link">cdsBy</a></span><span class="op">(</span><span class="va">txdb</span>, by <span class="op">=</span> <span class="st">"tx"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">cds</span>, <span class="kw">function</span><span class="op">(</span><span class="va">gr</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">BiocGenerics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/strand.html" class="external-link">strand</a></span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="st">"+"</span> <span class="op">&amp;&amp;</span></span></span>
-<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">IRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/start.html" class="external-link">width</a></span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">3</span></span></span>
-<span class="r-in"><span>    <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">gr</span> <span class="op">&lt;-</span> <span class="va">cds</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">ok</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-in"><span>    <span class="va">pos</span> <span class="op">&lt;-</span> <span class="fu">BiocGenerics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">start</a></span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>
-<span class="r-in"><span>    <span class="va">chr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu">seqnames</span><span class="op">(</span><span class="va">gr</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">chrLen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">Seqinfo</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Seqinfo/man/seqinfo.html" class="external-link">seqlengths</a></span><span class="op">(</span><span class="va">genome</span><span class="op">)</span><span class="op">[</span><span class="va">chr</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu">BSgenome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/getSeq.html" class="external-link">getSeq</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>        <span class="va">genome</span>,</span></span>
-<span class="r-in"><span>        <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span><span class="va">chr</span>, <span class="fu">IRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/IRanges/man/IRanges-constructor.html" class="external-link">IRanges</a></span><span class="op">(</span><span class="va">pos</span>, <span class="va">pos</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">alt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"C"</span>, <span class="st">"G"</span>, <span class="st">"T"</span><span class="op">)</span>, <span class="va">ref</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">workDir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">workDir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"coding-"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">workDir</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>            <span class="st">"##fileformat=VCFv4.2"</span>,</span></span>
-<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"##contig=&lt;ID=%s,length=%s&gt;"</span>, <span class="va">chr</span>, <span class="va">chrLen</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"##contig=&lt;ID=chr1,length=%s&gt;"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>            <span class="st">"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"</span>,</span></span>
-<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">chr</span>, <span class="va">pos</span>, <span class="st">"."</span>, <span class="va">ref</span>, <span class="va">alt</span>, <span class="st">"10"</span>, <span class="st">"PASS"</span>, <span class="st">"."</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"chr1"</span>, <span class="fl">4L</span>, <span class="st">"."</span>, <span class="st">"C"</span>, <span class="st">"A"</span>, <span class="st">"10"</span>, <span class="st">"PASS"</span>, <span class="st">"."</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>        <span class="op">)</span>,</span></span>
 <span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"coding.vcf"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>        <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>            transcript_id <span class="op">=</span> <span class="st">"TX"</span>,</span></span>
-<span class="r-in"><span>            gene_id <span class="op">=</span> <span class="st">"GENE"</span>,</span></span>
-<span class="r-in"><span>            protein_id <span class="op">=</span> <span class="st">"PROT"</span>,</span></span>
-<span class="r-in"><span>            pdb_id <span class="op">=</span> <span class="cn">NA_character_</span>,</span></span>
-<span class="r-in"><span>            swissprot <span class="op">=</span> <span class="cn">NA_character_</span>,</span></span>
-<span class="r-in"><span>            trembl <span class="op">=</span> <span class="cn">NA_character_</span></span></span>
-<span class="r-in"><span>        <span class="op">)</span>,</span></span>
-<span class="r-in"><span>        file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"proteins.txt"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        sep <span class="op">=</span> <span class="st">"\t"</span>,</span></span>
-<span class="r-in"><span>        quote <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
-<span class="r-in"><span>        row.names <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu">predictCodingChanges</span><span class="op">(</span></span></span>
 <span class="r-in"><span>        vcfFile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"coding.vcf"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        proteins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"proteins.txt"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>        proteins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>            transcript_id <span class="op">=</span> <span class="st">"TX1"</span>,</span></span>
+<span class="r-in"><span>            gene_id <span class="op">=</span> <span class="st">"GENE1"</span>,</span></span>
+<span class="r-in"><span>            protein_id <span class="op">=</span> <span class="st">"PROT1"</span>,</span></span>
+<span class="r-in"><span>            pdb_id <span class="op">=</span> <span class="st">"1ABC"</span>,</span></span>
+<span class="r-in"><span>            swissprot <span class="op">=</span> <span class="st">"P11111"</span>,</span></span>
+<span class="r-in"><span>            trembl <span class="op">=</span> <span class="st">"A0A111"</span></span></span>
+<span class="r-in"><span>        <span class="op">)</span>,</span></span>
+<span class="r-in"><span>        OrgDb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>            gene_id <span class="op">=</span> <span class="st">"GENE1"</span>,</span></span>
+<span class="r-in"><span>            ensembl <span class="op">=</span> <span class="st">"ENSG00000000001"</span>,</span></span>
+<span class="r-in"><span>            symbol <span class="op">=</span> <span class="st">"TOY"</span></span></span>
+<span class="r-in"><span>        <span class="op">)</span>,</span></span>
+<span class="r-in"><span>        TxDb <span class="op">=</span> <span class="va">txdb</span>,</span></span>
+<span class="r-in"><span>        genome <span class="op">=</span> <span class="va">genome</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'optional' argument was ignored</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .reorderAaColumns(AAs):</span> Coding annotation is missing columns: VARCODON.names</span>
 </code></pre></div>
@@ -252,7 +253,7 @@ Multi-allelic records are expanded to one row per ALT allele.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

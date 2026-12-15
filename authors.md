@@ -2,7 +2,7 @@
 
 ## Authors
 
-- **Vasiliy V. Grinev**. Author.
+- **Vasily V. Grinev**. Author.
   [](https://orcid.org/0000-0001-9981-7333)
 
 - **Dzianis D. Sarnatski**. Author, maintainer.
@@ -32,7 +32,7 @@ package version 0.99.0. https://github.com/TalvinStrannik/huGSVspliceR
 
     @Manual{,
       title = {huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites},
-      author = {Vasiliy V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
+      author = {Vasily V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
       year = {2026},
       note = {R package version 0.99.0},
       url = {https://github.com/TalvinStrannik/huGSVspliceR},
@@ -45,7 +45,7 @@ and Condensed Matter Physics, Minsk. pp. 191-193.
 
     @InProceedings{,
       title = {Detection of single nucleotide genetic polymorphism sites based on entropy},
-      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasiliy V. Grinev},
+      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasily V. Grinev},
       booktitle = {Applied Problems of Optics, Informatics, Radiophysics and Condensed Matter Physics: Proceedings of the Seventh International Scientific and Practical Conference},
       year = {2023},
       pages = {191--193},

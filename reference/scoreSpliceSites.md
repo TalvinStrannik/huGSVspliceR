@@ -1,6 +1,7 @@
 # Score splice sites with MaxEntScan
 
-Score donor or acceptor sequences with the MaxEntScan model in VarCon.
+Score donor or acceptor sequences with the MaxEntScan model in the
+package VarCon.
 
 ## Usage
 
@@ -13,7 +14,7 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 - sequences:
 
   object of class `DNAStringSet`, or a character string giving the path
-  of a FASTA file. Names may be missing.
+  to a FASTA file. Names may be missing.
   [`extractSpliceSiteSequences`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSiteSequences.md)
   returns a suitable object. Valid formats are `"fa"` and `"fasta"`.
 
@@ -25,7 +26,7 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 - alt:
 
   object of class `DNAStringSet`, or a character string giving the path
-  of a FASTA file, with one alternate sequence for each reference
+  to a FASTA file, with one alternate sequence for each reference
   sequence. Default value is `NULL`, which scores only `sequences`.
 
 ## Value
@@ -55,11 +56,12 @@ data.frame object with columns:
 
 ## Details
 
-A donor sequence (`siteType = 5`) is 9 nucleotides. An acceptor sequence
-(`siteType = 3`) is 23 nucleotides. Letters A, C, G and T are accepted.
-`alt` is scored with the same model. `delta` is `score_alt` minus
-`max.ent_score`. Duplicate rows are dropped. An unnamed `DNAStringSet`
-is labelled `1`, `2`, and so on.
+MaxEntScan scores how closely a sequence matches a splice-site motif. A
+higher score is a stronger site. A donor sequence (`siteType = 5`) is 9
+nucleotides. An acceptor sequence (`siteType = 3`) is 23 nucleotides.
+Letters A, C, G and T are accepted. `alt` is scored with the same model.
+`delta` is `score_alt` minus `max.ent_score`. Duplicate rows are
+dropped. An unnamed `DNAStringSet` is labelled `1`, `2`, and so on.
 
 ## References
 

@@ -50,11 +50,11 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>The huGSVspliceR package: User's manual</h1>
-                        <h4 data-toc-skip class="author">Vasiliy V.
+                        <h4 data-toc-skip class="author">Vasily V.
 Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk,
 Mikalai M. Yatskou, Viktor V. Skakun</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-15</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/TalvinStrannik/huGSVspliceR/blob/main/vignettes/huGSVspliceR.Rmd" class="external-link"><code>vignettes/huGSVspliceR.Rmd</code></a></small>
       <div class="d-none name"><code>huGSVspliceR.Rmd</code></div>
@@ -63,13 +63,12 @@ Mikalai M. Yatskou, Viktor V. Skakun</h4>
     
         <div class="abstract">
       <p class="abstract">Abstract</p>
-      <p>huGSVspliceR calls single-nucleotide variants from A, C, G and
-      T coverage and scores the change those variants make at annotated
-      splice sites. The default test is binomial. Poisson, Fisher,
-      entropy and the reference-read fraction are alternatives. Splice
-      sites come from exons or from exon-exon junctions. Each
-      overlapping variant is scored by the change in MaxEntScan
-      strength.</p>
+      <p>huGSVspliceR calls the single-nucleotide variants from the A,
+      C, G and T coverage of a human genome and scores the effect of
+      those variants on annotated splice sites. The effect is the change
+      in the MaxEntScan score. Splice sites are the donor and acceptor
+      ends of introns. They come from exons or from exon-exon
+      junctions.</p>
     </div>
     
 <p>This document describes the usage of the functions integrated in the
@@ -81,36 +80,35 @@ incompatibilities to <a href="mailto:denisiussarnatski@gmail.com" class="email">
 <h2 id="why-this-package">Why this package<a class="anchor" aria-label="anchor" href="#why-this-package"></a>
 </h2>
 <p>VariantAnnotation stores variants, Rsamtools piles up reads,
-VariantTools and deepSNV call variants, and VarCon scores a donor or an
-acceptor with MaxEntScan. huGSVspliceR joins a called base to the splice
-site it overlaps and reports the MaxEntScan score of that site before
-and after the base is written in. On the consensus donor
+VariantTools and deepSNV call variants, and the package VarCon scores a
+donor or an acceptor with MaxEntScan. MaxEntScan is a number for how
+closely a short DNA sequence matches a splice-site motif. A higher score
+is a stronger site. huGSVspliceR joins a called base to the splice site
+it overlaps. It reports the MaxEntScan score of that site before and
+after the base is written in. On the common human donor sequence
 <code>CAGGTAAGT</code> the reference score is 10.86. The same model on
 <code>CACGTAAGT</code> returns the score after the third base changes,
 and <code>delta</code> is the difference. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> calls
-the variant whose base is written into the site. The default is a
-binomial test of the non-reference count. Poisson, Fisher, entropy and
-the bundled logistic regression are further ways to make that choice.
-Read trimming, alignment and GATK stay in the companion package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
+the variant whose base is written into the site. The default is an exact
+binomial test of the non-reference count. An exact Poisson test,
+Fisher’s exact test, a Shannon entropy score and the bundled logistic
+regression are further ways to make that choice. Trimming of low-quality
+read ends, alignment and GATK preprocessing stay in the companion
+package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <p>The package is aimed at human whole-genome or targeted DNA
 sequencing. The default reference is
 <code>BSgenome.Hsapiens.UCSC.hg38</code>. Another genome can be passed
 as a <code>BSgenome</code> or as a <code>DNAStringSet</code>.
 <code>canonicalOnly = TRUE</code> keeps chromosomes 1-22, X, Y, M and
 MT.</p>
-<p>Each function returns its result. A file is written only when
-<code>file</code> is set. A path is given in full. A
-<code>BamFile</code>, a site table, a <code>GRanges</code>, a
-<code>VCF</code> or a <code>data.frame</code> can be passed instead of a
-path.</p>
 <p>The alignment in this manual is a window of the public 10x Genomics
 NA12878 BAM, GRCh37 chromosome 22, positions 17038600-17039146. This
 stretch has heterozygous sites at which about half the reads disagree
 with the reference. Base quality and mapping quality are at least 20,
 and coverage is at least 10. The full BAM is several gigabytes, so the
-package ships only this window, its index and the matching reference
-bases. <code>inst/scripts/prepare-package-data.R</code> rebuilds them
-from <code>NA12878_phased_possorted_bam.bam</code> at <a href="https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/" class="external-link uri">https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/</a>.
+package ships only this limited window, its index and the matching
+reference bases. <code>inst/scripts/prepare-package-data.R</code>
+rebuilds them from <code>NA12878_phased_possorted_bam.bam</code> at <a href="https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/" class="external-link uri">https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/</a>.
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
 help pages.</p>
@@ -130,16 +128,16 @@ help pages.</p>
 <div class="section level2">
 <h2 id="counting-nucleotide-bases-from-a-bam-file">Counting nucleotide bases from a BAM file<a class="anchor" aria-label="anchor" href="#counting-nucleotide-bases-from-a-bam-file"></a>
 </h2>
-<p><code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> piles up A, C, G and T coverage in
-<code>bamFile</code>. <code>gr</code> says where to count.
-<code>"SeqInfo"</code> means every contig in the BAM header, a
+<p><code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> piles up A, C, G and T nucleotide
+coverage in <code>bamFile</code>. <code>gr</code> indicates where to
+count. <code>"SeqInfo"</code> means every contig in the BAM header, a
 <code>GRanges</code> is an explicit interval, and any other character
-value is the path of a region file. The call below passes the chromosome
+value is the path to a region file. The call below passes the chromosome
 22 window. <code>canonicalOnly = TRUE</code> keeps chromosomes 1-22, X,
 Y, M and MT and drops other contigs. <code>baseq</code> is the minimum
 base quality and <code>mapq</code> is the minimum mapping quality. Both
-default to 20. <code>coverage</code> drops sites below that depth.
-<code>genome</code> supplies the reference base at each genomic
+are set to 20 by default. <code>coverage</code> drops sites below that
+depth. <code>genome</code> supplies the reference base at each genomic
 position. <code>threads</code> is the number of pileup workers. The
 FASTA shipped with the package holds only the window, so those bases are
 placed at the coordinate stored in the sequence name. The return value
@@ -175,7 +173,7 @@ is a one-sample site table. The four assays are the base counts.</p>
 <span><span class="co">#&gt; rowData names(1): reference</span></span>
 <span><span class="co">#&gt; colnames(1): na12878_chr22</span></span>
 <span><span class="co">#&gt; colData names(0):</span></span></code></pre></div>
-<p>On a full experiment, pass the BAM path and
+<p>On a full experiment, supply the BAM path and
 <code>genome = "BSgenome.Hsapiens.UCSC.hg38"</code>. Leave
 <code>gr</code> at its default, <code>"SeqInfo"</code>, to scan the
 whole header. See <code><a href="../reference/pileupBaseCounts.html">?pileupBaseCounts</a></code> for the remaining
@@ -184,10 +182,10 @@ arguments.</p>
 <div class="section level2">
 <h2 id="site-table">Site table<a class="anchor" aria-label="anchor" href="#site-table"></a>
 </h2>
-<p><code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> already returns a site table.
+<p><code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> returns a site table.
 <code><a href="../reference/makeSiteTable.html">makeSiteTable()</a></code> makes one from a count file or a
-<code>data.frame</code> that is not yet that object. The file below is
-this same window. Its columns are <code>position</code>
+<code>data.frame</code> that is not yet that object. The file below is a
+site table for that same window. Its columns are <code>position</code>
 (<code>chrZ:coordinate</code>), <code>reference</code>, <code>A</code>,
 <code>C</code>, <code>G</code> and <code>T</code>. <code>sample</code>
 is stored as the column name.</p>
@@ -214,38 +212,39 @@ is stored as the column name.</p>
 row. <code>criteria</code> selects the score:</p>
 <ul>
 <li>
-<code>binomial</code>, the default, is the exact binomial test of
-the non-reference count. The null is <code>Binomial(depth, rate)</code>
-and the value is the upper tail.</li>
+<code>binomial</code>, the default, is the exact test of the
+binomial distribution for the non-reference count. The null is
+<code>Binomial(depth, rate)</code> and the value is the upper tail.</li>
 <li>
 <code>poisson</code> is the exact Poisson test of that count. The
 null mean is <code>depth * rate</code> and the value is the upper
 tail.</li>
 <li>
-<code>fisher</code> is a one-sided Fisher exact test of that count
-against an integer error sample whose alternate fraction is
-<code>rate</code>. The value is the upper tail. A site with no alternate
-read returns 1.</li>
+<code>fisher</code> is Fisher’s exact test of that count against an
+integer error sample whose alternate fraction is <code>rate</code>. That
+sample is calculated from <code>rate</code>. The value is the upper
+tail. A site with no alternate read returns 1.</li>
 <li>All three use <code>rate</code> as the probability that one read
 does not match the reference. The default is <code>0.001</code>.</li>
 <li>
 <code>entropy</code> is the Shannon entropy of the A, C, G and T
 fractions. The statistic is <code>2 * depth * entropy</code>, and the
 value is the upper tail of a chi-square with 4 degrees of freedom, one
-per base. A single base scores 1. A mixture scores less.</li>
+per base. A single base has p-value 1. A mixture has a p-value below
+1.</li>
 <li>
-<code>counting</code> stores the fraction of reads that match the
+<code>counting</code> stores the fraction of reads that matches the
 reference. It is not a p-value.</li>
 <li>
-<code>ml</code> uses a classifier saved by SNPSimulatoR. That call
-is below.</li>
+<code>ml</code> uses a classifier saved by the package SNPSimulatoR.
+That call is below.</li>
 </ul>
-<p>The size of the Fisher error sample is described in
+<p>The size of the Fisher error sample is described on the help page
 <code><a href="../reference/callSnvs.html">?callSnvs</a></code>.</p>
 <p><code>adjust = "BH"</code> is the Benjamini-Hochberg correction. It
-adds a <code>p_adjust</code> column for binomial, poisson, fisher and
-entropy. <code>adjust = "none"</code> keeps the raw p-values. Counting
-and the classifier are not p-values, so they are not adjusted.
+adds a <code>p_adjust</code> column for the binomial, poisson, fisher
+and entropy tests. <code>adjust = "none"</code> keeps the raw p-values.
+Counting and the classifier are not p-values, so they are not adjusted.
 <code>file</code> is an optional VCF path. The table is returned either
 way.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -272,15 +271,15 @@ way.</p>
 <span><span class="co">#&gt; chr22:17038671              G  4.03079e-57  2.71575e-55</span></span></code></pre></div>
 <p>The call above is the default: a binomial test at
 <code>rate = 0.001</code>, with Benjamini-Hochberg correction. Most
-counted sites have no non-reference read, so the binomial value is 1.
-Twenty-seven sites stay below 0.05 after correction across the
+counted sites have no non-reference read, so the binomial p-value is 1.
+Twenty-seven sites stay below p = 0.05 after correction across the
 window.</p>
-<p><code>criteria = "ml"</code> uses a logistic regression saved by
-SNPSimulatoR. <code>model = "log_reg"</code> is the default. It loads
-<code>inst/extdata/log_reg.rds</code>, fitted on NA12878 chromosome 22
-pileups. The regression reads the reference-read fraction and the depth.
-<code><a href="../reference/loadSnvModel.html">loadSnvModel()</a></code> loads that file, or any other
-<code>SNPModel</code>, and the object can be passed as
+<p><code>criteria = "ml"</code> uses a logistic regression saved by the
+package SNPSimulatoR. <code>model = "log_reg"</code> is the default. It
+loads <code>inst/extdata/log_reg.rds</code>, fitted on NA12878
+chromosome 22 pileups. The regression processes the reference-read
+fraction and the depth. <code><a href="../reference/loadSnvModel.html">loadSnvModel()</a></code> loads that file, or
+any other <code>SNPModel</code>, and the object can be passed as
 <code>model</code>.</p>
 <p><code>ML_Probability</code> is the probability that the site is a
 variant. <code>ML_Prediction</code> is the class label: 1 when the
@@ -307,19 +306,21 @@ probability into <code>ML_Prediction</code> as well. The default is
 <span><span class="co">#&gt; chr22:17038917      0.0400471             0</span></span>
 <span><span class="co">#&gt; chr22:17039033      0.0335797             0</span></span>
 <span><span class="co">#&gt; chr22:17038920      0.0285119             0</span></span></code></pre></div>
-<p>Twenty-six sites are called. The rows above are the ones closest to
-the threshold: one just above 0.5 and the next ones below it.</p>
+<p>Twenty-six sites are called. The rows in this example are the ones
+closest to the threshold: one just above 0.5 and the next ones below
+it.</p>
 </div>
 <div class="section level2">
 <h2 id="vcf-filtering-and-benchmark">VCF, filtering and benchmark<a class="anchor" aria-label="anchor" href="#vcf-filtering-and-benchmark"></a>
 </h2>
 <p><code><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf()</a></code> exports scored sites to a
-<code>CollapsedVCF</code>. Sites with no alternate read are omitted.
+<code>CollapsedVCF</code> object. <code>file</code> writes that object
+to a VCF file when it is set. Sites with no alternate read are omitted.
 <code>score</code> names the column written into <code>QUAL</code>. A
-p-value column (<code>entropy</code>, <code>binomial</code>,
+p-value column (for <code>entropy</code>, <code>binomial</code>,
 <code>poisson</code>, <code>fisher</code> or <code>p_adjust</code>) is
 written as <code>-10 * log10(p)</code>. A p-value of 0 is written as
-1000. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> uses that same encoding when
+1000. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> uses the same encoding when
 <code>file</code> is set. <code>phred = TRUE</code> turns a probability
 between 0 and 1, such as <code>ML_Probability</code>, into
 <code>-10 * log10(1 - p)</code>. <code>phred = FALSE</code> copies a
@@ -333,7 +334,7 @@ and allele fraction. <code>depth</code> is the minimum <code>DP</code>.
 when those INFO fields are present. <code>minAlleleFraction</code>
 thresholds the allele fraction from the <code>AD</code> genotype field.
 A filter that needs a missing field is skipped. <code>regions</code> is
-a <code>GRanges</code> or the path of an interval file.
+a <code>GRanges</code> or the path to an interval file.
 <code>index = TRUE</code> bgzips the file written by <code>file</code>
 and builds a tabix index.</p>
 <p>The call set written below is the binomial calls that pass the
@@ -374,15 +375,16 @@ truth set. Records match on chromosome, position, REF and ALT.
 call set. Each one is a <code>VCF</code> object or a path.
 <code>nPositions</code> is how many sites could have been called. True
 negatives are that number minus true positives, false positives and
-false negatives, and <code>MCC</code> is the Matthews correlation.
-Without <code>nPositions</code>, <code>TN</code> and <code>MCC</code>
-are <code>NA</code>. <code>featureTable = TRUE</code> adds the per-site
-label, and <code>file</code> writes that table. Here <code>refVcf</code>
-is the logistic-regression calls and <code>queryVcf</code> is the
-binomial calls that pass the correction. <code>nPositions</code> is the
-number of counted sites, so a site that neither method called is a true
-negative. The function also returns an indel row. Both call sets are
-single-nucleotide, so that row is empty and is left out below.</p>
+false negatives, and <code>MCC</code> is the Matthews correlation
+coefficient. Without <code>nPositions</code>, <code>TN</code> and
+<code>MCC</code> are <code>NA</code>. <code>featureTable = TRUE</code>
+adds the per-site label, and <code>file</code> writes that table. Here
+<code>refVcf</code> is the logistic-regression calls and
+<code>queryVcf</code> is the binomial calls that pass the correction.
+<code>nPositions</code> is the number of counted sites, so a site that
+neither method called is a true negative. The function also returns an
+indel row. Both call sets are single-nucleotide variants, so that row is
+empty and is left out below.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exportSnvsToVcf.html">exportSnvsToVcf</a></span><span class="op">(</span></span>
 <span>    <span class="va">ml</span><span class="op">[</span><span class="va">scores</span><span class="op">$</span><span class="va">ML_Prediction</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span>,</span>
@@ -400,8 +402,11 @@ single-nucleotide, so that row is empty and is left out below.</p>
 <div class="section level2">
 <h2 id="splice-sites">Splice sites<a class="anchor" aria-label="anchor" href="#splice-sites"></a>
 </h2>
-<p><code><a href="../reference/extractSpliceSitesFromGtf.html">extractSpliceSitesFromGtf()</a></code> extracts donor and acceptor
-ranges from a GTF path or a <code>GRanges</code> of exons with
+<p>A donor is the exon-intron boundary. <code>fiveSSs</code> stores
+those sites, and each one is 9 bases. An acceptor is the intron-exon
+boundary. <code>threeSSs</code> stores those sites, and each one is 23
+bases. <code><a href="../reference/extractSpliceSitesFromGtf.html">extractSpliceSitesFromGtf()</a></code> extracts donor and
+acceptor ranges from a GTF path or a <code>GRanges</code> of exons with
 <code>type</code> and <code>transcript_id</code>.
 <code><a href="../reference/extractSpliceSitesFromJunctions.html">extractSpliceSitesFromJunctions()</a></code> extracts the same windows
 from a junction table or its file. <code>start</code> is the last base
@@ -460,7 +465,7 @@ base change. The result then also has <code>score_alt</code> and
 <span><span class="fu"><a href="../reference/scoreSpliceSites.html">scoreSpliceSites</a></span><span class="op">(</span>sequences <span class="op">=</span> <span class="va">strong</span>, siteType <span class="op">=</span> <span class="fl">5</span>, alt <span class="op">=</span> <span class="va">weaker</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   ss_id    ss_seq max.ent_score score_alt delta</span></span>
 <span><span class="co">#&gt; 1 donor CAGGTAAGT         10.86     10.16  -0.7</span></span></code></pre></div>
-<p><code>CAGGTAAGT</code> is the usual human donor consensus. The third
+<p><code>CAGGTAAGT</code> is a common human donor sequence. The third
 base is changed from G to C in <code>CACGTAAGT</code>.</p>
 <p><code><a href="../reference/applySnvsToSpliceSites.html">applySnvsToSpliceSites()</a></code> applies the called allele to
 each overlapping site. <code><a href="../reference/summarizeSnvEffects.html">summarizeSnvEffects()</a></code> summarizes the
@@ -580,9 +585,6 @@ polymorphism sites in the human genome. In: Information Systems and
 Technologies: Proceedings of the XI International Scientific Congress on
 Informatics (CSIST-2025), 29-31 October 2025, Minsk, Belarus.
 pp. 181-189.</p>
-<p>Yeo G., Burge C. B. Maximum entropy modeling of short sequence motifs
-with applications to RNA splicing signals. Journal of Computational
-Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.</p>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
@@ -630,7 +632,7 @@ Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.</p>
 <span><span class="co">#&gt;  [29] S4Arrays_1.12.1             bit_4.6.0                  </span></span>
 <span><span class="co">#&gt;  [31] curl_8.3.0                  DelayedArray_0.38.2        </span></span>
 <span><span class="co">#&gt;  [33] RColorBrewer_1.1-3          abind_1.4-8                </span></span>
-<span><span class="co">#&gt;  [35] BiocParallel_1.46.0         BiocGenerics_0.58.1        </span></span>
+<span><span class="co">#&gt;  [35] BiocParallel_1.48.0.1       BiocGenerics_0.58.1        </span></span>
 <span><span class="co">#&gt;  [37] desc_1.4.3                  grid_4.6.2                 </span></span>
 <span><span class="co">#&gt;  [39] stats4_4.6.2                shinyFiles_0.9.4           </span></span>
 <span><span class="co">#&gt;  [41] xtable_1.8-8                ggplot2_4.0.5              </span></span>
@@ -643,7 +645,7 @@ Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.</p>
 <span><span class="co">#&gt;  [55] cachem_1.1.0                parallel_4.6.2             </span></span>
 <span><span class="co">#&gt;  [57] AnnotationDbi_1.74.0        BiocManager_1.30.27        </span></span>
 <span><span class="co">#&gt;  [59] XVector_0.52.0              restfulr_0.0.17            </span></span>
-<span><span class="co">#&gt;  [61] matrixStats_1.5.0           vctrs_0.7.4                </span></span>
+<span><span class="co">#&gt;  [61] matrixStats_1.6.0           vctrs_0.7.4                </span></span>
 <span><span class="co">#&gt;  [63] Matrix_1.7-6                jsonlite_2.0.0             </span></span>
 <span><span class="co">#&gt;  [65] bookdown_0.48               IRanges_2.46.0             </span></span>
 <span><span class="co">#&gt;  [67] S4Vectors_0.50.3            bit64_4.8.6                </span></span>
@@ -673,7 +675,7 @@ Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

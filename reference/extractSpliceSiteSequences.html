@@ -48,7 +48,7 @@
 
 <dl><dt id="arg-splicesites">spliceSites<a class="anchor" aria-label="anchor" href="#arg-splicesites"></a></dt>
 <dd><p>object of class <code>GRanges</code>, or a character string
-giving the path of a tab-delimited file. This file should include
+giving the path to a tab-delimited file. This file should include
 four mandatory fields: i) <code>seqnames</code> - chromosome name;
 ii) <code>start</code> - start coordinate; iii) <code>end</code> - end
 coordinate; iv) <code>strand</code> - strand. Extra columns are kept.</p></dd>
@@ -67,7 +67,9 @@ splice-site sequences.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Pass <code>fiveSSs</code> or <code>threeSSs</code> from
+    <p>A donor is the exon-intron boundary at the start of an intron.
+An acceptor is the intron-exon boundary at the end of that intron.
+Use the <code>fiveSSs</code> or <code>threeSSs</code> object returned by
 <code><a href="extractSpliceSitesFromJunctions.html">extractSpliceSitesFromJunctions</a></code> or
 <code><a href="extractSpliceSitesFromGtf.html">extractSpliceSitesFromGtf</a></code>. Sequence names have the form
 <code>chr:start-end_str+</code>.</p>
@@ -81,13 +83,16 @@ splice-site sequences.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span><span class="st">"chr1:100000-100008:+"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu">extractSpliceSiteSequences</span><span class="op">(</span>spliceSites <span class="op">=</span> <span class="va">coords</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">genome</span> <span class="op">&lt;-</span> <span class="fu">Biostrings</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/XStringSet-class.html" class="external-link">DNAStringSet</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="st">"ACGTACGTACGTACGTACGT"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">extractSpliceSiteSequences</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    spliceSites <span class="op">=</span> <span class="fu">GenomicRanges</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/GenomicRanges/man/GRanges-class.html" class="external-link">GRanges</a></span><span class="op">(</span><span class="st">"chr1:1-9:+"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    genome <span class="op">=</span> <span class="va">genome</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> DNAStringSet object of length 1:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     width seq                                               names               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1]     9 CACTAAGCA                                         chr1:100000-10000...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]     9 ACGTACGTA                                         chr1:1-9_str+</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -95,7 +100,7 @@ splice-site sequences.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

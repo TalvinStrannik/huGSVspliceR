@@ -21,7 +21,7 @@ exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 
 - file:
 
-  character string giving the path of a VCF file to write. Default value
+  character string giving the path to a VCF file to write. Default value
   is `NULL`, which returns the object and skips the file.
 
 - score:
@@ -34,10 +34,10 @@ exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 
 - phred:
 
-  logical `TRUE` or `FALSE`. If `TRUE`, convert a probability to a Phred
-  quality \\-10 \log\_{10}(1 - p)\\. P-value columns are always written
-  as \\-10 \log\_{10}(p)\\. If `FALSE`, copy a probability or a class
-  label as it is. Default value is `TRUE`.
+  a logical value, `TRUE` or `FALSE`. If `TRUE`, convert a probability
+  to a Phred quality \\-10 \log\_{10}(1 - p)\\. P-value columns are
+  always written as \\-10 \log\_{10}(p)\\. If `FALSE`, copy a
+  probability or a class label as it is. Default value is `TRUE`.
 
 ## Value
 

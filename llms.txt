@@ -1,10 +1,12 @@
 # huGSVspliceR
 
-`huGSVspliceR` calls single-nucleotide variants from A, C, G and T base
-counts and scores the change those variants make at annotated splice
-sites. The default caller is a binomial test. A classifier saved by
+`huGSVspliceR` calls the single-nucleotide variants from the A, C, G and
+T base counts and scores the effect of those variants on annotated
+splice sites of the human genome. The default caller is an exact
+binomial test. A classifier saved by the package
 [SNPSimulatoR](https://github.com/TalvinStrannik/SNPSimulatoR) can be
-loaded and used for calling. MaxEntScan scores are computed by `VarCon`.
+loaded and used for calling. MaxEntScan scores are computed by the
+package `VarCon`.
 
 Read trimming, alignment, GATK preprocessing and the wider annotation
 helpers are in

@@ -1,6 +1,6 @@
 # Load a caller saved by SNPSimulatoR
 
-Load an `SNPModel` or a one-caller `SNPTrainResult` written by
+Load a `SNPModel` or a one-caller `SNPTrainResult` written by
 `SNPSimulatoR::saveModel` or `SNPSimulatoR::exportModels`.
 
 ## Usage
@@ -13,8 +13,8 @@ loadSnvModel(file)
 
 - file:
 
-  character string giving the path of an RDS file, or an object of class
-  `SNPModel` or `SNPTrainResult`. An `SNPModel` is returned unchanged. A
+  character string giving the path to an RDS file, or an object of class
+  `SNPModel` or `SNPTrainResult`. A `SNPModel` is returned unchanged. A
   `SNPTrainResult` must contain one caller.
 
 ## Value
@@ -23,12 +23,12 @@ object of class `SNPModel`.
 
 ## Details
 
-The bundled caller is the chromosome 22 logistic regression from
-SNPSimulatoR, fitted on NA12878 pileups.
+The bundled caller is the chromosome 22 logistic regression from the
+package SNPSimulatoR, fitted on NA12878 pileups.
 [`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 loads it when `criteria = "ml"` and `model = "log_reg"`. The same file
 is `system.file("extdata", "log_reg.rds", package = "huGSVspliceR")`.
-Pass any other saved caller through this function and then to
+Supply any other saved caller to this function and then to
 `callSnvs(criteria = "ml", model = ...)`. SVM, random forest, xgboost
 and nnet callers need the matching package at prediction time. Those
 packages are listed in Suggests.

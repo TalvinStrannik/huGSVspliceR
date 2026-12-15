@@ -23,21 +23,21 @@ pileupBaseCounts(
 
 - bamFile:
 
-  object of class `BamFile`, or a character string giving the path of a
+  object of class `BamFile`, or a character string giving the path to a
   BAM file.
 
 - gr:
 
   character string `"SeqInfo"`, an object of class `GRanges`, or a
-  character string giving the path of a region file. `"SeqInfo"` uses
+  character string giving the path to a region file. `"SeqInfo"` uses
   every contig in the BAM header. A region file should include three
   mandatory fields: i) `seqnames` - chromosome name; ii) `start` - start
   coordinate; iii) `end` - end coordinate. Default value is `"SeqInfo"`.
 
 - canonicalOnly:
 
-  logical `TRUE` or `FALSE`. If `TRUE`, keep chromosomes 1-22, X, Y, M
-  and MT. Default value is `TRUE`.
+  a logical value, `TRUE` or `FALSE`. If `TRUE`, keep chromosomes 1-22,
+  X, Y, M and MT. Default value is `TRUE`.
 
 - depth:
 
@@ -71,7 +71,7 @@ pileupBaseCounts(
 
 - file:
 
-  character string giving the path of a CSV file to write. Default value
+  character string giving the path to a CSV file to write. Default value
   is `NULL`, which returns the site table and skips the file.
 
 ## Value

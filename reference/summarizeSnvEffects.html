@@ -51,11 +51,12 @@ and after the called substitution.</p>
 
 <dl><dt id="arg-calls">calls<a class="anchor" aria-label="anchor" href="#arg-calls"></a></dt>
 <dd><p>object of class <code>CollapsedVCF</code>, or a character string
-giving the path of a VCF file.</p></dd>
+giving the path to a VCF file.</p></dd>
 
 
 <dt id="arg-sites">sites<a class="anchor" aria-label="anchor" href="#arg-sites"></a></dt>
-<dd><p>list with <code>fiveSSs</code> and <code>threeSSs</code>, or one object
+<dd><p>object of class list with <code>fiveSSs</code> and <code>threeSSs</code>,
+or one object
 of class <code>GRanges</code>. A single <code>GRanges</code> must be all width 9
 or all width 23.</p></dd>
 
@@ -84,14 +85,14 @@ nothing overlaps. Metadata columns:</p><dl><dt>site_type</dt>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>sites</code> is the list returned by
+    <p><code>sites</code> is the object of class list returned by
 <code><a href="extractSpliceSitesFromGtf.html">extractSpliceSitesFromGtf</a></code> or
 <code><a href="extractSpliceSitesFromJunctions.html">extractSpliceSitesFromJunctions</a></code>, or one <code>GRanges</code> of
 sites that already have the MaxEnt width (9 for a donor, 23 for an
 acceptor). A single <code>GRanges</code> is treated as a donor when every
 range has width 9 and as an acceptor when every range has width 23.
 The numeric score is calculated by
-<code><a href="https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html" class="external-link">VarCon::calculateMaxEntScanScore</a></code>.</p>
+<code><a href="https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html" class="external-link">VarCon::calculateMaxEntScanScore</a></code> in the package VarCon.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -135,7 +136,7 @@ Computational Biology 11, 377-394.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

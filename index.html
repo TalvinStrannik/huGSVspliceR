@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Call SNVs from Base Counts and Score Splice Sites">
-<meta name="description" content="Calls single-nucleotide variants from A, C, G and T base counts and scores the change those variants make at annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses a binomial test by default, with Poisson, Fisher, entropy and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
-<meta property="og:description" content="Calls single-nucleotide variants from A, C, G and T base counts and scores the change those variants make at annotated splice sites. Counting accepts a BAM file or a prepared site table. Calling uses a binomial test by default, with Poisson, Fisher, entropy and reference fraction alternatives, plus a classifier saved by SNPSimulatoR. Splice sites come from a GTF file or from exon-exon junctions. MaxEntScan scores are computed by VarCon, and a coding consequence can be added with VariantAnnotation. The human genome is the default annotation. Any BSgenome or DNAStringSet can be supplied instead.">
+<meta name="description" content="Calls single-nucleotide variants (SNVs) from A, C, G and T base counts and scores the effect of each variant on annotated splice sites. Calling supports an exact binomial test, an exact Poisson test, Fisher's exact test, a Shannon entropy score, the reference-read fraction, and a classifier saved by SNPSimulatoR. The package links each called variant to the splice site it overlaps and reports the splice-site score before and after the substitution. Splice sites (donor and acceptor boundaries of introns) are taken from a GTF annotation or from exon-exon junctions. MaxEntScan scores how closely a short sequence matches a splice-site motif, and a coding consequence can be added for each variant.">
+<meta property="og:description" content="Calls single-nucleotide variants (SNVs) from A, C, G and T base counts and scores the effect of each variant on annotated splice sites. Calling supports an exact binomial test, an exact Poisson test, Fisher's exact test, a Shannon entropy score, the reference-read fraction, and a classifier saved by SNPSimulatoR. The package links each called variant to the splice site it overlaps and reports the splice-site score before and after the substitution. Splice sites (donor and acceptor boundaries of introns) are taken from a GTF annotation or from exon-exon junctions. MaxEntScan scores how closely a short sequence matches a splice-site motif, and a coding consequence can be added for each variant.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,7 +50,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><code>huGSVspliceR</code> calls single-nucleotide variants from A, C, G and T base counts and scores the change those variants make at annotated splice sites. The default caller is a binomial test. A classifier saved by <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link">SNPSimulatoR</a> can be loaded and used for calling. MaxEntScan scores are computed by <code>VarCon</code>.</p>
+<p><code>huGSVspliceR</code> calls the single-nucleotide variants from the A, C, G and T base counts and scores the effect of those variants on annotated splice sites of the human genome. The default caller is an exact binomial test. A classifier saved by the package <a href="https://github.com/TalvinStrannik/SNPSimulatoR" class="external-link">SNPSimulatoR</a> can be loaded and used for calling. MaxEntScan scores are computed by the package <code>VarCon</code>.</p>
 <p>Read trimming, alignment, GATK preprocessing and the wider annotation helpers are in <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <div class="section level2">
 <h2 id="installation-instructions">Installation instructions<a class="anchor" aria-label="anchor" href="#installation-instructions"></a>
@@ -116,7 +116,7 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Vasiliy V. Grinev <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0001-9981-7333" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Vasily V. Grinev <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0001-9981-7333" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Dzianis D. Sarnatski <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0009-0006-4382-1062" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Ilia M. Ilyushonak <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0002-5377-366X" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Liudmila S. Varaniuk <br><small class="roles"> Author </small>   </li>
@@ -140,7 +140,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -58,12 +58,12 @@
 
 <dl><dt id="arg-vcffile">vcfFile<a class="anchor" aria-label="anchor" href="#arg-vcffile"></a></dt>
 <dd><p>object of class <code>VCF</code>, or a character string giving
-the path of a VCF file.</p></dd>
+the path to a VCF file.</p></dd>
 
 
 <dt id="arg-regions">regions<a class="anchor" aria-label="anchor" href="#arg-regions"></a></dt>
 <dd><p>object of class <code>GRanges</code>, or a character string
-giving the path of a tab-delimited file. This file should include
+giving the path to a tab-delimited file. This file should include
 three mandatory fields: i) <code>seqnames</code> - chromosome name;
 ii) <code>start</code> - start coordinate; iii) <code>end</code> - end
 coordinate. Default value is <code>NULL</code>, which keeps every range.</p></dd>
@@ -96,13 +96,13 @@ largest INFO/MM count divided by INFO/DP. Default value is 0.</p></dd>
 
 
 <dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
-<dd><p>logical <code>TRUE</code> or <code>FALSE</code>. If <code>TRUE</code>, bgzip
+<dd><p>a logical value, <code>TRUE</code> or <code>FALSE</code>. If <code>TRUE</code>, bgzip
 the file and write a tabix index. Used only when <code>file</code> is not
 <code>NULL</code>. Default value is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
-<dd><p>character string giving the path of a VCF file to write.
+<dd><p>character string giving the path to a VCF file to write.
 Default value is <code>NULL</code>, which returns the object and skips
 the file.</p></dd>
 
@@ -166,7 +166,7 @@ A FILTER value of <code>.</code> is replaced by <code>PASS</code>.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Vasiliy V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
+  <p>Developed by Vasily V. Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk, Mikalai M. Yatskou, Viktor V. Skakun, Belarusian State University.</p>
 </div>
 
 <div class="pkgdown-footer-right">

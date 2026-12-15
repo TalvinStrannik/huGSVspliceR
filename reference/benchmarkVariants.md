@@ -18,18 +18,18 @@ benchmarkVariants(
 
 - refVcf:
 
-  object of class `VCF`, or a character string giving the path of the
+  object of class `VCF`, or a character string giving the path to the
   truth VCF.
 
 - queryVcf:
 
-  object of class `VCF`, or a character string giving the path of the
+  object of class `VCF`, or a character string giving the path to the
   called VCF.
 
 - featureTable:
 
-  logical `TRUE` or `FALSE`. If `TRUE`, attach a per-variant table as
-  the `featureTable` attribute. Default value is `FALSE`.
+  a logical value, `TRUE` or `FALSE`. If `TRUE`, attach a per-variant
+  table as the `featureTable` attribute. Default value is `FALSE`.
 
 - nPositions:
 
@@ -39,7 +39,7 @@ benchmarkVariants(
 
 - file:
 
-  character string giving the path of a CSV file for the per-variant
+  character string giving the path to a CSV file for the per-variant
   table. Default value is `NULL`, which skips that file. A path also
   builds the table when `featureTable` is `FALSE`.
 

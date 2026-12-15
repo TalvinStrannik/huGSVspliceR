@@ -12,7 +12,7 @@ extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 
 - spliceSites:
 
-  object of class `GRanges`, or a character string giving the path of a
+  object of class `GRanges`, or a character string giving the path to a
   tab-delimited file. This file should include four mandatory fields: i)
   `seqnames` - chromosome name; ii) `start` - start coordinate; iii)
   `end` - end coordinate; iv) `strand` - strand. Extra columns are kept.
@@ -29,7 +29,9 @@ object of class `DNAStringSet` with the extracted splice-site sequences.
 
 ## Details
 
-Pass `fiveSSs` or `threeSSs` from
+A donor is the exon-intron boundary at the start of an intron. An
+acceptor is the intron-exon boundary at the end of that intron. Use the
+`fiveSSs` or `threeSSs` object returned by
 [`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md)
 or
 [`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md).
@@ -44,11 +46,14 @@ Sequence names have the form `chr:start-end_str+`.
 ## Examples
 
 ``` r
-if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
-    coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
-    extractSpliceSiteSequences(spliceSites = coords)
-}
+genome <- Biostrings::DNAStringSet(
+    c(chr1 = "ACGTACGTACGTACGTACGT")
+)
+extractSpliceSiteSequences(
+    spliceSites = GenomicRanges::GRanges("chr1:1-9:+"),
+    genome = genome
+)
 #> DNAStringSet object of length 1:
 #>     width seq                                               names               
-#> [1]     9 CACTAAGCA                                         chr1:100000-10000...
+#> [1]     9 ACGTACGTA                                         chr1:1-9_str+
 ```

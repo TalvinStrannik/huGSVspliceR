@@ -2,12 +2,11 @@
 
 Abstract
 
-huGSVspliceR calls single-nucleotide variants from A, C, G and T
-coverage and scores the change those variants make at annotated splice
-sites. The default test is binomial. Poisson, Fisher, entropy and the
-reference-read fraction are alternatives. Splice sites come from exons
-or from exon-exon junctions. Each overlapping variant is scored by the
-change in MaxEntScan strength.
+huGSVspliceR calls the single-nucleotide variants from the A, C, G and T
+coverage of a human genome and scores the effect of those variants on
+annotated splice sites. The effect is the change in the MaxEntScan
+score. Splice sites are the donor and acceptor ends of introns. They
+come from exons or from exon-exon junctions.
 
 This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.
@@ -19,36 +18,36 @@ incompatibilities to <denisiussarnatski@gmail.com>.
 ## Why this package
 
 VariantAnnotation stores variants, Rsamtools piles up reads,
-VariantTools and deepSNV call variants, and VarCon scores a donor or an
-acceptor with MaxEntScan. huGSVspliceR joins a called base to the splice
-site it overlaps and reports the MaxEntScan score of that site before
-and after the base is written in. On the consensus donor `CAGGTAAGT` the
-reference score is 10.86. The same model on `CACGTAAGT` returns the
-score after the third base changes, and `delta` is the difference.
+VariantTools and deepSNV call variants, and the package VarCon scores a
+donor or an acceptor with MaxEntScan. MaxEntScan is a number for how
+closely a short DNA sequence matches a splice-site motif. A higher score
+is a stronger site. huGSVspliceR joins a called base to the splice site
+it overlaps. It reports the MaxEntScan score of that site before and
+after the base is written in. On the common human donor sequence
+`CAGGTAAGT` the reference score is 10.86. The same model on `CACGTAAGT`
+returns the score after the third base changes, and `delta` is the
+difference.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-calls the variant whose base is written into the site. The default is a
-binomial test of the non-reference count. Poisson, Fisher, entropy and
-the bundled logistic regression are further ways to make that choice.
-Read trimming, alignment and GATK stay in the companion package
-[huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
+calls the variant whose base is written into the site. The default is an
+exact binomial test of the non-reference count. An exact Poisson test,
+Fisher’s exact test, a Shannon entropy score and the bundled logistic
+regression are further ways to make that choice. Trimming of low-quality
+read ends, alignment and GATK preprocessing stay in the companion
+package [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
 
 The package is aimed at human whole-genome or targeted DNA sequencing.
 The default reference is `BSgenome.Hsapiens.UCSC.hg38`. Another genome
 can be passed as a `BSgenome` or as a `DNAStringSet`.
 `canonicalOnly = TRUE` keeps chromosomes 1-22, X, Y, M and MT.
 
-Each function returns its result. A file is written only when `file` is
-set. A path is given in full. A `BamFile`, a site table, a `GRanges`, a
-`VCF` or a `data.frame` can be passed instead of a path.
-
 The alignment in this manual is a window of the public 10x Genomics
 NA12878 BAM, GRCh37 chromosome 22, positions 17038600-17039146. This
 stretch has heterozygous sites at which about half the reads disagree
 with the reference. Base quality and mapping quality are at least 20,
 and coverage is at least 10. The full BAM is several gigabytes, so the
-package ships only this window, its index and the matching reference
-bases. `inst/scripts/prepare-package-data.R` rebuilds them from
-`NA12878_phased_possorted_bam.bam` at
+package ships only this limited window, its index and the matching
+reference bases. `inst/scripts/prepare-package-data.R` rebuilds them
+from `NA12878_phased_possorted_bam.bam` at
 <https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/>.
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
@@ -73,18 +72,18 @@ library("huGSVspliceR")
 ## Counting nucleotide bases from a BAM file
 
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
-piles up A, C, G and T coverage in `bamFile`. `gr` says where to count.
-`"SeqInfo"` means every contig in the BAM header, a `GRanges` is an
-explicit interval, and any other character value is the path of a region
-file. The call below passes the chromosome 22 window.
+piles up A, C, G and T nucleotide coverage in `bamFile`. `gr` indicates
+where to count. `"SeqInfo"` means every contig in the BAM header, a
+`GRanges` is an explicit interval, and any other character value is the
+path to a region file. The call below passes the chromosome 22 window.
 `canonicalOnly = TRUE` keeps chromosomes 1-22, X, Y, M and MT and drops
 other contigs. `baseq` is the minimum base quality and `mapq` is the
-minimum mapping quality. Both default to 20. `coverage` drops sites
-below that depth. `genome` supplies the reference base at each genomic
-position. `threads` is the number of pileup workers. The FASTA shipped
-with the package holds only the window, so those bases are placed at the
-coordinate stored in the sequence name. The return value is a one-sample
-site table. The four assays are the base counts.
+minimum mapping quality. Both are set to 20 by default. `coverage` drops
+sites below that depth. `genome` supplies the reference base at each
+genomic position. `threads` is the number of pileup workers. The FASTA
+shipped with the package holds only the window, so those bases are
+placed at the coordinate stored in the sequence name. The return value
+is a one-sample site table. The four assays are the base counts.
 
 ``` r
 
@@ -120,7 +119,7 @@ counted
 #> colData names(0):
 ```
 
-On a full experiment, pass the BAM path and
+On a full experiment, supply the BAM path and
 `genome = "BSgenome.Hsapiens.UCSC.hg38"`. Leave `gr` at its default,
 `"SeqInfo"`, to scan the whole header. See
 [`?pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
@@ -129,12 +128,12 @@ for the remaining arguments.
 ## Site table
 
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
-already returns a site table.
+returns a site table.
 [`makeSiteTable()`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md)
 makes one from a count file or a `data.frame` that is not yet that
-object. The file below is this same window. Its columns are `position`
-(`chrZ:coordinate`), `reference`, `A`, `C`, `G` and `T`. `sample` is
-stored as the column name.
+object. The file below is a site table for that same window. Its columns
+are `position` (`chrZ:coordinate`), `reference`, `A`, `C`, `G` and `T`.
+`sample` is stored as the column name.
 
 ``` r
 
@@ -160,29 +159,31 @@ sites
 calls a single-nucleotide variant on each row. `criteria` selects the
 score:
 
-- `binomial`, the default, is the exact binomial test of the
-  non-reference count. The null is `Binomial(depth, rate)` and the value
-  is the upper tail.
+- `binomial`, the default, is the exact test of the binomial
+  distribution for the non-reference count. The null is
+  `Binomial(depth, rate)` and the value is the upper tail.
 - `poisson` is the exact Poisson test of that count. The null mean is
   `depth * rate` and the value is the upper tail.
-- `fisher` is a one-sided Fisher exact test of that count against an
-  integer error sample whose alternate fraction is `rate`. The value is
-  the upper tail. A site with no alternate read returns 1.
+- `fisher` is Fisher’s exact test of that count against an integer error
+  sample whose alternate fraction is `rate`. That sample is calculated
+  from `rate`. The value is the upper tail. A site with no alternate
+  read returns 1.
 - All three use `rate` as the probability that one read does not match
   the reference. The default is `0.001`.
 - `entropy` is the Shannon entropy of the A, C, G and T fractions. The
   statistic is `2 * depth * entropy`, and the value is the upper tail of
   a chi-square with 4 degrees of freedom, one per base. A single base
-  scores 1. A mixture scores less.
-- `counting` stores the fraction of reads that match the reference. It
+  has p-value 1. A mixture has a p-value below 1.
+- `counting` stores the fraction of reads that matches the reference. It
   is not a p-value.
-- `ml` uses a classifier saved by SNPSimulatoR. That call is below.
+- `ml` uses a classifier saved by the package SNPSimulatoR. That call is
+  below.
 
-The size of the Fisher error sample is described in
+The size of the Fisher error sample is described on the help page
 [`?callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md).
 
 `adjust = "BH"` is the Benjamini-Hochberg correction. It adds a
-`p_adjust` column for binomial, poisson, fisher and entropy.
+`p_adjust` column for the binomial, poisson, fisher and entropy tests.
 `adjust = "none"` keeps the raw p-values. Counting and the classifier
 are not p-values, so they are not adjusted. `file` is an optional VCF
 path. The table is returned either way.
@@ -214,13 +215,13 @@ head(SummarizedExperiment::rowData(called)[significant, ])
 
 The call above is the default: a binomial test at `rate = 0.001`, with
 Benjamini-Hochberg correction. Most counted sites have no non-reference
-read, so the binomial value is 1. Twenty-seven sites stay below 0.05
-after correction across the window.
+read, so the binomial p-value is 1. Twenty-seven sites stay below p =
+0.05 after correction across the window.
 
-`criteria = "ml"` uses a logistic regression saved by SNPSimulatoR.
-`model = "log_reg"` is the default. It loads `inst/extdata/log_reg.rds`,
-fitted on NA12878 chromosome 22 pileups. The regression reads the
-reference-read fraction and the depth.
+`criteria = "ml"` uses a logistic regression saved by the package
+SNPSimulatoR. `model = "log_reg"` is the default. It loads
+`inst/extdata/log_reg.rds`, fitted on NA12878 chromosome 22 pileups. The
+regression processes the reference-read fraction and the depth.
 [`loadSnvModel()`](https://talvinstrannik.github.io/huGSVspliceR/reference/loadSnvModel.md)
 loads that file, or any other `SNPModel`, and the object can be passed
 as `model`.
@@ -253,18 +254,19 @@ head(scores[near, c("ML_Probability", "ML_Prediction")])
 #> chr22:17038920      0.0285119             0
 ```
 
-Twenty-six sites are called. The rows above are the ones closest to the
-threshold: one just above 0.5 and the next ones below it.
+Twenty-six sites are called. The rows in this example are the ones
+closest to the threshold: one just above 0.5 and the next ones below it.
 
 ## VCF, filtering and benchmark
 
 [`exportSnvsToVcf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/exportSnvsToVcf.md)
-exports scored sites to a `CollapsedVCF`. Sites with no alternate read
-are omitted. `score` names the column written into `QUAL`. A p-value
-column (`entropy`, `binomial`, `poisson`, `fisher` or `p_adjust`) is
+exports scored sites to a `CollapsedVCF` object. `file` writes that
+object to a VCF file when it is set. Sites with no alternate read are
+omitted. `score` names the column written into `QUAL`. A p-value column
+(for `entropy`, `binomial`, `poisson`, `fisher` or `p_adjust`) is
 written as `-10 * log10(p)`. A p-value of 0 is written as 1000.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-uses that same encoding when `file` is set. `phred = TRUE` turns a
+uses the same encoding when `file` is set. `phred = TRUE` turns a
 probability between 0 and 1, such as `ML_Probability`, into
 `-10 * log10(1 - p)`. `phred = FALSE` copies a probability or a class
 label. `file` writes the VCF when it is set.
@@ -276,7 +278,7 @@ thresholds `MMsum / DP`, and `minAlleleHeterozygosity` thresholds
 `MM / DP`, when those INFO fields are present. `minAlleleFraction`
 thresholds the allele fraction from the `AD` genotype field. A filter
 that needs a missing field is skipped. `regions` is a `GRanges` or the
-path of an interval file. `index = TRUE` bgzips the file written by
+path to an interval file. `index = TRUE` bgzips the file written by
 `file` and builds a tabix index.
 
 The call set written below is the binomial calls that pass the
@@ -321,14 +323,14 @@ chromosome, position, REF and ALT. `refVcf` is the truth set and
 `queryVcf` is the call set. Each one is a `VCF` object or a path.
 `nPositions` is how many sites could have been called. True negatives
 are that number minus true positives, false positives and false
-negatives, and `MCC` is the Matthews correlation. Without `nPositions`,
-`TN` and `MCC` are `NA`. `featureTable = TRUE` adds the per-site label,
-and `file` writes that table. Here `refVcf` is the logistic-regression
-calls and `queryVcf` is the binomial calls that pass the correction.
-`nPositions` is the number of counted sites, so a site that neither
-method called is a true negative. The function also returns an indel
-row. Both call sets are single-nucleotide, so that row is empty and is
-left out below.
+negatives, and `MCC` is the Matthews correlation coefficient. Without
+`nPositions`, `TN` and `MCC` are `NA`. `featureTable = TRUE` adds the
+per-site label, and `file` writes that table. Here `refVcf` is the
+logistic-regression calls and `queryVcf` is the binomial calls that pass
+the correction. `nPositions` is the number of counted sites, so a site
+that neither method called is a true negative. The function also returns
+an indel row. Both call sets are single-nucleotide variants, so that row
+is empty and is left out below.
 
 ``` r
 
@@ -348,6 +350,9 @@ benchmarkVariants(
 
 ## Splice sites
 
+A donor is the exon-intron boundary. `fiveSSs` stores those sites, and
+each one is 9 bases. An acceptor is the intron-exon boundary. `threeSSs`
+stores those sites, and each one is 23 bases.
 [`extractSpliceSitesFromGtf()`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
 extracts donor and acceptor ranges from a GTF path or a `GRanges` of
 exons with `type` and `transcript_id`.
@@ -415,8 +420,8 @@ scoreSpliceSites(sequences = strong, siteType = 5, alt = weaker)
 #> 1 donor CAGGTAAGT         10.86     10.16  -0.7
 ```
 
-`CAGGTAAGT` is the usual human donor consensus. The third base is
-changed from G to C in `CACGTAAGT`.
+`CAGGTAAGT` is a common human donor sequence. The third base is changed
+from G to C in `CACGTAAGT`.
 
 [`applySnvsToSpliceSites()`](https://talvinstrannik.github.io/huGSVspliceR/reference/applySnvsToSpliceSites.md)
 applies the called allele to each overlapping site.
@@ -545,10 +550,6 @@ Technologies: Proceedings of the XI International Scientific Congress on
 Informatics (CSIST-2025), 29-31 October 2025, Minsk, Belarus.
 pp. 181-189.
 
-Yeo G., Burge C. B. Maximum entropy modeling of short sequence motifs
-with applications to RNA splicing signals. Journal of Computational
-Biology. 2004;11(2-3):377-394. DOI: 10.1089/1066527041410418.
-
 ## Session information
 
 ``` r
@@ -595,7 +596,7 @@ sessionInfo()
 #>  [29] S4Arrays_1.12.1             bit_4.6.0                  
 #>  [31] curl_8.3.0                  DelayedArray_0.38.2        
 #>  [33] RColorBrewer_1.1-3          abind_1.4-8                
-#>  [35] BiocParallel_1.46.0         BiocGenerics_0.58.1        
+#>  [35] BiocParallel_1.48.0.1       BiocGenerics_0.58.1        
 #>  [37] desc_1.4.3                  grid_4.6.2                 
 #>  [39] stats4_4.6.2                shinyFiles_0.9.4           
 #>  [41] xtable_1.8-8                ggplot2_4.0.5              
@@ -608,7 +609,7 @@ sessionInfo()
 #>  [55] cachem_1.1.0                parallel_4.6.2             
 #>  [57] AnnotationDbi_1.74.0        BiocManager_1.30.27        
 #>  [59] XVector_0.52.0              restfulr_0.0.17            
-#>  [61] matrixStats_1.5.0           vctrs_0.7.4                
+#>  [61] matrixStats_1.6.0           vctrs_0.7.4                
 #>  [63] Matrix_1.7-6                jsonlite_2.0.0             
 #>  [65] bookdown_0.48               IRanges_2.46.0             
 #>  [67] S4Vectors_0.50.3            bit64_4.8.6                

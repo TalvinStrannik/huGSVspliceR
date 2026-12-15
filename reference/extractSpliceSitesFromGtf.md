@@ -13,12 +13,12 @@ extractSpliceSitesFromGtf(exons)
 - exons:
 
   object of class `GRanges` with exon rows, or a character string giving
-  the path of a GTF, GFF3 or gzipped annotation file. Exon rows need a
+  the path to a GTF, GFF3 or gzipped annotation file. Exon rows need a
   `transcript_id` field. Valid formats are `"gtf"`, `"gff3"` and `"gz"`.
 
 ## Value
 
-list with two sorted objects of class `GRanges`:
+object of class list with two sorted objects of class `GRanges`:
 
 - fiveSSs:
 

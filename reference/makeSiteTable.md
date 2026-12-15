@@ -12,7 +12,7 @@ makeSiteTable(data, sample = "sample")
 
 - data:
 
-  data.frame, a character string giving the path of a delimited count
+  data.frame, a character string giving the path to a delimited count
   file, or an object of class `RangedSummarizedExperiment`. The table
   should include six mandatory fields: i) `position` - genomic position
   in the form `chrZ:coordinate`; ii) `reference` - reference base; iii)

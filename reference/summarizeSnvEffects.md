@@ -14,12 +14,13 @@ summarizeSnvEffects(calls, sites, genome)
 - calls:
 
   object of class `CollapsedVCF`, or a character string giving the path
-  of a VCF file.
+  to a VCF file.
 
 - sites:
 
-  list with `fiveSSs` and `threeSSs`, or one object of class `GRanges`.
-  A single `GRanges` must be all width 9 or all width 23.
+  object of class list with `fiveSSs` and `threeSSs`, or one object of
+  class `GRanges`. A single `GRanges` must be all width 9 or all width
+  23.
 
 - genome:
 
@@ -49,7 +50,7 @@ overlaps. Metadata columns:
 
 ## Details
 
-`sites` is the list returned by
+`sites` is the object of class list returned by
 [`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
 or
 [`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md),
@@ -57,7 +58,8 @@ or one `GRanges` of sites that already have the MaxEnt width (9 for a
 donor, 23 for an acceptor). A single `GRanges` is treated as a donor
 when every range has width 9 and as an acceptor when every range has
 width 23. The numeric score is calculated by
-[`VarCon::calculateMaxEntScanScore`](https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html).
+[`VarCon::calculateMaxEntScanScore`](https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html)
+in the package VarCon.
 
 ## References
 

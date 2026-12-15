@@ -13,7 +13,7 @@ extractSpliceSitesFromJunctions(junctions, minReads = 5)
 
 - junctions:
 
-  data.frame, or a character string giving the path of a tab-delimited
+  data.frame, or a character string giving the path to a tab-delimited
   TXT file. This file should include six mandatory fields: i) `eej_id` -
   junction identifier; ii) `gene_id` - gene identifier; iii)
   `seqnames` - chromosome name; iv) `start` - last nucleotide of the
@@ -28,7 +28,7 @@ extractSpliceSitesFromJunctions(junctions, minReads = 5)
 
 ## Value
 
-list with two objects of class `GRanges`:
+object of class list with two objects of class `GRanges`:
 
 - fiveSSs:
 
