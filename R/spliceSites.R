@@ -27,10 +27,13 @@
 #' \code{\link{extractSpliceSitesFromGtf}},
 #' \code{\link{extractSpliceSitesFromJunctions}}
 #' @examples
-#' if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
-#'     coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
-#'     extractSpliceSiteSequences(spliceSites = coords)
-#' }
+#' genome <- Biostrings::DNAStringSet(
+#'     c(chr1 = "ACGTACGTACGTACGTACGT")
+#' )
+#' extractSpliceSiteSequences(
+#'     spliceSites = GenomicRanges::GRanges("chr1:1-9:+"),
+#'     genome = genome
+#' )
 #' @export
 #' @importFrom BSgenome getSeq
 extractSpliceSiteSequences <- function(spliceSites,
@@ -350,6 +353,11 @@ extractSpliceSitesFromGtf <- function(exons) {
 #' \code{proteins} where the transcript identifier in column 1 matches
 #' \code{Ensembl_tx_names}.
 #' Multi-allelic records are expanded to one row per ALT allele.
+#' \code{OrgDb}, \code{TxDb} and \code{genome} take the annotation object
+#' or the name of the package that provides it. \code{genome} also takes
+#' a \code{DNAStringSet} named by chromosome. \code{OrgDb} also takes a
+#' data.frame with columns \code{gene_id}, \code{ensembl} and
+#' \code{symbol}. \code{gene_id} is matched to the gene id on \code{TxDb}.
 #'
 #' @param vcfFile object of class \code{VCF}, or a character string giving
 #'     the path to a VCF file.
@@ -361,11 +369,15 @@ extractSpliceSitesFromGtf <- function(exons) {
 #'     iv) PDB identifier;
 #'     v) UniProt Swiss-Prot identifier;
 #'     vi) UniProt TrEMBL identifier.
-#' @param OrgDb character string giving the name of an OrgDb package.
-#'     Default value is \code{"org.Hs.eg.db"}.
-#' @param TxDb character string giving the name of a TxDb package.
-#'     Default value is \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.
-#' @param genome character string giving the name of a BSgenome package.
+#' @param OrgDb object of class \code{OrgDb}, the name of an OrgDb
+#'     package, or a data.frame with columns \code{gene_id},
+#'     \code{ensembl} and \code{symbol}. Default value is
+#'     \code{"org.Hs.eg.db"}.
+#' @param TxDb object of class \code{TxDb}, or a character string giving
+#'     the name of a TxDb package. Default value is
+#'     \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.
+#' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
+#'     a character string giving the name of a BSgenome package.
 #'     Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.
 #' @return data.frame object of nonsynonymous substitutions with columns:
 #' \describe{
@@ -396,66 +408,62 @@ extractSpliceSitesFromGtf <- function(exons) {
 #' @seealso
 #' \code{\link{exportSnvsToVcf}}, \code{\link{filterVariants}}
 #' @examples
-#' ready <- all(vapply(
-#'     c(
-#'         "BSgenome.Hsapiens.UCSC.hg38",
-#'         "org.Hs.eg.db",
-#'         "TxDb.Hsapiens.UCSC.hg38.knownGene"
-#'     ),
-#'     requireNamespace,
-#'     logical(1),
-#'     quietly = TRUE
-#' ))
-#' if (ready) {
-#'     txdb <- getExportedValue(
-#'         "TxDb.Hsapiens.UCSC.hg38.knownGene",
-#'         "TxDb.Hsapiens.UCSC.hg38.knownGene"
+#' if (requireNamespace("txdbmaker", quietly = TRUE)) {
+#'     seq <- "ATGCCCAAAGGGAAAAAAAAA"
+#'     genome <- Biostrings::DNAStringSet(c(chr1 = seq))
+#'     txdb <- txdbmaker::makeTxDb(
+#'         transcripts = data.frame(
+#'             tx_id = 1L,
+#'             tx_name = "TX1",
+#'             tx_chrom = "chr1",
+#'             tx_strand = "+",
+#'             tx_start = 1L,
+#'             tx_end = nchar(seq),
+#'             gene_id = "GENE1"
+#'         ),
+#'         splicings = data.frame(
+#'             tx_id = 1L,
+#'             exon_rank = 1L,
+#'             exon_start = 1L,
+#'             exon_end = nchar(seq),
+#'             cds_start = 1L,
+#'             cds_end = nchar(seq)
+#'         ),
+#'         chrominfo = data.frame(
+#'             chrom = "chr1",
+#'             length = nchar(seq),
+#'             is_circular = FALSE,
+#'             genome = "toy"
+#'         )
 #'     )
-#'     genome <- getExportedValue(
-#'         "BSgenome.Hsapiens.UCSC.hg38",
-#'         "BSgenome.Hsapiens.UCSC.hg38"
-#'     )
-#'     cds <- GenomicFeatures::cdsBy(txdb, by = "tx")
-#'     ok <- vapply(cds, function(gr) {
-#'         as.character(BiocGenerics::strand(gr)[1]) == "+" &&
-#'             sum(IRanges::width(gr)) >= 3
-#'     }, logical(1))
-#'     gr <- cds[[which(ok)[1]]]
-#'     pos <- BiocGenerics::start(gr)[1]
-#'     chr <- as.character(GenomicRanges::seqnames(gr)[1])
-#'     chrLen <- unname(Seqinfo::seqlengths(genome)[chr])
-#'     ref <- as.character(BSgenome::getSeq(
-#'         genome,
-#'         GenomicRanges::GRanges(chr, IRanges::IRanges(pos, pos))
-#'     ))
-#'     alt <- paste(setdiff(c("A", "C", "G", "T"), ref), collapse = ",")
-#'     workDir <- tempdir()
+#'     workDir <- tempfile("coding-")
+#'     dir.create(workDir)
 #'     writeLines(
 #'         c(
 #'             "##fileformat=VCFv4.2",
-#'             sprintf("##contig=<ID=%s,length=%s>", chr, chrLen),
+#'             sprintf("##contig=<ID=chr1,length=%s>", nchar(seq)),
 #'             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
-#'             paste(chr, pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
+#'             paste("chr1", 4L, ".", "C", "A", "10", "PASS", ".", sep = "\t")
 #'         ),
 #'         file.path(workDir, "coding.vcf")
 #'     )
-#'     write.table(
-#'         data.frame(
-#'             transcript_id = "TX",
-#'             gene_id = "GENE",
-#'             protein_id = "PROT",
-#'             pdb_id = NA_character_,
-#'             swissprot = NA_character_,
-#'             trembl = NA_character_
-#'         ),
-#'         file = file.path(workDir, "proteins.txt"),
-#'         sep = "\t",
-#'         quote = FALSE,
-#'         row.names = FALSE
-#'     )
 #'     predictCodingChanges(
 #'         vcfFile = file.path(workDir, "coding.vcf"),
-#'         proteins = file.path(workDir, "proteins.txt")
+#'         proteins = data.frame(
+#'             transcript_id = "TX1",
+#'             gene_id = "GENE1",
+#'             protein_id = "PROT1",
+#'             pdb_id = "1ABC",
+#'             swissprot = "P11111",
+#'             trembl = "A0A111"
+#'         ),
+#'         OrgDb = data.frame(
+#'             gene_id = "GENE1",
+#'             ensembl = "ENSG00000000001",
+#'             symbol = "TOY"
+#'         ),
+#'         TxDb = txdb,
+#'         genome = genome
 #'     )
 #' }
 #' @export
@@ -468,7 +476,7 @@ predictCodingChanges <- function(
     TxDb = "TxDb.Hsapiens.UCSC.hg38.knownGene",
     genome = "BSgenome.Hsapiens.UCSC.hg38"
 ) {
-    ### Checking of required packages.
+    ### Resolve annotation objects
     models <- .loadPreTrainedModels(OrgDb, TxDb, genome)
     ### A VCF object is expanded in memory. A path is read from disk.
     if (inherits(vcfFile, "VCF")) {
@@ -545,30 +553,98 @@ predictCodingChanges <- function(
     pr
 }
 
-#' Load OrgDb, TxDb and BSgenome packages
+#' Load OrgDb, TxDb and genome annotations
 #'
-#' Load the annotation packages used to predict coding changes.
+#' Accept a package name or the annotation object. A gene table is also
+#' accepted for \code{OrgDb}. Genome is resolved before the other two so a
+#' missing OrgDb package fails before a TxDb is loaded.
 #'
-#' @param OrgDb Name of an OrgDb package
-#' @param TxDb Name of a TxDb package
-#' @param genome Name of a BSgenome package
+#' @param OrgDb An OrgDb, a package name, or a gene table
+#' @param TxDb A TxDb or a package name
+#' @param genome A BSgenome, a DNAStringSet, or a BSgenome package name
 #' @return A list with \code{txDb}, \code{orgDb} and \code{genome}
 #' @keywords internal
 #' @noRd
 .loadPreTrainedModels <- function(OrgDb, TxDb, genome) {
-    for (pkg in c(genome, OrgDb, TxDb)) {
-        if (!requireNamespace(pkg, quietly = TRUE)) {
+    list(
+        genome = .resolveGenome(genome),
+        orgDb = .resolveOrgDb(OrgDb),
+        txDb = .resolveTxDb(TxDb)
+    )
+}
+
+#' Load one annotation object from its package
+#'
+#' @param pkg Package name, also the name of the exported object
+#' @return The exported annotation object
+#' @keywords internal
+#' @noRd
+.loadNamedAnnotation <- function(pkg) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+        stop(
+            "Package '", pkg, "' is required but not installed. ",
+            "Install it with BiocManager::install('", pkg, "')."
+        )
+    }
+    get(x = pkg, envir = asNamespace(pkg))
+}
+
+#' Resolve a TxDb package name or object
+#'
+#' @param txDb A TxDb or the name of a TxDb package
+#' @return A TxDb object
+#' @keywords internal
+#' @noRd
+.resolveTxDb <- function(txDb) {
+    if (is.character(txDb)) {
+        if (length(txDb) != 1L || is.na(txDb)) {
+            stop("TxDb must be one TxDb package name or a TxDb object")
+        }
+        txDb <- .loadNamedAnnotation(txDb)
+    }
+    if (!is(txDb, "TxDb")) {
+        stop("TxDb must be one TxDb package name or a TxDb object")
+    }
+    txDb
+}
+
+#' Resolve an OrgDb package name, object or gene table
+#'
+#' A data.frame must have columns \code{gene_id}, \code{ensembl} and
+#' \code{symbol}.
+#'
+#' @param orgDb An OrgDb, a package name, or a gene table
+#' @return An OrgDb object or the gene table
+#' @keywords internal
+#' @noRd
+.resolveOrgDb <- function(orgDb) {
+    if (is.data.frame(orgDb)) {
+        need <- c("gene_id", "ensembl", "symbol")
+        missing <- setdiff(need, colnames(orgDb))
+        if (length(missing) > 0L) {
             stop(
-                "Package '", pkg, "' is required but not installed. ",
-                "Install it with BiocManager::install('", pkg, "')."
+                "OrgDb data.frame needs columns ",
+                paste(need, collapse = ", ")
             )
         }
+        return(orgDb)
     }
-    list(
-        txDb = get(x = TxDb, envir = asNamespace(TxDb)),
-        orgDb = get(x = OrgDb, envir = asNamespace(OrgDb)),
-        genome = get(x = genome, envir = asNamespace(genome))
-    )
+    if (is.character(orgDb)) {
+        if (length(orgDb) != 1L || is.na(orgDb)) {
+            stop(
+                "OrgDb must be an OrgDb package name, an OrgDb object, ",
+                "or a data.frame with columns gene_id, ensembl and symbol"
+            )
+        }
+        orgDb <- .loadNamedAnnotation(orgDb)
+    }
+    if (!is(orgDb, "OrgDb")) {
+        stop(
+            "OrgDb must be an OrgDb package name, an OrgDb object, ",
+            "or a data.frame with columns gene_id, ensembl and symbol"
+        )
+    }
+    orgDb
 }
 
 #' Build the amino-acid annotation table
@@ -632,13 +708,50 @@ predictCodingChanges <- function(
     AAs
 }
 
+#' Look up Ensembl and symbol columns for gene ids
+#'
+#' An OrgDb is queried with \code{mapIds}. A gene table is matched on
+#' \code{gene_id}, and the first row wins.
+#'
+#' @param geneIds Gene ids from \code{predictCoding}
+#' @param orgDb An OrgDb object or a gene table
+#' @return A list with \code{ensembl} and \code{symbol}
+#' @keywords internal
+#' @noRd
+.lookupGeneIds <- function(geneIds, orgDb) {
+    if (is.data.frame(orgDb)) {
+        hit <- match(as.character(geneIds), as.character(orgDb$gene_id))
+        return(list(
+            ensembl = unname(as.character(orgDb$ensembl)[hit]),
+            symbol = unname(as.character(orgDb$symbol)[hit])
+        ))
+    }
+    list(
+        ensembl = suppressMessages(mapIds(
+            x = orgDb,
+            keys = geneIds,
+            column = "ENSEMBL",
+            keytype = "ENTREZID",
+            multiVals = "first"
+        )),
+        symbol = suppressMessages(mapIds(
+            x = orgDb,
+            keys = geneIds,
+            column = "SYMBOL",
+            keytype = "ENTREZID",
+            multiVals = "first"
+        ))
+    )
+}
+
 #' Add SNV and gene-identifier columns
 #'
-#' Add Ensembl, Entrez and HUGO identifiers looked up with \code{mapIds}.
+#' Add Ensembl, Entrez and HUGO identifiers. An OrgDb is queried with
+#' \code{mapIds}. A gene table is matched on \code{gene_id}.
 #'
 #' @param AAs Result of \code{predictCoding}
 #' @param txDb A TxDb object
-#' @param orgDb An OrgDb object
+#' @param orgDb An OrgDb object or a gene table
 #' @return The same object with the identifier columns added
 #' @keywords internal
 #' @noRd
@@ -647,28 +760,17 @@ predictCodingChanges <- function(
     AAs$snv_ref <- as.character(x = AAs$REF)
     AAs$snv_alt <- as.character(x = unlist(x = AAs$ALT))
     AAs$snv_qual <- AAs$QUAL
-    AAs$Ensembl_gene_IDs <- mapIds(
-        x = orgDb,
-        keys = AAs$GENEID,
-        column = "ENSEMBL",
-        keytype = "ENTREZID",
-        multiVals = "first"
-    )
+    genes <- .lookupGeneIds(AAs$GENEID, orgDb)
+    AAs$Ensembl_gene_IDs <- genes$ensembl
     AAs$Entrez_gene_IDs <- AAs$GENEID
-    AAs$HUGO_gene_symbols <- mapIds(
-        x = orgDb,
-        keys = AAs$GENEID,
-        column = "SYMBOL",
-        keytype = "ENTREZID",
-        multiVals = "first"
-    )
-    AAs$Ensembl_tx_names <- mapIds(
+    AAs$HUGO_gene_symbols <- genes$symbol
+    AAs$Ensembl_tx_names <- suppressMessages(mapIds(
         x = txDb,
         keys = AAs$TXID,
         column = "TXNAME",
         keytype = "TXID",
         multiVals = "first"
-    )
+    ))
     AAs$Ensembl_tx_names <- substr(
         x = AAs$Ensembl_tx_names,
         start = 1,
@@ -779,37 +881,32 @@ predictCodingChanges <- function(
 #' \code{\link{scoreSpliceSites}},
 #' \code{\link{summarizeSnvEffects}}
 #' @examples
-#' if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
-#'     genome <- getExportedValue(
-#'         "BSgenome.Hsapiens.UCSC.hg38",
-#'         "BSgenome.Hsapiens.UCSC.hg38"
-#'     )
-#'     pos <- 100000L
-#'     ref <- as.character(BSgenome::getSeq(
-#'         genome,
-#'         GenomicRanges::GRanges("chr1", IRanges::IRanges(pos, pos))
-#'     ))
-#'     alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
-#'     workDir <- tempdir()
-#'     writeLines(
-#'         c(
-#'             "##fileformat=VCFv4.2",
-#'             "##contig=<ID=chr1,length=248956422>",
-#'             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
-#'             paste("chr1", pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
-#'         ),
-#'         file.path(workDir, "splice.vcf")
-#'     )
-#'     applySnvsToSpliceSites(
-#'         spliceSites = GenomicRanges::GRanges(
-#'             "chr1:99995-100010:+",
-#'             ss_id = "ss1",
-#'             gene_id = "GENE1",
-#'             transcript_id = "TX1"
-#'         ),
-#'         vcfFile = file.path(workDir, "splice.vcf")
-#'     )
-#' }
+#' genome <- Biostrings::DNAStringSet(
+#'     c(chr1 = paste(rep("ACGT", 30), collapse = ""))
+#' )
+#' ref <- substr(as.character(genome[["chr1"]]), 12L, 12L)
+#' alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
+#' workDir <- tempfile("splice-")
+#' dir.create(workDir)
+#' writeLines(
+#'     c(
+#'         "##fileformat=VCFv4.2",
+#'         "##contig=<ID=chr1,length=120>",
+#'         "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+#'         paste("chr1", 12L, ".", ref, alt, "10", "PASS", ".", sep = "\t")
+#'     ),
+#'     file.path(workDir, "splice.vcf")
+#' )
+#' applySnvsToSpliceSites(
+#'     spliceSites = GenomicRanges::GRanges(
+#'         "chr1:10-18:+",
+#'         ss_id = "ss1",
+#'         gene_id = "GENE1",
+#'         transcript_id = "TX1"
+#'     ),
+#'     vcfFile = file.path(workDir, "splice.vcf"),
+#'     genome = genome
+#' )
 #' @export
 #' @importFrom SummarizedExperiment rowRanges
 applySnvsToSpliceSites <- function(spliceSites,

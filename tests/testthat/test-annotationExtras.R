@@ -261,6 +261,125 @@ test_that("coding annotation columns are selected by name", {
     expect_equal(ncol(out), 23L)
 })
 
+toy_coding_seq <- function() {
+    "ATGCCCAAAGGGAAAAAAAAA"
+}
+
+toy_coding_txdb <- function(seq = toy_coding_seq()) {
+    txdbmaker::makeTxDb(
+        transcripts = data.frame(
+            tx_id = 1L,
+            tx_name = "TX1",
+            tx_chrom = "chr1",
+            tx_strand = "+",
+            tx_start = 1L,
+            tx_end = nchar(seq),
+            gene_id = "GENE1",
+            stringsAsFactors = FALSE
+        ),
+        splicings = data.frame(
+            tx_id = 1L,
+            exon_rank = 1L,
+            exon_start = 1L,
+            exon_end = nchar(seq),
+            cds_start = 1L,
+            cds_end = nchar(seq),
+            stringsAsFactors = FALSE
+        ),
+        chrominfo = data.frame(
+            chrom = "chr1",
+            length = nchar(seq),
+            is_circular = FALSE,
+            genome = "toy",
+            stringsAsFactors = FALSE
+        )
+    )
+}
+
+toy_coding_genes <- function() {
+    data.frame(
+        gene_id = "GENE1",
+        ensembl = "ENSG00000000001",
+        symbol = "TOY",
+        stringsAsFactors = FALSE
+    )
+}
+
+toy_coding_proteins <- function() {
+    data.frame(
+        transcript_id = "TX1",
+        gene_id = "GENE1",
+        protein_id = "PROT1",
+        pdb_id = "1ABC",
+        swissprot = "P11111",
+        trembl = "A0A111",
+        stringsAsFactors = FALSE
+    )
+}
+
+write_coding_vcf <- function(path, seq, alt = "A") {
+    writeLines(
+        c(
+            "##fileformat=VCFv4.2",
+            sprintf("##contig=<ID=chr1,length=%s>", nchar(seq)),
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+            paste("chr1", 4L, ".", "C", alt, "10", "PASS", ".", sep = "\t"),
+            paste("chr1", 6L, ".", "C", "T", "20", "PASS", ".", sep = "\t")
+        ),
+        path
+    )
+}
+
+test_that("predictCodingChanges annotates one nonsynonymous codon", {
+    skip_if_not_installed("txdbmaker")
+    seq <- toy_coding_seq()
+    td <- tempfile("aa-")
+    dir.create(td)
+    write_coding_vcf(file.path(td, "coding.vcf"), seq)
+    out <- predictCodingChanges(
+        vcfFile = file.path(td, "coding.vcf"),
+        proteins = toy_coding_proteins(),
+        OrgDb = toy_coding_genes(),
+        TxDb = toy_coding_txdb(seq),
+        genome = Biostrings::DNAStringSet(c(chr1 = seq))
+    )
+    expect_equal(colnames(out), huGSVspliceR:::.aaResultColumns())
+    expect_equal(nrow(out), 1L)
+    expect_equal(out$start, 4L)
+    expect_equal(out$REFAA, "P")
+    expect_equal(out$VARAA, "T")
+    expect_equal(out$ref_codon, "CCC")
+    expect_equal(out$alt_codon, "ACC")
+    expect_equal(out$snv_ref, "C")
+    expect_equal(out$snv_alt, "A")
+    expect_equal(out$snv_qual, 10)
+    expect_equal(out$Ensembl_gene_IDs, "ENSG00000000001")
+    expect_equal(out$Entrez_gene_IDs, "GENE1")
+    expect_equal(out$HUGO_gene_symbols, "TOY")
+    expect_equal(out$Ensembl_tx_names, "TX1")
+    expect_equal(out$protein_id, "PROT1")
+    expect_equal(out$pdb_id, "1ABC")
+    expect_equal(out$uniprot.swissprot_id, "P11111")
+    expect_equal(out$uniprot.trembl_id, "A0A111")
+})
+
+test_that("predictCodingChanges rejects a gene table with the wrong columns", {
+    seq <- toy_coding_seq()
+    td <- tempfile("aa-")
+    dir.create(td)
+    write_coding_vcf(file.path(td, "coding.vcf"), seq)
+    expect_error(
+        predictCodingChanges(
+            vcfFile = file.path(td, "coding.vcf"),
+            proteins = toy_coding_proteins(),
+            OrgDb = data.frame(gene_id = "GENE1", symbol = "TOY"),
+            TxDb = "not-a-txdb",
+            genome = Biostrings::DNAStringSet(c(chr1 = seq))
+        ),
+        "gene_id, ensembl, symbol"
+    )
+})
+
 test_that("predictCodingChanges stops when the OrgDb package is missing", {
     skip_if(requireNamespace("org.Hs.eg.db", quietly = TRUE))
     td <- tempfile("aa-")
@@ -291,7 +410,8 @@ test_that("predictCodingChanges stops when the OrgDb package is missing", {
     expect_error(
         predictCodingChanges(
             vcfFile = file.path(td, "coding.vcf"),
-            proteins = file.path(td, "proteins.txt")
+            proteins = file.path(td, "proteins.txt"),
+            genome = Biostrings::DNAStringSet(c(chr1 = "ATGC"))
         ),
         "org.Hs.eg.db"
     )

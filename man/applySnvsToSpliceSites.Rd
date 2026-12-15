@@ -49,37 +49,32 @@ The function warns and returns \code{NULL} when nothing overlaps.
 Multi-allelic records are expanded to one allele each.
 }
 \examples{
-if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
-    genome <- getExportedValue(
-        "BSgenome.Hsapiens.UCSC.hg38",
-        "BSgenome.Hsapiens.UCSC.hg38"
-    )
-    pos <- 100000L
-    ref <- as.character(BSgenome::getSeq(
-        genome,
-        GenomicRanges::GRanges("chr1", IRanges::IRanges(pos, pos))
-    ))
-    alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
-    workDir <- tempdir()
-    writeLines(
-        c(
-            "##fileformat=VCFv4.2",
-            "##contig=<ID=chr1,length=248956422>",
-            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
-            paste("chr1", pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
-        ),
-        file.path(workDir, "splice.vcf")
-    )
-    applySnvsToSpliceSites(
-        spliceSites = GenomicRanges::GRanges(
-            "chr1:99995-100010:+",
-            ss_id = "ss1",
-            gene_id = "GENE1",
-            transcript_id = "TX1"
-        ),
-        vcfFile = file.path(workDir, "splice.vcf")
-    )
-}
+genome <- Biostrings::DNAStringSet(
+    c(chr1 = paste(rep("ACGT", 30), collapse = ""))
+)
+ref <- substr(as.character(genome[["chr1"]]), 12L, 12L)
+alt <- setdiff(c("A", "C", "G", "T"), ref)[1]
+workDir <- tempfile("splice-")
+dir.create(workDir)
+writeLines(
+    c(
+        "##fileformat=VCFv4.2",
+        "##contig=<ID=chr1,length=120>",
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        paste("chr1", 12L, ".", ref, alt, "10", "PASS", ".", sep = "\t")
+    ),
+    file.path(workDir, "splice.vcf")
+)
+applySnvsToSpliceSites(
+    spliceSites = GenomicRanges::GRanges(
+        "chr1:10-18:+",
+        ss_id = "ss1",
+        gene_id = "GENE1",
+        transcript_id = "TX1"
+    ),
+    vcfFile = file.path(workDir, "splice.vcf"),
+    genome = genome
+)
 }
 \seealso{
 \code{\link{extractSpliceSiteSequences}},

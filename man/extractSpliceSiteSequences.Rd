@@ -33,10 +33,13 @@ Use the \code{fiveSSs} or \code{threeSSs} object returned by
 \code{chr:start-end_str+}.
 }
 \examples{
-if (requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
-    coords <- GenomicRanges::GRanges("chr1:100000-100008:+")
-    extractSpliceSiteSequences(spliceSites = coords)
-}
+genome <- Biostrings::DNAStringSet(
+    c(chr1 = "ACGTACGTACGTACGTACGT")
+)
+extractSpliceSiteSequences(
+    spliceSites = GenomicRanges::GRanges("chr1:1-9:+"),
+    genome = genome
+)
 }
 \seealso{
 \code{\link{scoreSpliceSites}},

@@ -98,12 +98,11 @@ is \code{depth * rate}. The reported value is the upper tail, the same
 probability as \code{poisson.test} with \code{alternative = "greater"}.
 
 \code{fisher} is Fisher's exact test of the same count against
-\code{rate}. The 2x2 table is built in this function. It is not read
-from a second experiment. The sample row is the alternate count and the
-reference count. The control row is an integer error sample whose
-alternate fraction is \code{rate}. Its depth is the smallest multiple
-of the nearest integer to \code{1/rate} that is at least the site
-depth, and its alternate count is the nearest integer to
+\code{rate}. The 2x2 table is built in this function. The sample row is the
+alternate count and the reference count. The control row is an integer
+error sample whose alternate fraction is \code{rate}. Its depth is the
+smallest multiple of the nearest integer to \code{1/rate} that is at least
+the site depth, and its alternate count is the nearest integer to
 \code{control depth * rate}. For the default rate \code{0.001} that
 multiple is 1000, so a site of depth 100 is compared with 1 alternate
 read and 999 reference reads. The reported value is the upper tail,

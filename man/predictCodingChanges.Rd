@@ -25,13 +25,17 @@ iv) PDB identifier;
 v) UniProt Swiss-Prot identifier;
 vi) UniProt TrEMBL identifier.}
 
-\item{OrgDb}{character string giving the name of an OrgDb package.
-Default value is \code{"org.Hs.eg.db"}.}
+\item{OrgDb}{object of class \code{OrgDb}, the name of an OrgDb
+package, or a data.frame with columns \code{gene_id},
+\code{ensembl} and \code{symbol}. Default value is
+\code{"org.Hs.eg.db"}.}
 
-\item{TxDb}{character string giving the name of a TxDb package.
-Default value is \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.}
+\item{TxDb}{object of class \code{TxDb}, or a character string giving
+the name of a TxDb package. Default value is
+\code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.}
 
-\item{genome}{character string giving the name of a BSgenome package.
+\item{genome}{object of class \code{BSgenome} or \code{DNAStringSet}, or
+a character string giving the name of a BSgenome package.
 Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
@@ -75,68 +79,69 @@ Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
 \code{proteins} where the transcript identifier in column 1 matches
 \code{Ensembl_tx_names}.
 Multi-allelic records are expanded to one row per ALT allele.
+\code{OrgDb}, \code{TxDb} and \code{genome} take the annotation object
+or the name of the package that provides it. \code{genome} also takes
+a \code{DNAStringSet} named by chromosome. \code{OrgDb} also takes a
+data.frame with columns \code{gene_id}, \code{ensembl} and
+\code{symbol}. \code{gene_id} is matched to the gene id on \code{TxDb}.
 }
 \examples{
-ready <- all(vapply(
-    c(
-        "BSgenome.Hsapiens.UCSC.hg38",
-        "org.Hs.eg.db",
-        "TxDb.Hsapiens.UCSC.hg38.knownGene"
-    ),
-    requireNamespace,
-    logical(1),
-    quietly = TRUE
-))
-if (ready) {
-    txdb <- getExportedValue(
-        "TxDb.Hsapiens.UCSC.hg38.knownGene",
-        "TxDb.Hsapiens.UCSC.hg38.knownGene"
+if (requireNamespace("txdbmaker", quietly = TRUE)) {
+    seq <- "ATGCCCAAAGGGAAAAAAAAA"
+    genome <- Biostrings::DNAStringSet(c(chr1 = seq))
+    txdb <- txdbmaker::makeTxDb(
+        transcripts = data.frame(
+            tx_id = 1L,
+            tx_name = "TX1",
+            tx_chrom = "chr1",
+            tx_strand = "+",
+            tx_start = 1L,
+            tx_end = nchar(seq),
+            gene_id = "GENE1"
+        ),
+        splicings = data.frame(
+            tx_id = 1L,
+            exon_rank = 1L,
+            exon_start = 1L,
+            exon_end = nchar(seq),
+            cds_start = 1L,
+            cds_end = nchar(seq)
+        ),
+        chrominfo = data.frame(
+            chrom = "chr1",
+            length = nchar(seq),
+            is_circular = FALSE,
+            genome = "toy"
+        )
     )
-    genome <- getExportedValue(
-        "BSgenome.Hsapiens.UCSC.hg38",
-        "BSgenome.Hsapiens.UCSC.hg38"
-    )
-    cds <- GenomicFeatures::cdsBy(txdb, by = "tx")
-    ok <- vapply(cds, function(gr) {
-        as.character(BiocGenerics::strand(gr)[1]) == "+" &&
-            sum(IRanges::width(gr)) >= 3
-    }, logical(1))
-    gr <- cds[[which(ok)[1]]]
-    pos <- BiocGenerics::start(gr)[1]
-    chr <- as.character(GenomicRanges::seqnames(gr)[1])
-    chrLen <- unname(Seqinfo::seqlengths(genome)[chr])
-    ref <- as.character(BSgenome::getSeq(
-        genome,
-        GenomicRanges::GRanges(chr, IRanges::IRanges(pos, pos))
-    ))
-    alt <- paste(setdiff(c("A", "C", "G", "T"), ref), collapse = ",")
-    workDir <- tempdir()
+    workDir <- tempfile("coding-")
+    dir.create(workDir)
     writeLines(
         c(
             "##fileformat=VCFv4.2",
-            sprintf("##contig=<ID=\%s,length=\%s>", chr, chrLen),
+            sprintf("##contig=<ID=chr1,length=\%s>", nchar(seq)),
             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
-            paste(chr, pos, ".", ref, alt, "10", "PASS", ".", sep = "\t")
+            paste("chr1", 4L, ".", "C", "A", "10", "PASS", ".", sep = "\t")
         ),
         file.path(workDir, "coding.vcf")
     )
-    write.table(
-        data.frame(
-            transcript_id = "TX",
-            gene_id = "GENE",
-            protein_id = "PROT",
-            pdb_id = NA_character_,
-            swissprot = NA_character_,
-            trembl = NA_character_
-        ),
-        file = file.path(workDir, "proteins.txt"),
-        sep = "\t",
-        quote = FALSE,
-        row.names = FALSE
-    )
     predictCodingChanges(
         vcfFile = file.path(workDir, "coding.vcf"),
-        proteins = file.path(workDir, "proteins.txt")
+        proteins = data.frame(
+            transcript_id = "TX1",
+            gene_id = "GENE1",
+            protein_id = "PROT1",
+            pdb_id = "1ABC",
+            swissprot = "P11111",
+            trembl = "A0A111"
+        ),
+        OrgDb = data.frame(
+            gene_id = "GENE1",
+            ensembl = "ENSG00000000001",
+            symbol = "TOY"
+        ),
+        TxDb = txdb,
+        genome = genome
     )
 }
 }
