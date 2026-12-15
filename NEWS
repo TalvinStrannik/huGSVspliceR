@@ -2,9 +2,21 @@ Changes in version 0.99.0 (2026-12-15)
 
 NEW FEATURES
 
-    1. Initial Bioconductor submission of huGSVspliceR
-    2. Call SNVs from A, C, G and T base counts with an exact binomial test, an exact Poisson test, Fisher's exact test, a Shannon entropy score, the reference-read fraction, or a classifier saved by SNPSimulatoR
-    3. Link each called variant to the splice site it overlaps and report the splice-site score before and after the substitution
-    4. Take splice sites, the donor and acceptor boundaries of introns, from a GTF annotation or from exon-exon junctions
-    5. Score splice sites with MaxEntScan and add a coding consequence for each variant
-    6. Read QC, alignment and GATK preprocessing stay in the companion package huGSVcalleR
+    o Initial Bioconductor submission of huGSVspliceR
+
+    o Call SNVs from A, C, G and T base counts with an exact binomial
+      test, an exact Poisson test, Fisher's exact test, a Shannon
+      entropy score, the reference-read fraction, or a classifier saved
+      by SNPSimulatoR
+
+    o Link each called variant to the splice site it overlaps and report
+      the splice-site score before and after the substitution
+
+    o Take splice sites, the donor and acceptor boundaries of introns,
+      from a GTF annotation or from exon-exon junctions
+
+    o Score splice sites with MaxEntScan and add a coding consequence
+      for each variant
+
+    o Read QC, alignment and GATK preprocessing stay in the companion
+      package huGSVcalleR
