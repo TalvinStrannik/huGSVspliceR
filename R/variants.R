@@ -34,8 +34,9 @@
 #'     divided by INFO/DP. Default value is 0.
 #' @param minAlleleHeterozygosity numeric value giving the minimum of the
 #'     largest INFO/MM count divided by INFO/DP. Default value is 0.
-#' @param index a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, bgzip
-#'     the file and write a tabix index. Used only when \code{file} is not
+#' @param index a logical value, \code{TRUE} or \code{FALSE}.
+#'     If \code{TRUE}, bgzip the file and write a tabix index.
+#'     Used only when \code{file} is not
 #'     \code{NULL}. Default value is \code{FALSE}.
 #' @param file character string giving the path to a VCF file to write.
 #'     Default value is \code{NULL}, which returns the object and skips
@@ -336,8 +337,9 @@ filterVariants <- function(vcfFile,
 #'     the path to the truth VCF.
 #' @param queryVcf object of class \code{VCF}, or a character string giving
 #'     the path to the called VCF.
-#' @param featureTable a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
-#'     attach a per-variant table as the \code{featureTable} attribute.
+#' @param featureTable a logical value, \code{TRUE} or \code{FALSE}.
+#'     If \code{TRUE}, attach a per-variant table as the
+#'     \code{featureTable} attribute.
 #'     Default value is \code{FALSE}.
 #' @param nPositions integer giving the number of positions at which a
 #'     variant could have been called. Default value is \code{NULL}, which

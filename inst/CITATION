@@ -80,7 +80,7 @@ bibentry(
         person("Mikalai M.", "Yatskou"),
         person("E. V.", "Smolyakova"),
         person("Viktor V.", "Skakun"),
-        person("Vasiliy V.", "Grinev")
+        person("Vasily V.", "Grinev")
     ),
     journal = "Advances in Transdisciplinary Engineering",
     year = "2023",

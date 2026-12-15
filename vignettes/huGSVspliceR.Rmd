@@ -219,20 +219,22 @@ near <- order(abs(scores$ML_Probability - 0.5))
 head(scores[near, c("ML_Probability", "ML_Prediction")])
 ```
 
-Twenty-six sites are called. The rows in this example are the ones closest to the
-threshold: one just above 0.5 and the next ones below it.
+Twenty-six sites are called. The rows in this example are the ones
+closest to the threshold: one just above 0.5 and the next ones below it.
 
 # VCF, filtering and benchmark
 
 `exportSnvsToVcf()` exports scored sites to a `CollapsedVCF` object.
-`file` writes that object to a VCF file when it is set. Sites
-with no alternate read are omitted. `score` names the column written into `QUAL`.
+`file` writes that object to a VCF file when it is set. Sites with no
+alternate read are omitted. `score` names the column written into `QUAL`.
 A p-value column (for `entropy`, `binomial`, `poisson`, `fisher` or
 `p_adjust`) is written as `-10 * log10(p)`. A p-value of 0 is written
 as 1000. `callSnvs()` uses the same encoding when `file` is set.
 `phred = TRUE` turns a probability between 0 and 1, such as
-`ML_Probability`, into `-10 * log10(1 - p)`. `phred = FALSE` copies a
-probability or a class label. `file` writes the VCF when it is set.
+`ML_Probability`, into `-10 * log10(1 - p)`. `counting` is the
+reference-read fraction and is copied as that fraction.
+`phred = FALSE` copies a probability or a class label.
+`file` writes the VCF when it is set.
 
 `filterVariants()` filters records by region, score, depth and allele
 fraction. `depth` is the minimum `DP`.
@@ -327,8 +329,8 @@ sitesFromExons
 The reference below is a short `chr1` sequence long enough to cover
 the two exons. `scoreSpliceSites()` scores a donor of 9 bases when
 `siteType` is 5 and an acceptor of 23 bases when `siteType` is 3.
-`alt` is the same sites after a base change. The result then also has `score_alt` and
-`delta`, the alternate score minus the reference score.
+`alt` is the same sites after a base change. The result then also has
+`score_alt` and `delta`, the alternate score minus the reference score.
 
 ```{r score, eval = requireNamespace("VarCon", quietly = TRUE)}
 toy <- Biostrings::DNAStringSet(
@@ -346,8 +348,9 @@ changed from G to C in `CACGTAAGT`.
 
 `applySnvsToSpliceSites()` applies the called allele to each
 overlapping site. `summarizeSnvEffects()` summarizes the MaxEntScan
-score before and after that substitution for every donor and acceptor. `calls` is a `VCF` object or
-a path. `sites` is the list from the extraction functions, or one
+score before and after that substitution for every donor and acceptor.
+`calls` is a `VCF` object or a path. `sites` is the list from the
+extraction functions, or one
 `GRanges` of width 9 or 23.
 
 ```{r effect, eval = requireNamespace("VarCon", quietly = TRUE)}

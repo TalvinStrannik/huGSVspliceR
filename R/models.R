@@ -244,16 +244,20 @@ loadSnvModel <- function(file) {
     table <- .tableFromSites(sites)
     features <- .featuresFromTable(table, threads = threads)
     ok <- is.finite(features$x_sum_norm) & is.finite(features$total)
-    if (!any(ok)) {
-        stop("No sites have a finite coverage and allele fraction")
+    prob <- rep(NA_real_, nrow(table))
+    if (any(ok)) {
+        prob[ok] <- .predictSnpModel(
+            model, features[ok, , drop = FALSE]
+        )
     }
-    prob <- .predictSnpModel(model, features[ok, , drop = FALSE])
-    out <- table[ok, PILEUP_COLUMNS, drop = FALSE]
+    out <- table[, PILEUP_COLUMNS, drop = FALSE]
     out$ML_Probability <- as.numeric(prob)
     if (probability) {
         out$ML_Prediction <- out$ML_Probability
     } else {
-        out$ML_Prediction <- as.integer(prob >= threshold)
+        pred <- rep(NA_integer_, nrow(table))
+        pred[ok] <- as.integer(prob[ok] >= threshold)
+        out$ML_Prediction <- pred
     }
     rownames(out) <- NULL
     .asSites(out, sample = sample)

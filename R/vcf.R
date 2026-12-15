@@ -274,9 +274,10 @@
     qual <- collapsed$score
     if (score %in% .pvalueScoreColumns()) {
         qual <- .qualFromScores(qual, score)
-    } else if (isTRUE(phred)) {
+    } else if (isTRUE(phred) && !identical(score, "counting")) {
         # -10 log10 of one minus the score, the Phred quality of the call
         # A complement below 1e-10, including a score of 1, is written as 100
+        # counting is the reference-read fraction and stays that fraction
         if (!is.numeric(qual) || anyNA(qual) || any(qual < 0 | qual > 1)) {
             stop("phred = TRUE needs scores between 0 and 1")
         }
@@ -418,7 +419,9 @@
 #' \code{phred = TRUE} is for a probability from 0 to 1, such as
 #' \code{ML_Probability}. It writes \eqn{-10 \log_{10}(1 - p)}. A score of
 #' 1, and any score whose complement is below \code{1e-10}, is written as
-#' 100. \code{phred = FALSE} copies a probability or a class label and
+#' 100. \code{counting} is the reference-read fraction. It is copied into
+#' \code{QUAL} and is not treated as a probability.
+#' \code{phred = FALSE} copies a probability or a class label and
 #' rounds a numeric value to four digits.
 #' \code{INFO} carries \code{DP}, \code{MMsum} and \code{MM}. Sites with no
 #' alternative reads are omitted, because a VCF record needs an ALT allele.
@@ -439,9 +442,10 @@
 #'     \code{entropy}, \code{counting} or \code{ML_Prediction}. With
 #'     \code{phred = TRUE} and \code{score = "ML_Prediction"},
 #'     \code{ML_Probability} is used when that column is present.
-#' @param phred a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
-#'     a probability to a Phred quality \eqn{-10 \log_{10}(1 - p)}.
-#'     P-value columns are always written as \eqn{-10 \log_{10}(p)}.
+#' @param phred a logical value, \code{TRUE} or \code{FALSE}.
+#'     If \code{TRUE}, convert \code{ML_Probability} to a Phred quality
+#'     \eqn{-10 \log_{10}(1 - p)}. P-value columns are always written as
+#'     \eqn{-10 \log_{10}(p)}. \code{counting} is copied as the fraction.
 #'     If \code{FALSE}, copy a probability or a class label as it is.
 #'     Default value is \code{TRUE}.
 #' @return object of class \code{CollapsedVCF}. Fixed fields are

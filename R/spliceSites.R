@@ -348,7 +348,12 @@ extractSpliceSitesFromGtf <- function(exons) {
 #' \code{VariantAnnotation::predictCoding} places each SNV on the coding
 #' sequence. Rows with consequence \code{nonsynonymous} are kept.
 #' Gene symbols and Ensembl gene identifiers come from \code{OrgDb}.
-#' Transcript names come from \code{TxDb}.
+#' An \code{OrgDb} is queried by Entrez gene id. That is the gene id
+#' stored by \code{TxDb.Hsapiens.UCSC.hg38.knownGene}. A TxDb that stores
+#' Ensembl gene ids does not resolve symbols on this path. Pass a
+#' data.frame with \code{gene_id}, \code{ensembl} and \code{symbol} to
+#' match those ids directly.
+#' Transcript names come from \code{TxDb} and are matched in full.
 #' Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
 #' \code{proteins} where the transcript identifier in column 1 matches
 #' \code{Ensembl_tx_names}.
@@ -371,8 +376,8 @@ extractSpliceSitesFromGtf <- function(exons) {
 #'     vi) UniProt TrEMBL identifier.
 #' @param OrgDb object of class \code{OrgDb}, the name of an OrgDb
 #'     package, or a data.frame with columns \code{gene_id},
-#'     \code{ensembl} and \code{symbol}. Default value is
-#'     \code{"org.Hs.eg.db"}.
+#'     \code{ensembl} and \code{symbol}. An \code{OrgDb} is queried by
+#'     Entrez gene id. Default value is \code{"org.Hs.eg.db"}.
 #' @param TxDb object of class \code{TxDb}, or a character string giving
 #'     the name of a TxDb package. Default value is
 #'     \code{"TxDb.Hsapiens.UCSC.hg38.knownGene"}.
@@ -727,27 +732,27 @@ predictCodingChanges <- function(
         ))
     }
     list(
-        ensembl = suppressMessages(mapIds(
+        ensembl = unname(as.character(mapIds(
             x = orgDb,
             keys = geneIds,
             column = "ENSEMBL",
             keytype = "ENTREZID",
             multiVals = "first"
-        )),
-        symbol = suppressMessages(mapIds(
+        ))),
+        symbol = unname(as.character(mapIds(
             x = orgDb,
             keys = geneIds,
             column = "SYMBOL",
             keytype = "ENTREZID",
             multiVals = "first"
-        ))
+        )))
     )
 }
 
 #' Add SNV and gene-identifier columns
 #'
-#' Add Ensembl, Entrez and HUGO identifiers. An OrgDb is queried with
-#' \code{mapIds}. A gene table is matched on \code{gene_id}.
+#' Add Ensembl, Entrez and HUGO identifiers. An OrgDb is queried by
+#' Entrez id with \code{mapIds}. A gene table is matched on \code{gene_id}.
 #'
 #' @param AAs Result of \code{predictCoding}
 #' @param txDb A TxDb object
@@ -764,18 +769,13 @@ predictCodingChanges <- function(
     AAs$Ensembl_gene_IDs <- genes$ensembl
     AAs$Entrez_gene_IDs <- AAs$GENEID
     AAs$HUGO_gene_symbols <- genes$symbol
-    AAs$Ensembl_tx_names <- suppressMessages(mapIds(
+    AAs$Ensembl_tx_names <- unname(as.character(mapIds(
         x = txDb,
         keys = AAs$TXID,
         column = "TXNAME",
         keytype = "TXID",
         multiVals = "first"
-    ))
-    AAs$Ensembl_tx_names <- substr(
-        x = AAs$Ensembl_tx_names,
-        start = 1,
-        stop = 15
-    )
+    )))
     AAs
 }
 

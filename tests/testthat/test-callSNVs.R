@@ -100,6 +100,26 @@ test_that("callSNVs entropy and poisson write one row per pileup site", {
     }
 })
 
+test_that("the classifier keeps a site with no reads", {
+    sites <- makeSiteTable(data.frame(
+        position = c("chr1:1", "chr1:2"),
+        reference = c("A", "A"),
+        A = c(0L, 10L),
+        C = c(0L, 10L),
+        G = 0L,
+        T = 0L,
+        stringsAsFactors = FALSE
+    ))
+    scored <- callSnvs(sites, criteria = "ml")
+    prob <- SummarizedExperiment::rowData(scored)$ML_Probability
+    pred <- SummarizedExperiment::rowData(scored)$ML_Prediction
+    expect_equal(nrow(scored), 2L)
+    expect_true(is.na(prob[[1L]]))
+    expect_true(is.finite(prob[[2L]]))
+    expect_true(is.na(pred[[1L]]))
+    expect_true(pred[[2L]] %in% c(0L, 1L))
+})
+
 test_that("callSNVs log_reg writes probabilities between 0 and 1", {
     fr <- system.file("extdata", "test_pileup.csv", package = "huGSVspliceR")
     skip_if(fr == "", "test pileup not available")

@@ -19,8 +19,9 @@ the path to the truth VCF.}
 \item{queryVcf}{object of class \code{VCF}, or a character string giving
 the path to the called VCF.}
 
-\item{featureTable}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
-attach a per-variant table as the \code{featureTable} attribute.
+\item{featureTable}{a logical value, \code{TRUE} or \code{FALSE}.
+If \code{TRUE}, attach a per-variant table as the
+\code{featureTable} attribute.
 Default value is \code{FALSE}.}
 
 \item{nPositions}{integer giving the number of positions at which a

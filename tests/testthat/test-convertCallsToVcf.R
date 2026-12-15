@@ -167,6 +167,21 @@ test_that("a p-value of 1e-8 is stored as a Phred QUAL", {
     expect_false(any(VariantAnnotation::qual(copied) == 0))
 })
 
+test_that("counting is copied as the reference fraction", {
+    calls <- data.frame(
+        position = c("chr1:1", "chr1:2"),
+        reference = c("A", "A"),
+        A = c(90L, 10L),
+        C = c(10L, 90L),
+        G = 0L,
+        T = 0L,
+        counting = c(0.9, 0.1),
+        stringsAsFactors = FALSE
+    )
+    vcf <- exportSnvsToVcf(makeSiteTable(calls), score = "counting")
+    expect_equal(unname(VariantAnnotation::qual(vcf)), c(0.9, 0.1))
+})
+
 test_that("class labels are not converted as if they were probabilities", {
     calls <- data.frame(
         position = c("chr1:100", "chr1:200"),

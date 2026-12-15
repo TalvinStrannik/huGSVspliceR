@@ -660,8 +660,9 @@
 #'     file should include three mandatory fields: i) \code{seqnames} -
 #'     chromosome name; ii) \code{start} - start coordinate; iii)
 #'     \code{end} - end coordinate. Default value is \code{"SeqInfo"}.
-#' @param canonicalOnly a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
-#'     keep chromosomes 1-22, X, Y, M and MT. Default value is \code{TRUE}.
+#' @param canonicalOnly a logical value, \code{TRUE} or \code{FALSE}.
+#'     If \code{TRUE}, keep chromosomes 1-22, X, Y, M and MT.
+#'     Default value is \code{TRUE}.
 #' @param depth numeric value giving the maximum number of overlapping
 #'     alignments at one position. Default value is \code{1e6}.
 #' @param baseq numeric value giving the minimum base quality.

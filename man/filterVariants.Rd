@@ -42,8 +42,9 @@ divided by INFO/DP. Default value is 0.}
 \item{minAlleleHeterozygosity}{numeric value giving the minimum of the
 largest INFO/MM count divided by INFO/DP. Default value is 0.}
 
-\item{index}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, bgzip
-the file and write a tabix index. Used only when \code{file} is not
+\item{index}{a logical value, \code{TRUE} or \code{FALSE}.
+If \code{TRUE}, bgzip the file and write a tabix index.
+Used only when \code{file} is not
 \code{NULL}. Default value is \code{FALSE}.}
 
 \item{file}{character string giving the path to a VCF file to write.

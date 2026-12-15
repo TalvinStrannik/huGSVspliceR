@@ -53,6 +53,8 @@
 #' is accepted. \code{probability = TRUE} stores the SNP probability in
 #' \code{ML_Prediction}. With the default \code{FALSE}, that column is the
 #' class label 0 or 1, and the probability stays in \code{ML_Probability}.
+#' A site whose coverage is not finite stays in the table. Its
+#' \code{ML_Probability} and \code{ML_Prediction} are \code{NA}.
 #' This function reads nucleotide counts. Genome sequence is supplied by
 #' the counting and splice-site functions.
 #'
@@ -79,9 +81,9 @@
 #'     giving the path to an RDS file, or an object of class
 #'     \code{SNPModel}. Used when \code{criteria = "ml"}.
 #'     Default value is \code{"log_reg"}.
-#' @param probability a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}
-#'     and \code{criteria = "ml"}, \code{ML_Prediction} stores the SNP
-#'     probability. Default value is \code{FALSE}.
+#' @param probability a logical value, \code{TRUE} or \code{FALSE}.
+#'     If \code{TRUE} and \code{criteria = "ml"}, \code{ML_Prediction}
+#'     stores the SNP probability. Default value is \code{FALSE}.
 #' @param file character string giving the path to a VCF file to write.
 #'     Default value is \code{NULL}, which returns the site table and
 #'     skips the file.

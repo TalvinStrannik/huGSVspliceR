@@ -265,11 +265,11 @@ toy_coding_seq <- function() {
     "ATGCCCAAAGGGAAAAAAAAA"
 }
 
-toy_coding_txdb <- function(seq = toy_coding_seq()) {
+toy_coding_txdb <- function(seq = toy_coding_seq(), txName = "TX1") {
     txdbmaker::makeTxDb(
         transcripts = data.frame(
             tx_id = 1L,
-            tx_name = "TX1",
+            tx_name = txName,
             tx_chrom = "chr1",
             tx_strand = "+",
             tx_start = 1L,
@@ -305,9 +305,9 @@ toy_coding_genes <- function() {
     )
 }
 
-toy_coding_proteins <- function() {
+toy_coding_proteins <- function(txName = "TX1") {
     data.frame(
-        transcript_id = "TX1",
+        transcript_id = txName,
         gene_id = "GENE1",
         protein_id = "PROT1",
         pdb_id = "1ABC",
@@ -361,6 +361,24 @@ test_that("predictCodingChanges annotates one nonsynonymous codon", {
     expect_equal(out$pdb_id, "1ABC")
     expect_equal(out$uniprot.swissprot_id, "P11111")
     expect_equal(out$uniprot.trembl_id, "A0A111")
+})
+
+test_that("a long transcript id is matched in full", {
+    skip_if_not_installed("txdbmaker")
+    seq <- toy_coding_seq()
+    tx <- "ENST00000456328.2"
+    td <- tempfile("aa-long-")
+    dir.create(td)
+    write_coding_vcf(file.path(td, "coding.vcf"), seq)
+    out <- predictCodingChanges(
+        vcfFile = file.path(td, "coding.vcf"),
+        proteins = toy_coding_proteins(tx),
+        OrgDb = toy_coding_genes(),
+        TxDb = toy_coding_txdb(seq, tx),
+        genome = Biostrings::DNAStringSet(c(chr1 = seq))
+    )
+    expect_equal(out$Ensembl_tx_names, tx)
+    expect_equal(out$protein_id, "PROT1")
 })
 
 test_that("predictCodingChanges rejects a gene table with the wrong columns", {
