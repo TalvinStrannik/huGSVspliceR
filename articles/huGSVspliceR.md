@@ -268,7 +268,8 @@ written as `-10 * log10(p)`. A p-value of 0 is written as 1000.
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 uses the same encoding when `file` is set. `phred = TRUE` turns a
 probability between 0 and 1, such as `ML_Probability`, into
-`-10 * log10(1 - p)`. `phred = FALSE` copies a probability or a class
+`-10 * log10(1 - p)`. `counting` is the reference-read fraction and is
+copied as that fraction. `phred = FALSE` copies a probability or a class
 label. `file` writes the VCF when it is set.
 
 [`filterVariants()`](https://talvinstrannik.github.io/huGSVspliceR/reference/filterVariants.md)

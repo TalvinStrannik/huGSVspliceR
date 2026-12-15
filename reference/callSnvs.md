@@ -167,9 +167,10 @@ chromosome 22 logistic regression. A path, an `SNPModel`, or a
 one-caller `SNPTrainResult` from SNPSimulatoR is accepted.
 `probability = TRUE` stores the SNP probability in `ML_Prediction`. With
 the default `FALSE`, that column is the class label 0 or 1, and the
-probability stays in `ML_Probability`. This function reads nucleotide
-counts. Genome sequence is supplied by the counting and splice-site
-functions.
+probability stays in `ML_Probability`. A site whose coverage is not
+finite stays in the table. Its `ML_Probability` and `ML_Prediction` are
+`NA`. This function reads nucleotide counts. Genome sequence is supplied
+by the counting and splice-site functions.
 
 ## References
 

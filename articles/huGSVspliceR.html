@@ -323,9 +323,10 @@ written as <code>-10 * log10(p)</code>. A p-value of 0 is written as
 1000. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> uses the same encoding when
 <code>file</code> is set. <code>phred = TRUE</code> turns a probability
 between 0 and 1, such as <code>ML_Probability</code>, into
-<code>-10 * log10(1 - p)</code>. <code>phred = FALSE</code> copies a
-probability or a class label. <code>file</code> writes the VCF when it
-is set.</p>
+<code>-10 * log10(1 - p)</code>. <code>counting</code> is the
+reference-read fraction and is copied as that fraction.
+<code>phred = FALSE</code> copies a probability or a class label.
+<code>file</code> writes the VCF when it is set.</p>
 <p><code><a href="../reference/filterVariants.html">filterVariants()</a></code> filters records by region, score, depth
 and allele fraction. <code>depth</code> is the minimum <code>DP</code>.
 <code>score</code> is the minimum <code>QUAL</code>.

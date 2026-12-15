@@ -74,8 +74,8 @@ vi) UniProt TrEMBL identifier.</p></dd>
 <dt id="arg-orgdb">OrgDb<a class="anchor" aria-label="anchor" href="#arg-orgdb"></a></dt>
 <dd><p>object of class <code>OrgDb</code>, the name of an OrgDb
 package, or a data.frame with columns <code>gene_id</code>,
-<code>ensembl</code> and <code>symbol</code>. Default value is
-<code>"org.Hs.eg.db"</code>.</p></dd>
+<code>ensembl</code> and <code>symbol</code>. An <code>OrgDb</code> is queried by
+Entrez gene id. Default value is <code>"org.Hs.eg.db"</code>.</p></dd>
 
 
 <dt id="arg-txdb">TxDb<a class="anchor" aria-label="anchor" href="#arg-txdb"></a></dt>
@@ -168,7 +168,12 @@ Default value is <code>"BSgenome.Hsapiens.UCSC.hg38"</code>.</p></dd>
     <p><code><a href="https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html" class="external-link">VariantAnnotation::predictCoding</a></code> places each SNV on the coding
 sequence. Rows with consequence <code>nonsynonymous</code> are kept.
 Gene symbols and Ensembl gene identifiers come from <code>OrgDb</code>.
-Transcript names come from <code>TxDb</code>.
+An <code>OrgDb</code> is queried by Entrez gene id. That is the gene id
+stored by <code>TxDb.Hsapiens.UCSC.hg38.knownGene</code>. A TxDb that stores
+Ensembl gene ids does not resolve symbols on this path. Pass a
+data.frame with <code>gene_id</code>, <code>ensembl</code> and <code>symbol</code> to
+match those ids directly.
+Transcript names come from <code>TxDb</code> and are matched in full.
 Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
 <code>proteins</code> where the transcript identifier in column 1 matches
 <code>Ensembl_tx_names</code>.
@@ -244,6 +249,7 @@ data.frame with columns <code>gene_id</code>, <code>ensembl</code> and
 <span class="r-in"><span>        genome <span class="op">=</span> <span class="va">genome</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'optional' argument was ignored</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .reorderAaColumns(AAs):</span> Coding annotation is missing columns: VARCODON.names</span>
 </code></pre></div>

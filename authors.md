@@ -59,7 +59,7 @@ Engineering, 42, 1031-1037. doi:10.3233/ATDE231044.
 
     @Article{,
       title = {Identification of single nucleotide genetic polymorphism sites using machine learning methods},
-      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasiliy V. Grinev},
+      author = {Mikalai M. Yatskou and E. V. Smolyakova and Viktor V. Skakun and Vasily V. Grinev},
       journal = {Advances in Transdisciplinary Engineering},
       year = {2023},
       volume = {42},

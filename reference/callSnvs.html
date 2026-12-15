@@ -97,9 +97,9 @@ Default value is <code>"log_reg"</code>.</p></dd>
 
 
 <dt id="arg-probability">probability<a class="anchor" aria-label="anchor" href="#arg-probability"></a></dt>
-<dd><p>a logical value, <code>TRUE</code> or <code>FALSE</code>. If <code>TRUE</code>
-and <code>criteria = "ml"</code>, <code>ML_Prediction</code> stores the SNP
-probability. Default value is <code>FALSE</code>.</p></dd>
+<dd><p>a logical value, <code>TRUE</code> or <code>FALSE</code>.
+If <code>TRUE</code> and <code>criteria = "ml"</code>, <code>ML_Prediction</code>
+stores the SNP probability. Default value is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
@@ -201,6 +201,8 @@ is the bundled chromosome 22 logistic regression. A path, an
 is accepted. <code>probability = TRUE</code> stores the SNP probability in
 <code>ML_Prediction</code>. With the default <code>FALSE</code>, that column is the
 class label 0 or 1, and the probability stays in <code>ML_Probability</code>.
+A site whose coverage is not finite stays in the table. Its
+<code>ML_Probability</code> and <code>ML_Prediction</code> are <code>NA</code>.
 This function reads nucleotide counts. Genome sequence is supplied by
 the counting and splice-site functions.</p>
     </div>

@@ -34,10 +34,11 @@ exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 
 - phred:
 
-  a logical value, `TRUE` or `FALSE`. If `TRUE`, convert a probability
-  to a Phred quality \\-10 \log\_{10}(1 - p)\\. P-value columns are
-  always written as \\-10 \log\_{10}(p)\\. If `FALSE`, copy a
-  probability or a class label as it is. Default value is `TRUE`.
+  a logical value, `TRUE` or `FALSE`. If `TRUE`, convert
+  `ML_Probability` to a Phred quality \\-10 \log\_{10}(1 - p)\\. P-value
+  columns are always written as \\-10 \log\_{10}(p)\\. `counting` is
+  copied as the fraction. If `FALSE`, copy a probability or a class
+  label as it is. Default value is `TRUE`.
 
 ## Value
 
@@ -66,14 +67,15 @@ written as 1000.
 uses that same encoding when `file` is set. `phred = TRUE` is for a
 probability from 0 to 1, such as `ML_Probability`. It writes \\-10
 \log\_{10}(1 - p)\\. A score of 1, and any score whose complement is
-below `1e-10`, is written as 100. `phred = FALSE` copies a probability
-or a class label and rounds a numeric value to four digits. `INFO`
-carries `DP`, `MMsum` and `MM`. Sites with no alternative reads are
-omitted, because a VCF record needs an ALT allele. A path is used as
-given, and `.vcf` is added when it is missing. When `phred` is `TRUE`
-and `score` is `ML_Prediction`, an `ML_Probability` column is the value
-converted to `QUAL`. A table that only has `ML_Prediction` is exported
-from that column.
+below `1e-10`, is written as 100. `counting` is the reference-read
+fraction. It is copied into `QUAL` and is not treated as a probability.
+`phred = FALSE` copies a probability or a class label and rounds a
+numeric value to four digits. `INFO` carries `DP`, `MMsum` and `MM`.
+Sites with no alternative reads are omitted, because a VCF record needs
+an ALT allele. A path is used as given, and `.vcf` is added when it is
+missing. When `phred` is `TRUE` and `score` is `ML_Prediction`, an
+`ML_Probability` column is the value converted to `QUAL`. A table that
+only has `ML_Prediction` is exported from that column.
 
 ## See also
 

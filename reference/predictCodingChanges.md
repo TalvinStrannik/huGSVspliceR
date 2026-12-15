@@ -33,8 +33,8 @@ predictCodingChanges(
 - OrgDb:
 
   object of class `OrgDb`, the name of an OrgDb package, or a data.frame
-  with columns `gene_id`, `ensembl` and `symbol`. Default value is
-  `"org.Hs.eg.db"`.
+  with columns `gene_id`, `ensembl` and `symbol`. An `OrgDb` is queried
+  by Entrez gene id. Default value is `"org.Hs.eg.db"`.
 
 - TxDb:
 
@@ -148,14 +148,19 @@ data.frame object of nonsynonymous substitutions with columns:
 [`VariantAnnotation::predictCoding`](https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html)
 places each SNV on the coding sequence. Rows with consequence
 `nonsynonymous` are kept. Gene symbols and Ensembl gene identifiers come
-from `OrgDb`. Transcript names come from `TxDb`. Protein, PDB and
-UniProt identifiers are copied from columns 3 to 6 of `proteins` where
-the transcript identifier in column 1 matches `Ensembl_tx_names`.
-Multi-allelic records are expanded to one row per ALT allele. `OrgDb`,
-`TxDb` and `genome` take the annotation object or the name of the
-package that provides it. `genome` also takes a `DNAStringSet` named by
-chromosome. `OrgDb` also takes a data.frame with columns `gene_id`,
-`ensembl` and `symbol`. `gene_id` is matched to the gene id on `TxDb`.
+from `OrgDb`. An `OrgDb` is queried by Entrez gene id. That is the gene
+id stored by `TxDb.Hsapiens.UCSC.hg38.knownGene`. A TxDb that stores
+Ensembl gene ids does not resolve symbols on this path. Pass a
+data.frame with `gene_id`, `ensembl` and `symbol` to match those ids
+directly. Transcript names come from `TxDb` and are matched in full.
+Protein, PDB and UniProt identifiers are copied from columns 3 to 6 of
+`proteins` where the transcript identifier in column 1 matches
+`Ensembl_tx_names`. Multi-allelic records are expanded to one row per
+ALT allele. `OrgDb`, `TxDb` and `genome` take the annotation object or
+the name of the package that provides it. `genome` also takes a
+`DNAStringSet` named by chromosome. `OrgDb` also takes a data.frame with
+columns `gene_id`, `ensembl` and `symbol`. `gene_id` is matched to the
+gene id on `TxDb`.
 
 ## See also
 
@@ -223,6 +228,7 @@ if (requireNamespace("txdbmaker", quietly = TRUE)) {
         genome = genome
     )
 }
+#> 'select()' returned 1:1 mapping between keys and columns
 #> Warning: 'optional' argument was ignored
 #> Error in .reorderAaColumns(AAs): Coding annotation is missing columns: VARCODON.names
 ```

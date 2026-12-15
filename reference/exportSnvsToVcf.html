@@ -71,9 +71,10 @@ column on the table: <code>binomial</code>, <code>poisson</code>, <code>fisher</
 
 
 <dt id="arg-phred">phred<a class="anchor" aria-label="anchor" href="#arg-phred"></a></dt>
-<dd><p>a logical value, <code>TRUE</code> or <code>FALSE</code>. If <code>TRUE</code>, convert
-a probability to a Phred quality \(-10 \log_{10}(1 - p)\).
-P-value columns are always written as \(-10 \log_{10}(p)\).
+<dd><p>a logical value, <code>TRUE</code> or <code>FALSE</code>.
+If <code>TRUE</code>, convert <code>ML_Probability</code> to a Phred quality
+\(-10 \log_{10}(1 - p)\). P-value columns are always written as
+\(-10 \log_{10}(p)\). <code>counting</code> is copied as the fraction.
 If <code>FALSE</code>, copy a probability or a class label as it is.
 Default value is <code>TRUE</code>.</p></dd>
 
@@ -102,7 +103,9 @@ A p-value column, one of <code>binomial</code>, <code>poisson</code>, <code>fish
 <code>phred = TRUE</code> is for a probability from 0 to 1, such as
 <code>ML_Probability</code>. It writes \(-10 \log_{10}(1 - p)\). A score of
 1, and any score whose complement is below <code>1e-10</code>, is written as
-100. <code>phred = FALSE</code> copies a probability or a class label and
+100. <code>counting</code> is the reference-read fraction. It is copied into
+<code>QUAL</code> and is not treated as a probability.
+<code>phred = FALSE</code> copies a probability or a class label and
 rounds a numeric value to four digits.
 <code>INFO</code> carries <code>DP</code>, <code>MMsum</code> and <code>MM</code>. Sites with no
 alternative reads are omitted, because a VCF record needs an ALT allele.
