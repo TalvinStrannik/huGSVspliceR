@@ -14,12 +14,12 @@ benchmarkVariants(
 }
 \arguments{
 \item{refVcf}{object of class \code{VCF}, or a character string giving
-the path of the truth VCF.}
+the path to the truth VCF.}
 
 \item{queryVcf}{object of class \code{VCF}, or a character string giving
-the path of the called VCF.}
+the path to the called VCF.}
 
-\item{featureTable}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+\item{featureTable}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
 attach a per-variant table as the \code{featureTable} attribute.
 Default value is \code{FALSE}.}
 
@@ -27,7 +27,7 @@ Default value is \code{FALSE}.}
 variant could have been called. Default value is \code{NULL}, which
 leaves \code{TN} and \code{MCC} as \code{NA}.}
 
-\item{file}{character string giving the path of a CSV file for the
+\item{file}{character string giving the path to a CSV file for the
 per-variant table. Default value is \code{NULL}, which skips that
 file. A path also builds the table when \code{featureTable} is
 \code{FALSE}.}

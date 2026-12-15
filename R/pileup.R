@@ -603,7 +603,7 @@
     )
 }
 
-#' Resolve the path of the optional count file
+#' Resolve the path to the optional count file
 #'
 #' @param file Explicit path, or \code{NULL}
 #' @param bam BAM path
@@ -653,14 +653,14 @@
 #' \code{canonicalOnly = FALSE} keeps every contig in the header.
 #'
 #' @param bamFile object of class \code{BamFile}, or a character string
-#'     giving the path of a BAM file.
+#'     giving the path to a BAM file.
 #' @param gr character string \code{"SeqInfo"}, an object of class
-#'     \code{GRanges}, or a character string giving the path of a region
+#'     \code{GRanges}, or a character string giving the path to a region
 #'     file. \code{"SeqInfo"} uses every contig in the BAM header. A region
 #'     file should include three mandatory fields: i) \code{seqnames} -
 #'     chromosome name; ii) \code{start} - start coordinate; iii)
 #'     \code{end} - end coordinate. Default value is \code{"SeqInfo"}.
-#' @param canonicalOnly logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+#' @param canonicalOnly a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
 #'     keep chromosomes 1-22, X, Y, M and MT. Default value is \code{TRUE}.
 #' @param depth numeric value giving the maximum number of overlapping
 #'     alignments at one position. Default value is \code{1e6}.
@@ -678,7 +678,7 @@
 #' @param threads integer giving the number of pileup workers.
 #'     Default value is 1, which stays in the current process. A larger
 #'     value uses a PSOCK cluster and needs this package to be installed.
-#' @param file character string giving the path of a CSV file to write.
+#' @param file character string giving the path to a CSV file to write.
 #'     Default value is \code{NULL}, which returns the site table and skips
 #'     the file.
 #' @return object of class \code{RangedSummarizedExperiment}. Assays:

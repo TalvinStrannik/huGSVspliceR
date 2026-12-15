@@ -11,7 +11,7 @@ exportSnvsToVcf(calls, file = NULL, score = NULL, phred = TRUE)
 \code{\link{callSnvs}} or \code{\link{makeSiteTable}}. The score is
 a column of the row data.}
 
-\item{file}{character string giving the path of a VCF file to write.
+\item{file}{character string giving the path to a VCF file to write.
 Default value is \code{NULL}, which returns the object and skips
 the file.}
 
@@ -22,7 +22,7 @@ column on the table: \code{binomial}, \code{poisson}, \code{fisher},
 \code{phred = TRUE} and \code{score = "ML_Prediction"},
 \code{ML_Probability} is used when that column is present.}
 
-\item{phred}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
+\item{phred}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
 a probability to a Phred quality \eqn{-10 \log_{10}(1 - p)}.
 P-value columns are always written as \eqn{-10 \log_{10}(p)}.
 If \code{FALSE}, copy a probability or a class label as it is.

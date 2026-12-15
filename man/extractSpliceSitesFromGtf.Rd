@@ -8,12 +8,13 @@ extractSpliceSitesFromGtf(exons)
 }
 \arguments{
 \item{exons}{object of class \code{GRanges} with exon rows, or a
-character string giving the path of a GTF, GFF3 or gzipped
+character string giving the path to a GTF, GFF3 or gzipped
 annotation file. Exon rows need a \code{transcript_id} field.
 Valid formats are \code{"gtf"}, \code{"gff3"} and \code{"gz"}.}
 }
 \value{
-list with two sorted objects of class \code{GRanges}:
+object of class list with two sorted objects of class
+\code{GRanges}:
 \describe{
 \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}

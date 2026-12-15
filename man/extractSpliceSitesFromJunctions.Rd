@@ -7,7 +7,7 @@
 extractSpliceSitesFromJunctions(junctions, minReads = 5)
 }
 \arguments{
-\item{junctions}{data.frame, or a character string giving the path of a
+\item{junctions}{data.frame, or a character string giving the path to a
 tab-delimited TXT file. This file should include six mandatory
 fields: i) \code{eej_id} - junction identifier; ii) \code{gene_id} -
 gene identifier; iii) \code{seqnames} - chromosome name;
@@ -20,7 +20,7 @@ reads that span the junction. Valid format is \code{"txt"}.}
 column. \code{NULL} skips the filter. Default value is 5.}
 }
 \value{
-list with two objects of class \code{GRanges}:
+object of class list with two objects of class \code{GRanges}:
 \describe{
 \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}

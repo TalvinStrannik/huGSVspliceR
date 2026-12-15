@@ -7,7 +7,7 @@
 makeSiteTable(data, sample = "sample")
 }
 \arguments{
-\item{data}{data.frame, a character string giving the path of a
+\item{data}{data.frame, a character string giving the path to a
 delimited count file, or an object of class
 \code{RangedSummarizedExperiment}. The table should include six
 mandatory fields: i) \code{position} - genomic position in the form

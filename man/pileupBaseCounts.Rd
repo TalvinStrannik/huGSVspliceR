@@ -19,16 +19,16 @@ pileupBaseCounts(
 }
 \arguments{
 \item{bamFile}{object of class \code{BamFile}, or a character string
-giving the path of a BAM file.}
+giving the path to a BAM file.}
 
 \item{gr}{character string \code{"SeqInfo"}, an object of class
-\code{GRanges}, or a character string giving the path of a region
+\code{GRanges}, or a character string giving the path to a region
 file. \code{"SeqInfo"} uses every contig in the BAM header. A region
 file should include three mandatory fields: i) \code{seqnames} -
 chromosome name; ii) \code{start} - start coordinate; iii)
 \code{end} - end coordinate. Default value is \code{"SeqInfo"}.}
 
-\item{canonicalOnly}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+\item{canonicalOnly}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
 keep chromosomes 1-22, X, Y, M and MT. Default value is \code{TRUE}.}
 
 \item{depth}{numeric value giving the maximum number of overlapping
@@ -53,7 +53,7 @@ character vector of reference sequences. Default value is
 Default value is 1, which stays in the current process. A larger
 value uses a PSOCK cluster and needs this package to be installed.}
 
-\item{file}{character string giving the path of a CSV file to write.
+\item{file}{character string giving the path to a CSV file to write.
 Default value is \code{NULL}, which returns the site table and skips
 the file.}
 }

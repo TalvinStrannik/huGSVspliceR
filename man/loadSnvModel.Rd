@@ -7,8 +7,8 @@
 loadSnvModel(file)
 }
 \arguments{
-\item{file}{character string giving the path of an RDS file, or an
-object of class \code{SNPModel} or \code{SNPTrainResult}. An
+\item{file}{character string giving the path to an RDS file, or an
+object of class \code{SNPModel} or \code{SNPTrainResult}. A
 \code{SNPModel} is returned unchanged. A \code{SNPTrainResult} must
 contain one caller.}
 }
@@ -16,16 +16,16 @@ contain one caller.}
 object of class \code{SNPModel}.
 }
 \description{
-Load an \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
+Load a \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
 \code{SNPSimulatoR::saveModel} or \code{SNPSimulatoR::exportModels}.
 }
 \details{
 The bundled caller is the chromosome 22 logistic regression from
-SNPSimulatoR, fitted on NA12878 pileups.
+the package SNPSimulatoR, fitted on NA12878 pileups.
 \code{\link{callSnvs}} loads it when \code{criteria = "ml"} and
 \code{model = "log_reg"}. The same file is
 \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
-Pass any other saved caller through this function and then to
+Supply any other saved caller to this function and then to
 \code{callSnvs(criteria = "ml", model = ...)}.
 SVM, random forest, xgboost and nnet callers need the matching package
 at prediction time. Those packages are listed in Suggests.

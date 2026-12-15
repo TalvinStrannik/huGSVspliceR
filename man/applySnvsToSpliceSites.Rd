@@ -12,20 +12,21 @@ applySnvsToSpliceSites(
 }
 \arguments{
 \item{spliceSites}{object of class \code{GRanges}, or a character string
-giving the path of a tab-delimited file. This file should include
+giving the path to a tab-delimited file. This file should include
 four mandatory fields: i) \code{seqnames} - chromosome name;
 ii) \code{start} - start coordinate; iii) \code{end} - end
 coordinate; iv) \code{strand} - strand. Valid format is \code{"txt"}.}
 
 \item{vcfFile}{object of class \code{VCF}, or a character string giving
-the path of a VCF file.}
+the path to a VCF file.}
 
 \item{genome}{object of class \code{BSgenome} or \code{DNAStringSet}, or
 a character string giving the name of a BSgenome package.
 Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
-list with the corrected sites. \code{NULL} when nothing overlaps.
+object of class list with the corrected sites. \code{NULL} when
+nothing overlaps.
 \describe{
 \item{annotation}{data.frame object. Columns copied from
 \code{spliceSites} are kept, then \code{seq_original} (reference
@@ -37,7 +38,7 @@ corrected sequences. Names have the form
 }
 }
 \description{
-Apply each overlapping SNV to the reference splice-site sequence.
+Apply each of the overlapping SNVs to the reference splice-site sequence.
 }
 \details{
 Sites and VCF records are paired by overlap, ignoring strand.

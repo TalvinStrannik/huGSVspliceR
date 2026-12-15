@@ -8,9 +8,10 @@ summarizeSnvEffects(calls, sites, genome)
 }
 \arguments{
 \item{calls}{object of class \code{CollapsedVCF}, or a character string
-giving the path of a VCF file.}
+giving the path to a VCF file.}
 
-\item{sites}{list with \code{fiveSSs} and \code{threeSSs}, or one object
+\item{sites}{object of class list with \code{fiveSSs} and \code{threeSSs},
+or one object
 of class \code{GRanges}. A single \code{GRanges} must be all width 9
 or all width 23.}
 
@@ -32,14 +33,14 @@ Summarize the MaxEntScan score of each overlapping splice site before
 and after the called substitution.
 }
 \details{
-\code{sites} is the list returned by
+\code{sites} is the object of class list returned by
 \code{\link{extractSpliceSitesFromGtf}} or
 \code{\link{extractSpliceSitesFromJunctions}}, or one \code{GRanges} of
 sites that already have the MaxEnt width (9 for a donor, 23 for an
 acceptor). A single \code{GRanges} is treated as a donor when every
 range has width 9 and as an acceptor when every range has width 23.
 The numeric score is calculated by
-\code{VarCon::calculateMaxEntScanScore}.
+\code{VarCon::calculateMaxEntScanScore} in the package VarCon.
 }
 \examples{
 if (requireNamespace("VarCon", quietly = TRUE)) {

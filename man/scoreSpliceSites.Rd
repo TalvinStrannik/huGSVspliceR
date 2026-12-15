@@ -8,7 +8,7 @@ scoreSpliceSites(sequences, siteType, alt = NULL)
 }
 \arguments{
 \item{sequences}{object of class \code{DNAStringSet}, or a character
-string giving the path of a FASTA file. Names may be missing.
+string giving the path to a FASTA file. Names may be missing.
 \code{\link{extractSpliceSiteSequences}} returns a suitable object.
 Valid formats are \code{"fa"} and \code{"fasta"}.}
 
@@ -16,7 +16,7 @@ Valid formats are \code{"fa"} and \code{"fasta"}.}
 donor. \code{3} scores an acceptor.}
 
 \item{alt}{object of class \code{DNAStringSet}, or a character string
-giving the path of a FASTA file, with one alternate sequence for
+giving the path to a FASTA file, with one alternate sequence for
 each reference sequence. Default value is \code{NULL}, which scores
 only \code{sequences}.}
 }
@@ -33,9 +33,12 @@ when \code{alt} is supplied.}
 }
 }
 \description{
-Score donor or acceptor sequences with the MaxEntScan model in VarCon.
+Score donor or acceptor sequences with the MaxEntScan model in the
+package VarCon.
 }
 \details{
+MaxEntScan scores how closely a sequence matches a splice-site motif.
+A higher score is a stronger site.
 A donor sequence (\code{siteType = 5}) is 9 nucleotides.
 An acceptor sequence (\code{siteType = 3}) is 23 nucleotides.
 Letters A, C, G and T are accepted.

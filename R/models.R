@@ -1,21 +1,21 @@
 #' Load a caller saved by SNPSimulatoR
 #'
-#' Load an \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
+#' Load a \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
 #' \code{SNPSimulatoR::saveModel} or \code{SNPSimulatoR::exportModels}.
 #'
 #' @details
 #' The bundled caller is the chromosome 22 logistic regression from
-#' SNPSimulatoR, fitted on NA12878 pileups.
+#' the package SNPSimulatoR, fitted on NA12878 pileups.
 #' \code{\link{callSnvs}} loads it when \code{criteria = "ml"} and
 #' \code{model = "log_reg"}. The same file is
 #' \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
-#' Pass any other saved caller through this function and then to
+#' Supply any other saved caller to this function and then to
 #' \code{callSnvs(criteria = "ml", model = ...)}.
 #' SVM, random forest, xgboost and nnet callers need the matching package
 #' at prediction time. Those packages are listed in Suggests.
 #'
-#' @param file character string giving the path of an RDS file, or an
-#'     object of class \code{SNPModel} or \code{SNPTrainResult}. An
+#' @param file character string giving the path to an RDS file, or an
+#'     object of class \code{SNPModel} or \code{SNPTrainResult}. A
 #'     \code{SNPModel} is returned unchanged. A \code{SNPTrainResult} must
 #'     contain one caller.
 #' @return object of class \code{SNPModel}.
@@ -61,7 +61,7 @@ loadSnvModel <- function(file) {
     .validateSnpModel(callers[[1L]])
 }
 
-#' Validate the fields callSnvs() reads from an SNPModel
+#' Validate the fields callSnvs() reads from a SNPModel
 #'
 #' @param model Object loaded from RDS
 #' @return The same object when it is usable
@@ -69,7 +69,7 @@ loadSnvModel <- function(file) {
 #' @noRd
 .validateSnpModel <- function(model) {
     if (!inherits(model, "SNPModel")) {
-        stop("File does not contain an SNPModel saved by SNPSimulatoR")
+        stop("File does not contain a SNPModel saved by SNPSimulatoR")
     }
     if (!model$model %in% SUPPORTED_ML_MODELS) {
         stop(
@@ -90,7 +90,7 @@ loadSnvModel <- function(file) {
 
 #' Resolve the bundled logistic caller or a user-supplied one
 #'
-#' @param model \code{"log_reg"}, a path, or an \code{SNPModel}
+#' @param model \code{"log_reg"}, a path, or a \code{SNPModel}
 #' @return An \code{SNPModel}
 #' @keywords internal
 #' @noRd
@@ -218,7 +218,7 @@ loadSnvModel <- function(file) {
     stop("Unsupported SNPModel type: ", kind)
 }
 
-#' Call sites with an SNPModel
+#' Call sites with a SNPModel
 #'
 #' Call each site and store \code{ML_Probability} and \code{ML_Prediction}.
 #'

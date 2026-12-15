@@ -5,7 +5,7 @@ bibentry(
     title = paste("huGSVspliceR:", meta$Title),
     author = c(
         person(
-            "Vasiliy V.", "Grinev",
+            "Vasily V.", "Grinev",
             email = "Grinev_vv@bsu.by",
             comment = c(ORCID = "0000-0001-9981-7333")
         ),
@@ -51,7 +51,7 @@ bibentry(
         person("Mikalai M.", "Yatskou"),
         person("E. V.", "Smolyakova"),
         person("Viktor V.", "Skakun"),
-        person("Vasiliy V.", "Grinev")
+        person("Vasily V.", "Grinev")
     ),
     booktitle = paste(
         "Applied Problems of Optics, Informatics, Radiophysics and",

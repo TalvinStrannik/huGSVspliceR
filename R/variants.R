@@ -17,9 +17,9 @@
 #' A FILTER value of \code{.} is replaced by \code{PASS}.
 #'
 #' @param vcfFile object of class \code{VCF}, or a character string giving
-#'     the path of a VCF file.
+#'     the path to a VCF file.
 #' @param regions object of class \code{GRanges}, or a character string
-#'     giving the path of a tab-delimited file. This file should include
+#'     giving the path to a tab-delimited file. This file should include
 #'     three mandatory fields: i) \code{seqnames} - chromosome name;
 #'     ii) \code{start} - start coordinate; iii) \code{end} - end
 #'     coordinate. Default value is \code{NULL}, which keeps every range.
@@ -34,10 +34,10 @@
 #'     divided by INFO/DP. Default value is 0.
 #' @param minAlleleHeterozygosity numeric value giving the minimum of the
 #'     largest INFO/MM count divided by INFO/DP. Default value is 0.
-#' @param index logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, bgzip
+#' @param index a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, bgzip
 #'     the file and write a tabix index. Used only when \code{file} is not
 #'     \code{NULL}. Default value is \code{FALSE}.
-#' @param file character string giving the path of a VCF file to write.
+#' @param file character string giving the path to a VCF file to write.
 #'     Default value is \code{NULL}, which returns the object and skips
 #'     the file.
 #' @return object of class \code{CollapsedVCF} with the variants that
@@ -159,7 +159,7 @@ filterVariants <- function(vcfFile,
 #' Filter variants that fall inside the requested intervals
 #'
 #' @param SNVs A \code{CollapsedVCF}
-#' @param gr A \code{GRanges} or the path of a region file
+#' @param gr A \code{GRanges} or the path to a region file
 #' @return The filtered \code{CollapsedVCF}
 #' @keywords internal
 #' @noRd
@@ -333,16 +333,16 @@ filterVariants <- function(vcfFile,
 #' \code{NA}.
 #'
 #' @param refVcf object of class \code{VCF}, or a character string giving
-#'     the path of the truth VCF.
+#'     the path to the truth VCF.
 #' @param queryVcf object of class \code{VCF}, or a character string giving
-#'     the path of the called VCF.
-#' @param featureTable logical \code{TRUE} or \code{FALSE}. If \code{TRUE},
+#'     the path to the called VCF.
+#' @param featureTable a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE},
 #'     attach a per-variant table as the \code{featureTable} attribute.
 #'     Default value is \code{FALSE}.
 #' @param nPositions integer giving the number of positions at which a
 #'     variant could have been called. Default value is \code{NULL}, which
 #'     leaves \code{TN} and \code{MCC} as \code{NA}.
-#' @param file character string giving the path of a CSV file for the
+#' @param file character string giving the path to a CSV file for the
 #'     per-variant table. Default value is \code{NULL}, which skips that
 #'     file. A path also builds the table when \code{featureTable} is
 #'     \code{FALSE}.

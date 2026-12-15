@@ -18,7 +18,7 @@ callSnvs(
 \arguments{
 \item{sites}{object of class \code{RangedSummarizedExperiment} from
 \code{\link{pileupBaseCounts}} or \code{\link{makeSiteTable}}, a
-character string giving the path of a count file, or a data.frame.
+character string giving the path to a count file, or a data.frame.
 The table should include six mandatory fields: i) \code{position} -
 genomic position in the form \code{chrZ:coordinate}; ii)
 \code{reference} - reference base; iii) \code{A} - count of A;
@@ -40,15 +40,15 @@ non-reference base. Used by \code{"binomial"}, \code{"poisson"} and
 \code{"none"} keeps the raw values. Default value is \code{"BH"}.}
 
 \item{model}{character string \code{"log_reg"}, a character string
-giving the path of an RDS file, or an object of class
+giving the path to an RDS file, or an object of class
 \code{SNPModel}. Used when \code{criteria = "ml"}.
 Default value is \code{"log_reg"}.}
 
-\item{probability}{logical \code{TRUE} or \code{FALSE}. If \code{TRUE}
+\item{probability}{a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}
 and \code{criteria = "ml"}, \code{ML_Prediction} stores the SNP
 probability. Default value is \code{FALSE}.}
 
-\item{file}{character string giving the path of a VCF file to write.
+\item{file}{character string giving the path to a VCF file to write.
 Default value is \code{NULL}, which returns the site table and
 skips the file.}
 
@@ -83,21 +83,23 @@ when \code{criteria = "ml"}.}
 }
 }
 \description{
-Call single-nucleotide variants with one statistical test or with a
-classifier saved by SNPSimulatoR.
+Call single-nucleotide variants with a statistical test or with a
+classifier saved by the package SNPSimulatoR.
 }
 \details{
-The default criterion is \code{binomial}, the exact binomial test of
-the non-reference count. The null is \code{Binomial(depth, rate)} and
-the reported value is the upper tail, the same probability as
-\code{binom.test} with \code{alternative = "greater"}.
+The default criterion is \code{binomial}, the exact test of the binomial
+distribution for the non-reference count. The null is
+\code{Binomial(depth, rate)} and the reported value is the upper tail,
+the same probability as \code{binom.test} with
+\code{alternative = "greater"}.
 
 \code{poisson} is the exact Poisson test of that count. The null mean
 is \code{depth * rate}. The reported value is the upper tail, the same
 probability as \code{poisson.test} with \code{alternative = "greater"}.
 
-\code{fisher} is a one-sided Fisher exact test of the same count
-against \code{rate}. The sample row is the alternate count and the
+\code{fisher} is Fisher's exact test of the same count against
+\code{rate}. The 2x2 table is built in this function. It is not read
+from a second experiment. The sample row is the alternate count and the
 reference count. The control row is an integer error sample whose
 alternate fraction is \code{rate}. Its depth is the smallest multiple
 of the nearest integer to \code{1/rate} that is at least the site
@@ -145,6 +147,13 @@ counts <- makeSiteTable(system.file(
 callSnvs(counts)
 }
 \references{
+The binomial probability is the upper tail from \code{stats::binom.test}.
+The Poisson probability is the upper tail from \code{stats::poisson.test}.
+
+Fisher, R. A. (1922). On the interpretation of chi-square from
+contingency tables, and the calculation of P. Journal of the Royal
+Statistical Society 85, 87-94.
+
 Yatskou M. M., Smolyakova E. V., Skakun V. V., Grinev V. V. (2023).
 Detection of single nucleotide genetic polymorphism sites based on
 entropy. In: Applied Problems of Optics, Informatics, Radiophysics and

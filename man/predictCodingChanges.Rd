@@ -14,9 +14,9 @@ predictCodingChanges(
 }
 \arguments{
 \item{vcfFile}{object of class \code{VCF}, or a character string giving
-the path of a VCF file.}
+the path to a VCF file.}
 
-\item{proteins}{data.frame, or a character string giving the path of a
+\item{proteins}{data.frame, or a character string giving the path to a
 tab-delimited table. This table should include six fields:
 i) transcript identifier, used for the join;
 ii) gene identifier;

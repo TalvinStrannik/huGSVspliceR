@@ -1,15 +1,23 @@
 #' huGSVspliceR: call SNVs and score their splice-site effect
 #'
-#' Call single-nucleotide variants from A, C, G and T base counts and
-#' score the change those variants make at annotated splice sites.
+#' Call the single-nucleotide variants from the A, C, G and T base counts
+#' and score the effect of those variants on annotated splice sites of the
+#' human genome.
 #'
 #' @details
-#' huGSVspliceR piles up A, C, G and T from a BAM file, calls SNVs with a
-#' binomial test or an alternative statistical criterion, and scores the
-#' overlapping splice sites with the MaxEntScan implementation in VarCon.
-#' A classifier saved by SNPSimulatoR can be used in place of the
-#' statistical test. Read trimming, alignment and GATK preprocessing are
-#' provided by the companion package huGSVcalleR.
+#' The prefix hu marks the human genome. A donor splice site is the
+#' exon-intron boundary at the start of an intron. An acceptor splice site
+#' is the intron-exon boundary at the end of that intron. huGSVspliceR
+#' links each called variant to the splice site it overlaps and reports
+#' the MaxEntScan score before and after the substitution. MaxEntScan
+#' scores how closely a short sequence matches a splice-site motif. The
+#' counting function piles up A, C, G and T from a BAM file. Calling uses
+#' an exact binomial test by default. An exact Poisson test, Fisher's
+#' exact test, a Shannon entropy score and the reference-read fraction are
+#' alternatives. A classifier saved by the package SNPSimulatoR can be
+#' used in place of the statistical test. MaxEntScan scores are computed
+#' by the package VarCon. Trimming of low-quality read ends, alignment and
+#' GATK preprocessing are provided by the companion package huGSVcalleR.
 #'
 #' @seealso
 #' \code{\link{pileupBaseCounts}}, \code{\link{makeSiteTable}},

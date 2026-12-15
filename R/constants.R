@@ -15,7 +15,7 @@ PILEUP_COLUMNS <- c("position", "reference", "A", "C", "G", "T")
 # Nucleotides stored as site-table assays
 BASES <- c("A", "C", "G", "T")
 
-# Features stored inside an SNPModel from SNPSimulatoR
+# Features stored inside a SNPModel from the package SNPSimulatoR
 FEATURE_COLUMNS <- c("x_sum_norm", "total")
 
 # Classifiers SNPSimulatoR can save and callSnvs() can score

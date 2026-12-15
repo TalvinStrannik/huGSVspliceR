@@ -239,7 +239,7 @@ utils::globalVariables(c(
 #' and calling use the \code{RangedSummarizedExperiment} this constructor
 #' returns.
 #'
-#' @param data data.frame, a character string giving the path of a
+#' @param data data.frame, a character string giving the path to a
 #'     delimited count file, or an object of class
 #'     \code{RangedSummarizedExperiment}. The table should include six
 #'     mandatory fields: i) \code{position} - genomic position in the form

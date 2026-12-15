@@ -430,7 +430,7 @@
 #' @param calls object of class \code{RangedSummarizedExperiment} from
 #'     \code{\link{callSnvs}} or \code{\link{makeSiteTable}}. The score is
 #'     a column of the row data.
-#' @param file character string giving the path of a VCF file to write.
+#' @param file character string giving the path to a VCF file to write.
 #'     Default value is \code{NULL}, which returns the object and skips
 #'     the file.
 #' @param score character string giving the name of the column copied into
@@ -439,7 +439,7 @@
 #'     \code{entropy}, \code{counting} or \code{ML_Prediction}. With
 #'     \code{phred = TRUE} and \code{score = "ML_Prediction"},
 #'     \code{ML_Probability} is used when that column is present.
-#' @param phred logical \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
+#' @param phred a logical value, \code{TRUE} or \code{FALSE}. If \code{TRUE}, convert
 #'     a probability to a Phred quality \eqn{-10 \log_{10}(1 - p)}.
 #'     P-value columns are always written as \eqn{-10 \log_{10}(p)}.
 #'     If \code{FALSE}, copy a probability or a class label as it is.

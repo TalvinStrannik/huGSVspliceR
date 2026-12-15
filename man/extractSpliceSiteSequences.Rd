@@ -8,7 +8,7 @@ extractSpliceSiteSequences(spliceSites, genome = "BSgenome.Hsapiens.UCSC.hg38")
 }
 \arguments{
 \item{spliceSites}{object of class \code{GRanges}, or a character string
-giving the path of a tab-delimited file. This file should include
+giving the path to a tab-delimited file. This file should include
 four mandatory fields: i) \code{seqnames} - chromosome name;
 ii) \code{start} - start coordinate; iii) \code{end} - end
 coordinate; iv) \code{strand} - strand. Extra columns are kept.}
@@ -25,7 +25,9 @@ splice-site sequences.
 Extract the reference sequence that covers each donor or acceptor range.
 }
 \details{
-Pass \code{fiveSSs} or \code{threeSSs} from
+A donor is the exon-intron boundary at the start of an intron.
+An acceptor is the intron-exon boundary at the end of that intron.
+Use the \code{fiveSSs} or \code{threeSSs} object returned by
 \code{\link{extractSpliceSitesFromJunctions}} or
 \code{\link{extractSpliceSitesFromGtf}}. Sequence names have the form
 \code{chr:start-end_str+}.
