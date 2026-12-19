@@ -38,7 +38,7 @@ test_that("extractSpliceSitesFromJunctions returns fiveSSs and threeSSs", {
     eej <- system.file("extdata", "test_eejs.txt", package = "huGSVspliceR")
     skip_if(eej == "", "test EEJ not available")
     res <- extractSpliceSitesFromJunctions(junctions = eej, minReads = 5)
-    expect_type(res, "list")
+    expect_s4_class(res, "GRangesList")
     expect_named(res, c("fiveSSs", "threeSSs"))
     expect_s4_class(res$fiveSSs, "GRanges")
     expect_s4_class(res$threeSSs, "GRanges")

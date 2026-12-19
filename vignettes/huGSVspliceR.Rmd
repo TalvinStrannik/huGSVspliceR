@@ -349,7 +349,7 @@ changed from G to C in `CACGTAAGT`.
 `applySnvsToSpliceSites()` applies the called allele to each
 overlapping site. `summarizeSnvEffects()` summarizes the MaxEntScan
 score before and after that substitution for every donor and acceptor.
-`calls` is a `VCF` object or a path. `sites` is the list from the
+`calls` is a `VCF` object or a path. `sites` is the `GRangesList` from the
 extraction functions, or one
 `GRanges` of width 9 or 23.
 

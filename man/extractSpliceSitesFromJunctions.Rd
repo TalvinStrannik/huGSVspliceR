@@ -20,7 +20,7 @@ reads that span the junction. Valid format is \code{"txt"}.}
 column. \code{NULL} skips the filter. Default value is 5.}
 }
 \value{
-object of class list with two objects of class \code{GRanges}:
+named object of class \code{GRangesList} with two elements:
 \describe{
 \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}

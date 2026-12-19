@@ -123,7 +123,7 @@ extractSpliceSiteSequences <- function(spliceSites,
 #'     reads that span the junction. Valid format is \code{"txt"}.
 #' @param minReads integer giving the minimum count in at least one sample
 #'     column. \code{NULL} skips the filter. Default value is 5.
-#' @return object of class list with two objects of class \code{GRanges}:
+#' @return named object of class \code{GRangesList} with two elements:
 #' \describe{
 #'     \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 #'     \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
@@ -145,7 +145,7 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
             df = EEJs,
             keep.extra.columns = TRUE
         )
-        return(.eejToSpliceSites(EEJs))
+        return(.asSpliceSiteList(.eejToSpliceSites(EEJs)))
     }
     ### Retrieving and validation of the file extension.
     frt <- tools::file_ext(x = junctions)
@@ -168,7 +168,7 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     )
     ### Converting of genomic coordinates of exon-exon junctions
     #   in genomic coordinates of splice sites.
-    .eejToSpliceSites(EEJs)
+    .asSpliceSiteList(.eejToSpliceSites(EEJs))
 }
 
 #' Filter junctions by the minimum read count
@@ -231,6 +231,23 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
     list(fiveSSs = fiveSSs, threeSSs = threeSSs)
 }
 
+#' Wrap donor and acceptor ranges in a named GRangesList
+#'
+#' @param SSs A list with \code{fiveSSs} and \code{threeSSs}
+#' @param sortSites Sort each element when TRUE
+#' @return A named GRangesList
+#' @keywords internal
+#' @noRd
+.asSpliceSiteList <- function(SSs, sortSites = FALSE) {
+    fiveSSs <- SSs$fiveSSs
+    threeSSs <- SSs$threeSSs
+    if (isTRUE(sortSites)) {
+        fiveSSs <- sort(x = fiveSSs)
+        threeSSs <- sort(x = threeSSs)
+    }
+    GenomicRanges::GRangesList(fiveSSs = fiveSSs, threeSSs = threeSSs)
+}
+
 
 #' Extract splice sites from a GTF or GFF file
 #'
@@ -247,8 +264,8 @@ extractSpliceSitesFromJunctions <- function(junctions, minReads = 5) {
 #'     character string giving the path to a GTF, GFF3 or gzipped
 #'     annotation file. Exon rows need a \code{transcript_id} field.
 #'     Valid formats are \code{"gtf"}, \code{"gff3"} and \code{"gz"}.
-#' @return object of class list with two sorted objects of class
-#'     \code{GRanges}:
+#' @return named object of class \code{GRangesList} with two sorted
+#'     elements of class \code{GRanges}:
 #' \describe{
 #'     \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 #'     \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
@@ -268,10 +285,7 @@ extractSpliceSitesFromGtf <- function(exons) {
     if (inherits(exons, "GRanges")) {
         EEJs <- .normalizeGtfExons(exons)
         SSs <- .eejToSpliceSites(EEJs)
-        return(list(
-            fiveSSs = sort(x = SSs$fiveSSs),
-            threeSSs = sort(x = SSs$threeSSs)
-        ))
+        return(.asSpliceSiteList(SSs, sortSites = TRUE))
     }
     ### Retrieving and validation of the file extension.
     frt <- tools::file_ext(x = exons)
@@ -284,10 +298,7 @@ extractSpliceSitesFromGtf <- function(exons) {
     ### Converting of genomic coordinates of exon-exon junctions
     #   in genomic coordinates of splice sites.
     SSs <- .eejToSpliceSites(EEJs)
-    list(
-        fiveSSs = sort(x = SSs$fiveSSs),
-        threeSSs = sort(x = SSs$threeSSs)
-    )
+    .asSpliceSiteList(SSs, sortSites = TRUE)
 }
 
 #' Normalize exon rows into junction ranges
@@ -1328,7 +1339,7 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 #' and after the called substitution.
 #'
 #' @details
-#' \code{sites} is the object of class list returned by
+#' \code{sites} is the object of class \code{GRangesList} returned by
 #' \code{\link{extractSpliceSitesFromGtf}} or
 #' \code{\link{extractSpliceSitesFromJunctions}}, or one \code{GRanges} of
 #' sites that already have the MaxEnt width (9 for a donor, 23 for an
@@ -1339,10 +1350,9 @@ scoreSpliceSites <- function(sequences, siteType, alt = NULL) {
 #'
 #' @param calls object of class \code{CollapsedVCF}, or a character string
 #'     giving the path to a VCF file.
-#' @param sites object of class list with \code{fiveSSs} and \code{threeSSs},
-#'     or one object
-#'     of class \code{GRanges}. A single \code{GRanges} must be all width 9
-#'     or all width 23.
+#' @param sites object of class \code{GRangesList} with \code{fiveSSs} and
+#'     \code{threeSSs}, or one object of class \code{GRanges}. A single
+#'     \code{GRanges} must be all width 9 or all width 23.
 #' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
 #'     a character string giving the name of a BSgenome package.
 #' @return object of class \code{GRanges}. An empty range is returned when
@@ -1401,7 +1411,8 @@ summarizeSnvEffects <- function(calls, sites, genome) {
 #' @keywords internal
 #' @noRd
 .spliceSiteGroups <- function(sites) {
-    if (is.list(sites) && !is(sites, "GRanges")) {
+    if (methods::is(sites, "GRangesList") ||
+        (is.list(sites) && !is(sites, "GRanges"))) {
         groups <- list()
         if (!is.null(sites$fiveSSs)) {
             groups[[length(groups) + 1L]] <- list(

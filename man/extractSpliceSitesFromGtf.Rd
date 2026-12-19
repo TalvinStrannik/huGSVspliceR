@@ -13,8 +13,8 @@ annotation file. Exon rows need a \code{transcript_id} field.
 Valid formats are \code{"gtf"}, \code{"gff3"} and \code{"gz"}.}
 }
 \value{
-object of class list with two sorted objects of class
-\code{GRanges}:
+named object of class \code{GRangesList} with two sorted
+elements of class \code{GRanges}:
 \describe{
 \item{fiveSSs}{donor splice sites. Each range is 9 bp.}
 \item{threeSSs}{acceptor splice sites. Each range is 23 bp.}
