@@ -11,8 +11,8 @@
 #' \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
 #' Supply any other saved caller to this function and then to
 #' \code{callSnvs(criteria = "ml", model = ...)}.
-#' SVM, random forest, xgboost and nnet callers need the matching package
-#' at prediction time. Those packages are listed in Suggests.
+#' rpart, SVM, random forest, xgboost and nnet callers need the matching
+#' package at prediction time. Those packages are listed in Suggests.
 #'
 #' @param file character string giving the path to an RDS file, or an
 #'     object of class \code{SNPModel} or \code{SNPTrainResult}. A

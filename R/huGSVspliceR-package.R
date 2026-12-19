@@ -35,7 +35,6 @@
 #' @useDynLib huGSVspliceR, .registration = TRUE
 #' @importFrom Rcpp evalCpp
 #' @importFrom RcppParallel RcppParallelLibs
-#' @importFrom rpart rpart
 #' @importFrom VarCon calculateMaxEntScanScore
 #' @rawNamespace importFrom(BiocGenerics,
 #'     "%in%",

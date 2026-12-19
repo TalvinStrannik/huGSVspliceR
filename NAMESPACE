@@ -64,6 +64,5 @@ importFrom(data.table,
 importFrom(methods,
     as,
     is)
-importFrom(rpart,rpart)
 importFrom(rtracklayer,import)
 useDynLib(huGSVspliceR, .registration = TRUE)

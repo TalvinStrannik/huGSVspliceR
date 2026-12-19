@@ -27,8 +27,8 @@ the package SNPSimulatoR, fitted on NA12878 pileups.
 \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.
 Supply any other saved caller to this function and then to
 \code{callSnvs(criteria = "ml", model = ...)}.
-SVM, random forest, xgboost and nnet callers need the matching package
-at prediction time. Those packages are listed in Suggests.
+rpart, SVM, random forest, xgboost and nnet callers need the matching
+package at prediction time. Those packages are listed in Suggests.
 }
 \examples{
 model <- loadSnvModel(system.file(
