@@ -1,8 +1,8 @@
 huGSVspliceR does not require GATK or Perl.
 
 Splice-site scores use the Bioconductor package VarCon.
-A classifier other than the bundled rpart model may need the package
-that SNPSimulatoR used to fit it: LiblineaR, randomForest, xgboost or nnet.
+A classifier other than the bundled logistic regression may need the package
+that SNPSimulatoR used to fit it: rpart, LiblineaR, randomForest, xgboost or nnet.
 
 Read trimming, alignment and GATK preprocessing are in huGSVcalleR:
 https://github.com/TalvinStrannik/huGSVcalleR
