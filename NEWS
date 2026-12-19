@@ -24,6 +24,10 @@ SIGNIFICANT USER-VISIBLE CHANGES
 
     o Run the coding-change example in the vignette on a small TxDb
 
+    o Explain in the vignette why the count-table callers sit beside
+      VariantTools and deepSNV, and how the MaxEntScan delta compares
+      with VarCon, VEP splice plugins, SpliceAI and dbscSNV
+
 Changes in version 0.99.0 (2026-12-15)
 
 NEW FEATURES

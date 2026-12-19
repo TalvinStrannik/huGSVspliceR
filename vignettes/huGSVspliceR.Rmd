@@ -35,21 +35,92 @@ may still change. Please report potential bugs and incompatibilities on the
 
 # Why this package
 
-VariantAnnotation stores variants, Rsamtools piles up reads,
-VariantTools and deepSNV call variants, and the package VarCon scores a
-donor or an acceptor with MaxEntScan. MaxEntScan is a number for how
-closely a short DNA sequence matches a splice-site motif. A higher score
-is a stronger site. huGSVspliceR joins a called base to the splice site
-it overlaps. It reports the MaxEntScan score of that site before and
-after the base is written in. On the common human donor sequence
-`CAGGTAAGT` the reference score is 10.86. The same model on
-`CACGTAAGT` returns the score after the third base changes, and
-`delta` is the difference. `callSnvs()` calls the variant whose base is
-written into the site. The default is an exact binomial test of the
-non-reference count. An exact Poisson test, Fisher's exact test, a
-Shannon entropy score and the bundled logistic regression are further
-ways to make that choice. Trimming of low-quality read ends, alignment
-and GATK preprocessing stay in the companion package
+VariantAnnotation stores variants, and Rsamtools piles up reads.
+VariantTools and deepSNV call variants. VarCon scores splice sites and
+splicing regulatory sequence around an annotated SNV. huGSVspliceR uses
+those Bioconductor pieces where they already do the needed job, and it
+adds the path from a one-sample count table to a splice-site score
+change.
+
+## Why these callers sit beside VariantTools and deepSNV
+
+VariantTools calls variants from a BAM tally. Its calling step is a
+binomial likelihood ratio test of the alternate count against an error
+rate, and it adds QA filters, strand and read-position checks, and a
+post-filter for clustered calls. It can also compare a case sample with
+a control sample. That workflow starts from alignments and returns
+called variants. It does not keep a site table of A, C, G and T counts,
+and it does not score the splice site that a called base overlaps.
+
+deepSNV is built for subclonal SNVs in ultra-deep sequencing. The
+deepSNV test compares a test sample with a control experiment at the
+same loci and uses a beta-binomial model to separate sequencing error
+from a low-frequency allele (Gerstung et al., 2012). shearwater extends
+that idea to several samples. That design needs a control or a cohort.
+It is the right tool when the question is a rare allele in a mixed
+cell population.
+
+huGSVspliceR answers a different calling question. The input is one
+sample of base counts, either piled up from a BAM by
+`pileupBaseCounts()` or read from a count table by `makeSiteTable()`.
+`callSnvs()` then scores each site on that table. The default is an
+exact binomial test of the non-reference count against a per-read
+error rate. The reported value is the same upper tail as
+`binom.test`. An exact Poisson test, Fisher's exact test, a Shannon
+entropy score, the reference-read fraction and the bundled logistic
+regression are further ways to make that choice on the same counts.
+The binomial, Poisson and Fisher values are the standard upper tails,
+so a reader can check a site with `binom.test`, `poisson.test` or
+`fisher.test`. These callers are here because the splice-site step
+needs a call on the same site table that the pileup returns. They are
+a one-sample count workflow. A user who already has VariantTools or
+deepSNV calls can skip `callSnvs()` and pass that VCF to
+`summarizeSnvEffects()`.
+
+## How the splice-site score compares with other tools
+
+MaxEntScan is a number for how closely a short DNA sequence matches a
+splice-site motif (Yeo and Burge, 2004). A higher score is a stronger
+site. huGSVspliceR joins a called base to the annotated splice site it
+overlaps. It reports the MaxEntScan score of that site before and after
+the base is written in. On the common human donor sequence `CAGGTAAGT`
+the reference score is 10.86. The same model on `CACGTAAGT` returns the
+score after the third base changes, and `delta` is the difference.
+Donors are 9 bases and acceptors are 23 bases. Sites come from a GTF
+annotation or from exon-exon junctions.
+
+VarCon starts from an SNV annotation, genomic or coding, and retrieves
+the reference neighborhood of that SNV. It reports HEXplorer scores for
+splicing regulatory sequence, HBond scores for donors, and MaxEntScan
+scores for acceptors, with and without the SNV. huGSVspliceR uses
+`VarCon::calculateMaxEntScanScore` for the motif score. It does not
+compute HEXplorer or HBond scores. The added step is the join from a
+called allele, or from a VCF, to the donor and acceptor windows taken
+from the user's GTF or junction table.
+
+Ensembl VEP can add splice scores to a VCF. Its MaxEntScan plugin
+reports the reference score, the alternate score and the difference.
+Its SpliceAI plugin retrieves precomputed deep-learning delta scores
+(Jaganathan et al., 2019). Its dbscSNV plugin retrieves precomputed
+ada and random-forest scores for SNVs in splicing consensus regions
+(Jian et al., 2014). Those plugins annotate variants that have already
+been called. They do not pile up a BAM, they do not call SNVs from
+base counts, and they do not take exon-exon junctions as the source of
+splice-site windows.
+
+`VariantAnnotation::predictCoding` and tools such as SnpEff report the
+coding consequence of an SNV. huGSVspliceR uses `predictCoding` in
+`predictCodingChanges()` for the amino-acid change. That table is
+separate from the MaxEntScan delta.
+
+The MaxEntScan delta in this package is a motif-score change at an
+annotated splice site. It is not a prediction of exon skipping, and it
+is not a clinical classification. SpliceAI and dbscSNV answer a
+different splice question, and they start from a variant list rather
+than from base counts.
+
+Trimming of low-quality read ends, alignment and GATK preprocessing
+stay in the companion package
 [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
 
 The package is aimed at human whole-genome or targeted DNA sequencing.
@@ -467,6 +538,26 @@ polymorphism sites in the human genome. In: Information Systems and
 Technologies: Proceedings of the XI International Scientific Congress
 on Informatics (CSIST-2025), 29-31 October 2025, Minsk, Belarus.
 pp. 181-189.
+
+Gerstung M., Beisel C., Rechsteiner M., Wild P., Schraml P., Moch H.,
+Beerenwinkel N. Reliable detection of subclonal single-nucleotide
+variants in tumour cell populations. Nature Communications. 2012;3:811.
+DOI: 10.1038/ncomms1814.
+
+Yeo G., Burge C. B. Maximum entropy modeling of short sequence motifs
+with applications to RNA splicing signals. Journal of Computational
+Biology. 2004;11:377-394.
+
+Jian X., Boerwinkle E., Liu X. In silico prediction of splice-altering
+single nucleotide variants in the human genome. Nucleic Acids Research.
+2014;42:13534-13544. DOI: 10.1093/nar/gku1206.
+
+Jaganathan K., Kyriazopoulou Panagiotopoulou S., McRae J. F.,
+Darbandi S. F., Knowles D., Li Y. I., Kosmicki J. A., Arbelaez J.,
+Cui W., Schwartz G. B., Chow E. D., Kanterakis E., Gao H., Kia A.,
+Batzoglou S., Sanders S. J., Farh K. K. Predicting splicing from
+primary sequence with deep learning. Cell. 2019;176:535-548.
+DOI: 10.1016/j.cell.2018.12.015.
 
 # Session information
 
