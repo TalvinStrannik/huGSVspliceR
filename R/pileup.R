@@ -410,24 +410,28 @@
     NULL
 }
 
-#' Run the pileup on one process or on a PSOCK cluster
+#' Check that BPPARAM is a BiocParallel backend
 #'
-#' @param threads Number of workers
+#' @param BPPARAM A BiocParallelParam object
+#' @return The same backend
+#' @keywords internal
+#' @noRd
+.checkBPPARAM <- function(BPPARAM) {
+    if (!methods::is(BPPARAM, "BiocParallelParam")) {
+        stop("BPPARAM must be a BiocParallelParam object")
+    }
+    BPPARAM
+}
+
+#' Run the pileup on the chosen BiocParallel backend
+#'
+#' @param BPPARAM A BiocParallelParam object
 #' @param ... Arguments passed to \code{bplapply}
 #' @return The list returned by \code{bplapply}
 #' @keywords internal
 #' @noRd
-.runPileupInParallel <- function(threads, ...) {
-    bpparam <- if (threads <= 1L) {
-        BiocParallel::SerialParam()
-    } else {
-        BiocParallel::SnowParam(
-            workers = threads,
-            exportglobals = FALSE,
-            stop.on.error = TRUE
-        )
-    }
-    BiocParallel::bplapply(..., BPPARAM = bpparam)
+.runPileupInParallel <- function(BPPARAM, ...) {
+    BiocParallel::bplapply(..., BPPARAM = .checkBPPARAM(BPPARAM))
 }
 
 #' Return one row per position when overlapping windows agree
@@ -530,23 +534,19 @@
 #' Check the controls of a pileup collection
 #'
 #' @param bamFile BAM file name or path
-#' @param threads Number of workers
 #' @param depth Maximum pileup depth
 #' @param baseq Minimum base quality
 #' @param mapq Minimum mapping quality
 #' @param coverage Minimum coverage, or NULL
-#' @return \code{threads} as an integer
+#' @return Invisible NULL
 #' @keywords internal
 #' @noRd
-.checkPileupArgs <- function(bamFile, threads, depth, baseq, mapq, coverage) {
+.checkPileupArgs <- function(bamFile, depth, baseq, mapq, coverage) {
     if (inherits(bamFile, "BamFile")) {
         bamFile <- BiocGenerics::path(bamFile)
     }
     if (!is.character(bamFile) || length(bamFile) != 1L || !nzchar(bamFile)) {
         stop("bamFile must be a BamFile or one BAM file name or path")
-    }
-    if (!is.numeric(threads) || length(threads) != 1L || threads < 1) {
-        stop("threads must be a positive number")
     }
     if (!is.numeric(depth) || length(depth) != 1L || depth < 1) {
         stop("depth must be a positive number")
@@ -562,12 +562,12 @@
     )) {
         stop("coverage must be a non-negative number or NULL")
     }
-    as.integer(threads)
+    invisible(NULL)
 }
 
 #' Count every range and bind the chunk tables
 #'
-#' @param threads Worker count
+#' @param BPPARAM BiocParallel backend for the R-level pileup
 #' @param regions Ranges to scan
 #' @param bam_link A BamFile
 #' @param depth Maximum pileup depth
@@ -579,10 +579,10 @@
 #' @return The combined frequency table
 #' @keywords internal
 #' @noRd
-.countedPileup <- function(threads, regions, bam_link, depth, baseq, mapq,
-    coverage, genome_obj, run_tmp) {
+.countedPileup <- function(BPPARAM, regions, bam_link, depth, baseq,
+    mapq, coverage, genome_obj, run_tmp) {
     .runPileupInParallel(
-        threads = threads,
+        BPPARAM = BPPARAM,
         X = seq_along(regions),
         FUN = .computePileupChunk,
         GRs = regions,
@@ -651,6 +651,9 @@
 #' Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 #' \code{chr} prefix.
 #' \code{canonicalOnly = FALSE} keeps every contig in the header.
+#' \code{BPPARAM} selects the BiocParallel backend for the R-level pileup
+#' over genomic ranges. The default is \code{BiocParallel::SerialParam()}.
+#' Pass another \code{BiocParallelParam} to choose a different backend.
 #'
 #' @param bamFile object of class \code{BamFile}, or a character string
 #'     giving the path to a BAM file.
@@ -676,9 +679,8 @@
 #'     object of class \code{BSgenome}, or a named \code{DNAStringSet} or
 #'     character vector of reference sequences. Default value is
 #'     \code{"BSgenome.Hsapiens.UCSC.hg38"}.
-#' @param threads integer giving the number of pileup workers.
-#'     Default value is 1, which stays in the current process. A larger
-#'     value uses a PSOCK cluster and needs this package to be installed.
+#' @param BPPARAM a \code{BiocParallelParam} object that runs the R-level
+#'     pileup. Default value is \code{BiocParallel::SerialParam()}.
 #' @param file character string giving the path to a CSV file to write.
 #'     Default value is \code{NULL}, which returns the site table and skips
 #'     the file.
@@ -716,8 +718,7 @@
 #'         canonicalOnly = FALSE,
 #'         baseq = 0,
 #'         mapq = 0,
-#'         genome = ref,
-#'         threads = 1
+#'         genome = ref
 #'     )
 #' }
 #' @export
@@ -730,12 +731,13 @@ pileupBaseCounts <- function(
     mapq = 20,
     coverage = NULL,
     genome = "BSgenome.Hsapiens.UCSC.hg38",
-    threads = 1L,
+    BPPARAM = BiocParallel::SerialParam(),
     file = NULL) {
     if (inherits(bamFile, "BamFile")) {
         bamFile <- BiocGenerics::path(bamFile)
     }
-    threads <- .checkPileupArgs(bamFile, threads, depth, baseq, mapq, coverage)
+    .checkPileupArgs(bamFile, depth, baseq, mapq, coverage)
+    BPPARAM <- .checkBPPARAM(BPPARAM)
     bam <- .resolvePileupBam(bamFile)
     bam_link <- Rsamtools::BamFile(bam)
     regions <- .buildPileupRegions(gr, canonicalOnly, bam_link)
@@ -744,7 +746,7 @@ pileupBaseCounts <- function(
     dir.create(run_tmp, recursive = TRUE, showWarnings = FALSE)
     on.exit(unlink(run_tmp, recursive = TRUE), add = TRUE)
     table <- .countedPileup(
-        threads, regions, bam_link, depth, baseq, mapq,
+        BPPARAM, regions, bam_link, depth, baseq, mapq,
         coverage, genome_obj, run_tmp
     )
     outPath <- .pileupOutputPath(file)

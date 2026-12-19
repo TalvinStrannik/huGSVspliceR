@@ -13,7 +13,7 @@ pileupBaseCounts(
   mapq = 20,
   coverage = NULL,
   genome = "BSgenome.Hsapiens.UCSC.hg38",
-  threads = 1L,
+  BPPARAM = BiocParallel::SerialParam(),
   file = NULL
 )
 }
@@ -50,9 +50,8 @@ object of class \code{BSgenome}, or a named \code{DNAStringSet} or
 character vector of reference sequences. Default value is
 \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 
-\item{threads}{integer giving the number of pileup workers.
-Default value is 1, which stays in the current process. A larger
-value uses a PSOCK cluster and needs this package to be installed.}
+\item{BPPARAM}{a \code{BiocParallelParam} object that runs the R-level
+pileup. Default value is \code{BiocParallel::SerialParam()}.}
 
 \item{file}{character string giving the path to a CSV file to write.
 Default value is \code{NULL}, which returns the site table and skips
@@ -102,6 +101,9 @@ sequence.
 Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 \code{chr} prefix.
 \code{canonicalOnly = FALSE} keeps every contig in the header.
+\code{BPPARAM} selects the BiocParallel backend for the R-level pileup
+over genomic ranges. The default is \code{BiocParallel::SerialParam()}.
+Pass another \code{BiocParallelParam} to choose a different backend.
 }
 \examples{
 bam <- system.file("extdata", "ex1.bam", package = "Rsamtools")
@@ -126,8 +128,7 @@ if (nzchar(bam)) {
         canonicalOnly = FALSE,
         baseq = 0,
         mapq = 0,
-        genome = ref,
-        threads = 1
+        genome = ref
     )
 }
 }

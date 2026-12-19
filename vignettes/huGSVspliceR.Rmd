@@ -95,7 +95,8 @@ is the path to a region file. The call below passes the chromosome 22 window.
 other contigs. `baseq` is the minimum base quality and `mapq` is the
 minimum mapping quality. Both are set to 20 by default. `coverage` drops sites
 below that depth. `genome` supplies the reference base at each genomic
-position. `threads` is the number of pileup workers. The FASTA shipped
+position. `BPPARAM` is the BiocParallel backend for the R-level pileup,
+and the default is `SerialParam()`. The FASTA shipped
 with the package holds only the window, so those bases are placed at
 the coordinate stored in the sequence name. The return value is a
 one-sample site table. The four assays are the base counts.
@@ -118,8 +119,7 @@ counted <- pileupBaseCounts(
     baseq = 20,
     mapq = 20,
     coverage = 10,
-    genome = reference,
-    threads = 1
+    genome = reference
 )
 counted
 ```

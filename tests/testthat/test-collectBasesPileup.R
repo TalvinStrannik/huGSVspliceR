@@ -23,7 +23,6 @@ test_that("pileupBaseCounts writes A C G T counts", {
         mapq = 0,
         coverage = NULL,
         genome = ref,
-        threads = 1,
         file = file.path(td, "counts.csv")
     )
     expect_s4_class(sites, "RangedSummarizedExperiment")
@@ -45,6 +44,49 @@ test_that("pileupBaseCounts writes A C G T counts", {
     expect_true(all(nchar(as.character(tab$reference)) == 1))
     expect_true(all(tab$A >= 0 & tab$C >= 0 & tab$G >= 0 & tab$T >= 0))
     expect_gt(sum(tab$A + tab$C + tab$G + tab$T), 0)
+})
+
+test_that("pileupBaseCounts accepts a SerialParam backend", {
+    bam <- system.file("extdata", "test.bam", package = "huGSVspliceR")
+    bai <- system.file("extdata", "test.bam.bai", package = "huGSVspliceR")
+    skip_if(bam == "" || bai == "", "test BAM not available")
+    td <- tempfile("pileup-bp-")
+    dir.create(td)
+    file.copy(bam, file.path(td, "test.bam"), overwrite = TRUE)
+    file.copy(bai, file.path(td, "test.bam.bai"), overwrite = TRUE)
+    link <- Rsamtools::BamFile(file.path(td, "test.bam"))
+    info <- Rsamtools::seqinfo(link)
+    ref <- Biostrings::DNAStringSet(vapply(
+        Seqinfo::seqlengths(info),
+        function(n) {
+            paste(rep(c("A", "C", "G", "T"), length.out = n), collapse = "")
+        },
+        character(1)
+    ))
+    names(ref) <- as.character(Seqinfo::seqnames(info))
+    sites <- pileupBaseCounts(
+        bamFile = file.path(td, "test.bam"),
+        gr = "SeqInfo",
+        baseq = 0,
+        mapq = 0,
+        coverage = NULL,
+        genome = ref,
+        BPPARAM = BiocParallel::SerialParam()
+    )
+    expect_s4_class(sites, "RangedSummarizedExperiment")
+    expect_gt(nrow(sites), 0)
+    expect_error(
+        pileupBaseCounts(
+            bamFile = file.path(td, "test.bam"),
+            gr = "SeqInfo",
+            canonicalOnly = FALSE,
+            baseq = 0,
+            mapq = 0,
+            genome = ref,
+            BPPARAM = 1
+        ),
+        "BPPARAM must be a BiocParallelParam object"
+    )
 })
 
 test_that("parallel pileup workers use the master summary", {
