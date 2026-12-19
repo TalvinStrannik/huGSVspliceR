@@ -14,6 +14,16 @@ SIGNIFICANT USER-VISIBLE CHANGES
 
     o Point the vignette bug reports at the GitHub issues page
 
+    o Keep colData, metadata and seqinfo when callSnvs receives a
+      SummarizedExperiment
+
+    o Return overlapping splice sites from applySnvsToSpliceSites as a
+      GRanges with seq_original and seq_corrected in mcols
+
+    o Return a named GRangesList from the splice-site extractors
+
+    o Run the coding-change example in the vignette on a small TxDb
+
 Changes in version 0.99.0 (2026-12-15)
 
 NEW FEATURES
