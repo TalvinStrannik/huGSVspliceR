@@ -384,16 +384,50 @@ nonsynonymous SNV.
 proteins. It is a `data.frame` or a path, and it needs
 `transcript_id` and `gene_id`. `OrgDb` is the gene annotation,
 `TxDb` the transcript models, and `genome` the reference sequence.
-The human hg38 packages are the defaults. They are large, so this
-call is not run here. See `?predictCodingChanges`.
+The human hg38 packages are the defaults. The example below builds a
+small `TxDb` with `txdbmaker` and scores one nonsynonymous SNV.
+See `?predictCodingChanges`.
 
-```{r coding, eval = FALSE}
+```{r coding, eval = requireNamespace("txdbmaker", quietly = TRUE)}
+seq <- "ATGCCCAAAGGGAAAAAAAAA"
+genome <- Biostrings::DNAStringSet(c(chr1 = seq))
+txdb <- txdbmaker::makeTxDb(
+    transcripts = data.frame(
+        tx_id = 1L, tx_name = "TX1", tx_chrom = "chr1",
+        tx_strand = "+", tx_start = 1L, tx_end = nchar(seq),
+        gene_id = "GENE1"
+    ),
+    splicings = data.frame(
+        tx_id = 1L, exon_rank = 1L, exon_start = 1L,
+        exon_end = nchar(seq), cds_start = 1L, cds_end = nchar(seq)
+    ),
+    chrominfo = data.frame(
+        chrom = "chr1", length = nchar(seq),
+        is_circular = FALSE, genome = "toy"
+    )
+)
+workDir <- tempfile("coding-")
+dir.create(workDir)
+writeLines(
+    c(
+        "##fileformat=VCFv4.2",
+        sprintf("##contig=<ID=chr1,length=%s>", nchar(seq)),
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        paste("chr1", 4L, ".", "C", "A", "10", "PASS", ".", sep = "\t")
+    ),
+    file.path(workDir, "coding.vcf")
+)
 predictCodingChanges(
-    vcfFile = oneVcf,
+    vcfFile = file.path(workDir, "coding.vcf"),
     proteins = data.frame(
         transcript_id = "TX1", gene_id = "GENE1", protein_id = "PROT1",
-        pdb_id = NA, swissprot = NA, trembl = NA
-    )
+        pdb_id = "1ABC", swissprot = "P11111", trembl = "A0A111"
+    ),
+    OrgDb = data.frame(
+        gene_id = "GENE1", ensembl = "ENSG00000000001", symbol = "TOY"
+    ),
+    TxDb = txdb,
+    genome = genome
 )
 ```
 
