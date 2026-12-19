@@ -22,6 +22,8 @@ Load a \code{SNPModel} or a one-caller \code{SNPTrainResult} written by
 \details{
 The bundled caller is the chromosome 22 logistic regression from
 the package SNPSimulatoR, fitted on NA12878 pileups.
+\code{inst/scripts/README.md} records the training data and the
+script that produced it.
 \code{\link{callSnvs}} loads it when \code{criteria = "ml"} and
 \code{model = "log_reg"}. The same file is
 \code{system.file("extdata", "log_reg.rds", package = "huGSVspliceR")}.

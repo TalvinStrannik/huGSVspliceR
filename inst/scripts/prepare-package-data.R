@@ -15,6 +15,17 @@
 #' The BAM is the 10x Genomics NA12878 phased alignment on GRCh37:
 #' https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/10XGenomics/NA12878_phased_possorted_bam.bam
 #'
+#' Redistribution of that GIAB/10x NA12878 window
+#' Genome in a Bottle data are released without embargo
+#' NIST asks users to cite the dataset README and Zook et al, Scientific Data 2016
+#' The 10x Genomics files on the GIAB FTP are the public NA12878 alignment used here
+#' The shipped BAM, FASTA window and count table are a small excerpt of those public files
+#' NIST states that GIAB data may be reused freely
+#' https://www.nist.gov/programs-projects/faqs-genome-bottle
+#' https://www.nist.gov/open/license
+#' The hg19 chromosome 22 FASTA comes from UCSC:
+#' https://hgdownload.soe.ucsc.edu/goldenPath/hg19/chromosomes/chr22.fa.gz
+#'
 #' The window is chr22:17038600-17039150. Heterozygous sites there have
 #' about half the reads, so the example is not a single noisy position
 
@@ -99,8 +110,7 @@ counted <- pileupBaseCounts(
     baseq = baseq,
     mapq = mapq,
     coverage = 10,
-    genome = reference,
-    threads = 1L
+    genome = reference
 )
 if (nrow(counted) == 0L) {
     stop("The window has no site at coverage >= 10")
