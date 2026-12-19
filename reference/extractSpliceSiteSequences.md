@@ -54,6 +54,6 @@ extractSpliceSiteSequences(
     genome = genome
 )
 #> DNAStringSet object of length 1:
-#>     width seq                                               names               
+#>     width sequence                                          names               
 #> [1]     9 ACGTACGTA                                         chr1:1-9_str+
 ```

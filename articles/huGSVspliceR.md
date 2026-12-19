@@ -11,29 +11,106 @@ come from exons or from exon-exon junctions.
 This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.
 
-The huGSVspliceR package is version 0.99.0, and the structure of its
+The huGSVspliceR package is version 0.99.1, and the structure of its
 functions may still change. Please report potential bugs and
-incompatibilities to <denisiussarnatski@gmail.com>.
+incompatibilities on the [GitHub issues
+page](https://github.com/TalvinStrannik/huGSVspliceR/issues).
 
 ## Why this package
 
-VariantAnnotation stores variants, Rsamtools piles up reads,
-VariantTools and deepSNV call variants, and the package VarCon scores a
-donor or an acceptor with MaxEntScan. MaxEntScan is a number for how
-closely a short DNA sequence matches a splice-site motif. A higher score
-is a stronger site. huGSVspliceR joins a called base to the splice site
-it overlaps. It reports the MaxEntScan score of that site before and
-after the base is written in. On the common human donor sequence
-`CAGGTAAGT` the reference score is 10.86. The same model on `CACGTAAGT`
-returns the score after the third base changes, and `delta` is the
-difference.
+VariantAnnotation stores variants, and Rsamtools piles up reads.
+VariantTools and deepSNV call variants. VarCon scores splice sites and
+splicing regulatory sequence around an annotated SNV. huGSVspliceR uses
+those Bioconductor pieces where they already do the needed job, and it
+adds the path from a one-sample count table to a splice-site score
+change.
+
+### Why these callers sit beside VariantTools and deepSNV
+
+VariantTools calls variants from a BAM tally. Its calling step is a
+binomial likelihood ratio test of the alternate count against an error
+rate, and it adds QA filters, strand and read-position checks, and a
+post-filter for clustered calls. It can also compare a case sample with
+a control sample. That workflow starts from alignments and returns
+called variants. It does not keep a site table of A, C, G and T counts,
+and it does not score the splice site that a called base overlaps.
+
+deepSNV is built for subclonal SNVs in ultra-deep sequencing. The
+deepSNV test compares a test sample with a control experiment at the
+same loci and uses a beta-binomial model to separate sequencing error
+from a low-frequency allele (Gerstung et al., 2012). shearwater extends
+that idea to several samples. That design needs a control or a cohort.
+It is the right tool when the question is a rare allele in a mixed cell
+population.
+
+huGSVspliceR answers a different calling question. The input is one
+sample of base counts, either piled up from a BAM by
+[`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
+or read from a count table by
+[`makeSiteTable()`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md).
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-calls the variant whose base is written into the site. The default is an
-exact binomial test of the non-reference count. An exact Poisson test,
-Fisher’s exact test, a Shannon entropy score and the bundled logistic
-regression are further ways to make that choice. Trimming of low-quality
-read ends, alignment and GATK preprocessing stay in the companion
-package [huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
+then scores each site on that table. The default is an exact binomial
+test of the non-reference count against a per-read error rate. The
+reported value is the same upper tail as `binom.test`. An exact Poisson
+test, Fisher’s exact test, a Shannon entropy score, the reference-read
+fraction and the bundled logistic regression are further ways to make
+that choice on the same counts. The binomial, Poisson and Fisher values
+are the standard upper tails, so a reader can check a site with
+`binom.test`, `poisson.test` or `fisher.test`. These callers are here
+because the splice-site step needs a call on the same site table that
+the pileup returns. They are a one-sample count workflow. A user who
+already has VariantTools or deepSNV calls can skip
+[`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
+and pass that VCF to
+[`summarizeSnvEffects()`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md).
+
+### How the splice-site score compares with other tools
+
+MaxEntScan is a number for how closely a short DNA sequence matches a
+splice-site motif (Yeo and Burge, 2004). A higher score is a stronger
+site. huGSVspliceR joins a called base to the annotated splice site it
+overlaps. It reports the MaxEntScan score of that site before and after
+the base is written in. On the common human donor sequence `CAGGTAAGT`
+the reference score is 10.86. The same model on `CACGTAAGT` returns the
+score after the third base changes, and `delta` is the difference.
+Donors are 9 bases and acceptors are 23 bases. Sites come from a GTF
+annotation or from exon-exon junctions.
+
+VarCon starts from an SNV annotation, genomic or coding, and retrieves
+the reference neighborhood of that SNV. It reports HEXplorer scores for
+splicing regulatory sequence, HBond scores for donors, and MaxEntScan
+scores for acceptors, with and without the SNV. huGSVspliceR uses
+[`VarCon::calculateMaxEntScanScore`](https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html)
+for the motif score. It does not compute HEXplorer or HBond scores. The
+added step is the join from a called allele, or from a VCF, to the donor
+and acceptor windows taken from the user’s GTF or junction table.
+
+Ensembl VEP can add splice scores to a VCF. Its MaxEntScan plugin
+reports the reference score, the alternate score and the difference. Its
+SpliceAI plugin retrieves precomputed deep-learning delta scores
+(Jaganathan et al., 2019). Its dbscSNV plugin retrieves precomputed ada
+and random-forest scores for SNVs in splicing consensus regions (Jian et
+al., 2014). Those plugins annotate variants that have already been
+called. They do not pile up a BAM, they do not call SNVs from base
+counts, and they do not take exon-exon junctions as the source of
+splice-site windows.
+
+[`VariantAnnotation::predictCoding`](https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html)
+and tools such as SnpEff report the coding consequence of an SNV.
+huGSVspliceR uses `predictCoding` in
+[`predictCodingChanges()`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md)
+for the amino-acid change. That table is separate from the MaxEntScan
+delta.
+
+The MaxEntScan delta in this package is a motif-score change at an
+annotated splice site. It is not a prediction of exon skipping, and it
+is not a clinical classification. SpliceAI and dbscSNV answer a
+different splice question, and they start from a variant list rather
+than from base counts.
+
+Trimming of low-quality read ends, alignment and GATK preprocessing stay
+in the companion package
+[huGSVcalleR](https://github.com/TalvinStrannik/huGSVcalleR).
 
 The package is aimed at human whole-genome or targeted DNA sequencing.
 The default reference is `BSgenome.Hsapiens.UCSC.hg38`. Another genome
@@ -80,10 +157,11 @@ path to a region file. The call below passes the chromosome 22 window.
 other contigs. `baseq` is the minimum base quality and `mapq` is the
 minimum mapping quality. Both are set to 20 by default. `coverage` drops
 sites below that depth. `genome` supplies the reference base at each
-genomic position. `threads` is the number of pileup workers. The FASTA
-shipped with the package holds only the window, so those bases are
-placed at the coordinate stored in the sequence name. The return value
-is a one-sample site table. The four assays are the base counts.
+genomic position. `BPPARAM` is the BiocParallel backend for the R-level
+pileup, and the default is `SerialParam()`. The FASTA shipped with the
+package holds only the window, so those bases are placed at the
+coordinate stored in the sequence name. The return value is a one-sample
+site table. The four assays are the base counts.
 
 ``` r
 
@@ -104,8 +182,7 @@ counted <- pileupBaseCounts(
     baseq = 20,
     mapq = 20,
     coverage = 10,
-    genome = reference,
-    threads = 1
+    genome = reference
 )
 counted
 #> class: RangedSummarizedExperiment 
@@ -378,6 +455,7 @@ junctions <- data.frame(
 )
 sitesFromJunctions <- extractSpliceSitesFromJunctions(junctions, minReads = 5)
 sitesFromExons
+#> GRangesList object of length 2:
 #> $fiveSSs
 #> GRanges object with 1 range and 1 metadata column:
 #>       seqnames    ranges strand | transcript_id
@@ -429,8 +507,8 @@ applies the called allele to each overlapping site.
 [`summarizeSnvEffects()`](https://talvinstrannik.github.io/huGSVspliceR/reference/summarizeSnvEffects.md)
 summarizes the MaxEntScan score before and after that substitution for
 every donor and acceptor. `calls` is a `VCF` object or a path. `sites`
-is the list from the extraction functions, or one `GRanges` of width 9
-or 23.
+is the `GRangesList` from the extraction functions, or one `GRanges` of
+width 9 or 23.
 
 ``` r
 
@@ -453,14 +531,12 @@ oneVcf <- exportSnvsToVcf(
     score = "binomial"
 )
 applySnvsToSpliceSites(spliceSites = donor, vcfFile = oneVcf, genome = toy)
-#> $annotation
-#>   seqnames start end width strand transcript_id seq_original seq_corrected
-#> 1     chr1    28  36     9      +           TX1    TACGTACGT     AACGTACGT
-#> 
-#> $sequences
-#> DNAStringSet object of length 1:
-#>     width seq                                               names               
-#> [1]     9 AACGTACGT                                         chr1:28-36_str+
+#> GRanges object with 1 range and 3 metadata columns:
+#>       seqnames    ranges strand | transcript_id   seq_original  seq_corrected
+#>          <Rle> <IRanges>  <Rle> |   <character> <DNAStringSet> <DNAStringSet>
+#>   [1]     chr1     28-36      + |           TX1      TACGTACGT      AACGTACGT
+#>   -------
+#>   seqinfo: 1 sequence from an unspecified genome; no seqlengths
 summarizeSnvEffects(calls = oneVcf, sites = sitesFromExons, genome = toy)
 #> GRanges object with 1 range and 4 metadata columns:
 #>       seqnames    ranges strand |   site_type score_ref score_alt     delta
@@ -478,18 +554,61 @@ predicts the amino-acid change of each nonsynonymous SNV. `vcfFile` is a
 `data.frame` or a path, and it needs `transcript_id` and `gene_id`.
 `OrgDb` is the gene annotation, `TxDb` the transcript models, and
 `genome` the reference sequence. The human hg38 packages are the
-defaults. They are large, so this call is not run here. See
+defaults. The example below builds a small `TxDb` with `txdbmaker` and
+scores one nonsynonymous SNV. See
 [`?predictCodingChanges`](https://talvinstrannik.github.io/huGSVspliceR/reference/predictCodingChanges.md).
 
 ``` r
 
-predictCodingChanges(
-    vcfFile = oneVcf,
-    proteins = data.frame(
-        transcript_id = "TX1", gene_id = "GENE1", protein_id = "PROT1",
-        pdb_id = NA, swissprot = NA, trembl = NA
+seq <- "ATGCCCAAAGGGAAAAAAAAA"
+genome <- Biostrings::DNAStringSet(c(chr1 = seq))
+txdb <- txdbmaker::makeTxDb(
+    transcripts = data.frame(
+        tx_id = 1L, tx_name = "TX1", tx_chrom = "chr1",
+        tx_strand = "+", tx_start = 1L, tx_end = nchar(seq),
+        gene_id = "GENE1"
+    ),
+    splicings = data.frame(
+        tx_id = 1L, exon_rank = 1L, exon_start = 1L,
+        exon_end = nchar(seq), cds_start = 1L, cds_end = nchar(seq)
+    ),
+    chrominfo = data.frame(
+        chrom = "chr1", length = nchar(seq),
+        is_circular = FALSE, genome = "toy"
     )
 )
+workDir <- tempfile("coding-")
+dir.create(workDir)
+writeLines(
+    c(
+        "##fileformat=VCFv4.2",
+        sprintf("##contig=<ID=chr1,length=%s>", nchar(seq)),
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        paste("chr1", 4L, ".", "C", "A", "10", "PASS", ".", sep = "\t")
+    ),
+    file.path(workDir, "coding.vcf")
+)
+predictCodingChanges(
+    vcfFile = file.path(workDir, "coding.vcf"),
+    proteins = data.frame(
+        transcript_id = "TX1", gene_id = "GENE1", protein_id = "PROT1",
+        pdb_id = "1ABC", swissprot = "P11111", trembl = "A0A111"
+    ),
+    OrgDb = data.frame(
+        gene_id = "GENE1", ensembl = "ENSG00000000001", symbol = "TOY"
+    ),
+    TxDb = txdb,
+    genome = genome
+)
+#> 'select()' returned 1:1 mapping between keys and columns
+#>   VARCODON.names REFAA VARAA     snv_id seqnames start end width strand snv_ref
+#> 1              1     P     T chr1:4_C/A     chr1     4   4     1      +       C
+#>   snv_alt snv_qual Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols
+#> 1       A       10  ENSG00000000001           GENE1               TOY
+#>   Ensembl_tx_names SNV_CDS_loc ref_codon alt_codon protein_id pdb_id
+#> 1              TX1           4       CCC       ACC      PROT1   1ABC
+#>   uniprot.swissprot_id uniprot.trembl_id
+#> 1               P11111            A0A111
 ```
 
 ## Citation
@@ -505,7 +624,7 @@ citation("huGSVspliceR")
 #>   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
 #>   Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
 #>   Base Counts and Score Splice Sites. Belarusian State University. R
-#>   package version 0.99.0.
+#>   package version 0.99.1.
 #>   https://github.com/TalvinStrannik/huGSVspliceR
 #> 
 #>   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
@@ -551,6 +670,25 @@ Technologies: Proceedings of the XI International Scientific Congress on
 Informatics (CSIST-2025), 29-31 October 2025, Minsk, Belarus.
 pp. 181-189.
 
+Gerstung M., Beisel C., Rechsteiner M., Wild P., Schraml P., Moch H.,
+Beerenwinkel N. Reliable detection of subclonal single-nucleotide
+variants in tumour cell populations. Nature Communications. 2012;3:811.
+DOI: 10.1038/ncomms1814.
+
+Yeo G., Burge C. B. Maximum entropy modeling of short sequence motifs
+with applications to RNA splicing signals. Journal of Computational
+Biology. 2004;11:377-394.
+
+Jian X., Boerwinkle E., Liu X. In silico prediction of splice-altering
+single nucleotide variants in the human genome. Nucleic Acids Research.
+2014;42:13534-13544. DOI: 10.1093/nar/gku1206.
+
+Jaganathan K., Kyriazopoulou Panagiotopoulou S., McRae J. F., Darbandi
+S. F., Knowles D., Li Y. I., Kosmicki J. A., Arbelaez J., Cui W.,
+Schwartz G. B., Chow E. D., Kanterakis E., Gao H., Kia A., Batzoglou S.,
+Sanders S. J., Farh K. K. Predicting splicing from primary sequence with
+deep learning. Cell. 2019;176:535-548. DOI: 10.1016/j.cell.2018.12.015.
+
 ## Session information
 
 ``` r
@@ -577,59 +715,65 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] huGSVspliceR_0.99.0 BiocStyle_2.40.0   
+#> [1] huGSVspliceR_0.99.1 BiocStyle_2.42.0   
 #> 
 #> loaded via a namespace (and not attached):
-#>   [1] tidyselect_1.2.1            blob_1.3.0                 
-#>   [3] dplyr_1.2.1                 farver_2.1.2               
-#>   [5] Biostrings_2.80.2           S7_1.0.1                   
-#>   [7] bitops_1.1-0                fastmap_1.2.0              
-#>   [9] RCurl_1.98-1.20             VariantAnnotation_1.58.0   
-#>  [11] GenomicAlignments_1.48.0    promises_1.5.0             
-#>  [13] rpart_4.1.27                XML_3.99-0.25              
-#>  [15] digest_0.6.39               mime_0.13                  
-#>  [17] lifecycle_1.0.5             KEGGREST_1.52.2            
-#>  [19] RSQLite_3.54.1              magrittr_2.0.5             
-#>  [21] compiler_4.6.2              rlang_1.3.0                
-#>  [23] sass_0.5.0                  tools_4.6.2                
-#>  [25] yaml_2.3.12                 data.table_1.18.6.1        
-#>  [27] rtracklayer_1.72.0          knitr_1.52                 
-#>  [29] S4Arrays_1.12.1             bit_4.6.0                  
-#>  [31] curl_8.3.0                  DelayedArray_0.38.2        
-#>  [33] RColorBrewer_1.1-3          abind_1.4-8                
-#>  [35] BiocParallel_1.48.0.1       BiocGenerics_0.58.1        
-#>  [37] desc_1.4.3                  grid_4.6.2                 
-#>  [39] stats4_4.6.2                shinyFiles_0.9.4           
-#>  [41] xtable_1.8-8                ggplot2_4.0.5              
-#>  [43] scales_1.4.0                SummarizedExperiment_1.42.0
-#>  [45] cli_3.6.6                   rmarkdown_2.32             
-#>  [47] crayon_1.5.3                ragg_1.6.0                 
-#>  [49] generics_0.1.4              RcppParallel_6.2.1         
-#>  [51] otel_0.3.0                  httr_1.4.9                 
-#>  [53] rjson_0.2.23                DBI_1.4.0                  
-#>  [55] cachem_1.1.0                parallel_4.6.2             
-#>  [57] AnnotationDbi_1.74.0        BiocManager_1.30.27        
-#>  [59] XVector_0.52.0              restfulr_0.0.17            
-#>  [61] matrixStats_1.6.0           vctrs_0.7.4                
-#>  [63] Matrix_1.7-6                jsonlite_2.0.0             
-#>  [65] bookdown_0.48               IRanges_2.46.0             
-#>  [67] S4Vectors_0.50.3            bit64_4.8.6                
-#>  [69] GenomicFeatures_1.64.0      systemfonts_1.3.6          
-#>  [71] jquerylib_0.1.4             glue_1.8.1                 
-#>  [73] pkgdown_2.2.1               codetools_0.2-20           
-#>  [75] gtable_0.3.6                VarCon_1.20.0              
-#>  [77] later_1.4.8                 BiocIO_1.22.0              
-#>  [79] GenomicRanges_1.64.0        shinycssloaders_1.1.0      
-#>  [81] tibble_3.3.1                pillar_1.11.1              
-#>  [83] htmltools_0.5.9             Seqinfo_1.2.0              
-#>  [85] BSgenome_1.80.0             R6_2.6.1                   
-#>  [87] textshaping_1.1.0           evaluate_1.0.5             
-#>  [89] shiny_1.16.0                lattice_0.23-1             
-#>  [91] Biobase_2.72.0              png_0.1-9                  
-#>  [93] Rsamtools_2.28.0            cigarillo_1.2.1            
-#>  [95] memoise_2.0.1               httpuv_1.6.17              
-#>  [97] bslib_0.12.0                Rcpp_1.1.2                 
-#>  [99] SparseArray_1.12.3          xfun_0.63                  
-#> [101] fs_2.1.0                    MatrixGenerics_1.24.0      
-#> [103] pkgconfig_2.0.3
+#>   [1] DBI_1.4.0                   bitops_1.1-0               
+#>   [3] httr2_1.3.0                 biomaRt_2.70.7             
+#>   [5] rlang_1.3.0                 magrittr_2.0.5             
+#>   [7] otel_0.3.0                  matrixStats_1.6.0          
+#>   [9] compiler_4.6.2              RSQLite_3.54.1             
+#>  [11] GenomicFeatures_1.66.0      png_0.1-9                  
+#>  [13] systemfonts_1.3.6           vctrs_0.7.4                
+#>  [15] txdbmaker_1.9.0             stringr_1.6.0              
+#>  [17] pkgconfig_2.0.3             crayon_1.5.3               
+#>  [19] fastmap_1.2.0               dbplyr_2.6.1               
+#>  [21] XVector_0.54.0              Rsamtools_2.30.1           
+#>  [23] promises_1.5.0              rmarkdown_2.32             
+#>  [25] UCSC.utils_1.10.1           ragg_1.6.0                 
+#>  [27] bit_4.6.0                   xfun_0.64                  
+#>  [29] cachem_1.1.0                cigarillo_1.4.0            
+#>  [31] GenomeInfoDb_1.50.0         jsonlite_2.0.0             
+#>  [33] progress_1.2.3              shinyFiles_0.9.4           
+#>  [35] blob_1.3.0                  later_1.4.8                
+#>  [37] DelayedArray_0.40.0         BiocParallel_1.48.1        
+#>  [39] parallel_4.6.2              prettyunits_1.2.0          
+#>  [41] VariantAnnotation_1.60.1    R6_2.6.1                   
+#>  [43] bslib_0.12.0                stringi_1.8.9              
+#>  [45] RColorBrewer_1.1-3          rtracklayer_1.74.1         
+#>  [47] GenomicRanges_1.66.0        jquerylib_0.1.4            
+#>  [49] Rcpp_1.1.2                  Seqinfo_1.4.0              
+#>  [51] bookdown_0.48               SummarizedExperiment_1.44.0
+#>  [53] knitr_1.52                  IRanges_2.48.0             
+#>  [55] BiocBaseUtils_1.16.0        Matrix_1.7-6               
+#>  [57] httpuv_1.6.17               tidyselect_1.2.1           
+#>  [59] abind_1.4-8                 yaml_2.3.12                
+#>  [61] codetools_0.2-20            curl_8.3.0                 
+#>  [63] lattice_0.23-1              tibble_3.3.1               
+#>  [65] Biobase_2.74.1              shiny_1.16.1               
+#>  [67] KEGGREST_1.54.0             S7_1.0.1                   
+#>  [69] evaluate_1.0.5              desc_1.4.3                 
+#>  [71] RcppParallel_6.2.2          BiocFileCache_3.4.0        
+#>  [73] Biostrings_2.82.0           pillar_1.11.1              
+#>  [75] shinycssloaders_1.1.0       BiocManager_1.30.27        
+#>  [77] filelock_1.0.3              MatrixGenerics_1.26.0      
+#>  [79] stats4_4.6.2                generics_0.1.4             
+#>  [81] RCurl_1.98-1.20             S4Vectors_0.52.1           
+#>  [83] hms_1.1.4                   ggplot2_4.0.5              
+#>  [85] scales_1.4.0                xtable_1.8-8               
+#>  [87] VarCon_1.22.0               glue_1.8.1                 
+#>  [89] tools_4.6.2                 BiocIO_1.24.0              
+#>  [91] data.table_1.18.6.1         BSgenome_1.82.0            
+#>  [93] GenomicAlignments_1.50.0    fs_2.1.0                   
+#>  [95] XML_3.99-0.25               grid_4.6.2                 
+#>  [97] AnnotationDbi_1.76.1        restfulr_0.0.17            
+#>  [99] cli_3.6.6                   textshaping_1.1.0          
+#> [101] S4Arrays_1.14.3             dplyr_1.2.1                
+#> [103] gtable_0.3.6                sass_0.5.0                 
+#> [105] digest_0.6.39               BiocGenerics_0.60.1        
+#> [107] SparseArray_1.14.0          rjson_0.2.23               
+#> [109] farver_2.1.2                memoise_2.0.1              
+#> [111] htmltools_0.5.9             pkgdown_2.2.1              
+#> [113] lifecycle_1.0.5             httr_1.4.9                 
+#> [115] mime_0.13                   bit64_4.8.6
 ```

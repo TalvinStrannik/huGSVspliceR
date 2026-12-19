@@ -9,7 +9,7 @@ and after the called substitution."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,10 +55,9 @@ giving the path to a VCF file.</p></dd>
 
 
 <dt id="arg-sites">sites<a class="anchor" aria-label="anchor" href="#arg-sites"></a></dt>
-<dd><p>object of class list with <code>fiveSSs</code> and <code>threeSSs</code>,
-or one object
-of class <code>GRanges</code>. A single <code>GRanges</code> must be all width 9
-or all width 23.</p></dd>
+<dd><p>object of class <code>GRangesList</code> with <code>fiveSSs</code> and
+<code>threeSSs</code>, or one object of class <code>GRanges</code>. A single
+<code>GRanges</code> must be all width 9 or all width 23.</p></dd>
 
 
 <dt id="arg-genome">genome<a class="anchor" aria-label="anchor" href="#arg-genome"></a></dt>
@@ -85,7 +84,7 @@ nothing overlaps. Metadata columns:</p><dl><dt>site_type</dt>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>sites</code> is the object of class list returned by
+    <p><code>sites</code> is the object of class <code>GRangesList</code> returned by
 <code><a href="extractSpliceSitesFromGtf.html">extractSpliceSitesFromGtf</a></code> or
 <code><a href="extractSpliceSitesFromJunctions.html">extractSpliceSitesFromJunctions</a></code>, or one <code>GRanges</code> of
 sites that already have the MaxEnt width (9 for a donor, 23 for an

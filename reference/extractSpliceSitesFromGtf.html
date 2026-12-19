@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,8 +55,8 @@ Valid formats are <code>"gtf"</code>, <code>"gff3"</code> and <code>"gz"</code>.
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>object of class list with two sorted objects of class
-<code>GRanges</code>:</p><dl><dt>fiveSSs</dt>
+    <p>named object of class <code>GRangesList</code> with two sorted
+elements of class <code>GRanges</code>:</p><dl><dt>fiveSSs</dt>
 <dd><p>donor splice sites. Each range is 9 bp.</p></dd>
 
 <dt>threeSSs</dt>
@@ -83,6 +83,7 @@ M are kept. <code>chrMT</code> is renamed to <code>chrM</code>.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, package <span class="op">=</span> <span class="st">"huGSVspliceR"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">extractSpliceSitesFromGtf</span><span class="op">(</span>exons <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">ex</span>, <span class="st">"test_annotation.gtf"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> GRangesList object of length 2:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $fiveSSs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> GRanges object with 1 range and 1 metadata column:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       seqnames    ranges strand | transcript_id</span>

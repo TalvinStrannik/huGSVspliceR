@@ -9,7 +9,7 @@ SNPSimulatoR::saveModel or SNPSimulatoR::exportModels."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,13 +64,15 @@ contain one caller.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The bundled caller is the chromosome 22 logistic regression from
 the package SNPSimulatoR, fitted on NA12878 pileups.
+<code>inst/scripts/README.md</code> records the training data and the
+script that produced it.
 <code><a href="callSnvs.html">callSnvs</a></code> loads it when <code>criteria = "ml"</code> and
 <code>model = "log_reg"</code>. The same file is
 <code>system.file("extdata", "log_reg.rds", package = "huGSVspliceR")</code>.
 Supply any other saved caller to this function and then to
 <code>callSnvs(criteria = "ml", model = ...)</code>.
-SVM, random forest, xgboost and nnet callers need the matching package
-at prediction time. Those packages are listed in Suggests.</p>
+rpart, SVM, random forest, xgboost and nnet callers need the matching
+package at prediction time. Those packages are listed in Suggests.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

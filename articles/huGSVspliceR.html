@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@
 Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk,
 Mikalai M. Yatskou, Viktor V. Skakun</h4>
             
-            <h4 data-toc-skip class="date">2026-12-15</h4>
+            <h4 data-toc-skip class="date">2026-12-19</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/TalvinStrannik/huGSVspliceR/blob/main/vignettes/huGSVspliceR.Rmd" class="external-link"><code>vignettes/huGSVspliceR.Rmd</code></a></small>
       <div class="d-none name"><code>huGSVspliceR.Rmd</code></div>
@@ -73,28 +73,96 @@ Mikalai M. Yatskou, Viktor V. Skakun</h4>
     
 <p>This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.</p>
-<p>The huGSVspliceR package is version 0.99.0, and the structure of its
+<p>The huGSVspliceR package is version 0.99.1, and the structure of its
 functions may still change. Please report potential bugs and
-incompatibilities to <a href="mailto:denisiussarnatski@gmail.com" class="email">denisiussarnatski@gmail.com</a>.</p>
+incompatibilities on the <a href="https://github.com/TalvinStrannik/huGSVspliceR/issues" class="external-link">GitHub
+issues page</a>.</p>
 <div class="section level2">
 <h2 id="why-this-package">Why this package<a class="anchor" aria-label="anchor" href="#why-this-package"></a>
 </h2>
-<p>VariantAnnotation stores variants, Rsamtools piles up reads,
-VariantTools and deepSNV call variants, and the package VarCon scores a
-donor or an acceptor with MaxEntScan. MaxEntScan is a number for how
-closely a short DNA sequence matches a splice-site motif. A higher score
-is a stronger site. huGSVspliceR joins a called base to the splice site
-it overlaps. It reports the MaxEntScan score of that site before and
-after the base is written in. On the common human donor sequence
+<p>VariantAnnotation stores variants, and Rsamtools piles up reads.
+VariantTools and deepSNV call variants. VarCon scores splice sites and
+splicing regulatory sequence around an annotated SNV. huGSVspliceR uses
+those Bioconductor pieces where they already do the needed job, and it
+adds the path from a one-sample count table to a splice-site score
+change.</p>
+<div class="section level3">
+<h3 id="why-these-callers-sit-beside-varianttools-and-deepsnv">Why these callers sit beside VariantTools and deepSNV<a class="anchor" aria-label="anchor" href="#why-these-callers-sit-beside-varianttools-and-deepsnv"></a>
+</h3>
+<p>VariantTools calls variants from a BAM tally. Its calling step is a
+binomial likelihood ratio test of the alternate count against an error
+rate, and it adds QA filters, strand and read-position checks, and a
+post-filter for clustered calls. It can also compare a case sample with
+a control sample. That workflow starts from alignments and returns
+called variants. It does not keep a site table of A, C, G and T counts,
+and it does not score the splice site that a called base overlaps.</p>
+<p>deepSNV is built for subclonal SNVs in ultra-deep sequencing. The
+deepSNV test compares a test sample with a control experiment at the
+same loci and uses a beta-binomial model to separate sequencing error
+from a low-frequency allele (Gerstung et al., 2012). shearwater extends
+that idea to several samples. That design needs a control or a cohort.
+It is the right tool when the question is a rare allele in a mixed cell
+population.</p>
+<p>huGSVspliceR answers a different calling question. The input is one
+sample of base counts, either piled up from a BAM by
+<code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> or read from a count table by
+<code><a href="../reference/makeSiteTable.html">makeSiteTable()</a></code>. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> then scores each
+site on that table. The default is an exact binomial test of the
+non-reference count against a per-read error rate. The reported value is
+the same upper tail as <code>binom.test</code>. An exact Poisson test,
+Fisher’s exact test, a Shannon entropy score, the reference-read
+fraction and the bundled logistic regression are further ways to make
+that choice on the same counts. The binomial, Poisson and Fisher values
+are the standard upper tails, so a reader can check a site with
+<code>binom.test</code>, <code>poisson.test</code> or
+<code>fisher.test</code>. These callers are here because the splice-site
+step needs a call on the same site table that the pileup returns. They
+are a one-sample count workflow. A user who already has VariantTools or
+deepSNV calls can skip <code><a href="../reference/callSnvs.html">callSnvs()</a></code> and pass that VCF to
+<code><a href="../reference/summarizeSnvEffects.html">summarizeSnvEffects()</a></code>.</p>
+</div>
+<div class="section level3">
+<h3 id="how-the-splice-site-score-compares-with-other-tools">How the splice-site score compares with other tools<a class="anchor" aria-label="anchor" href="#how-the-splice-site-score-compares-with-other-tools"></a>
+</h3>
+<p>MaxEntScan is a number for how closely a short DNA sequence matches a
+splice-site motif (Yeo and Burge, 2004). A higher score is a stronger
+site. huGSVspliceR joins a called base to the annotated splice site it
+overlaps. It reports the MaxEntScan score of that site before and after
+the base is written in. On the common human donor sequence
 <code>CAGGTAAGT</code> the reference score is 10.86. The same model on
 <code>CACGTAAGT</code> returns the score after the third base changes,
-and <code>delta</code> is the difference. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> calls
-the variant whose base is written into the site. The default is an exact
-binomial test of the non-reference count. An exact Poisson test,
-Fisher’s exact test, a Shannon entropy score and the bundled logistic
-regression are further ways to make that choice. Trimming of low-quality
-read ends, alignment and GATK preprocessing stay in the companion
-package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
+and <code>delta</code> is the difference. Donors are 9 bases and
+acceptors are 23 bases. Sites come from a GTF annotation or from
+exon-exon junctions.</p>
+<p>VarCon starts from an SNV annotation, genomic or coding, and
+retrieves the reference neighborhood of that SNV. It reports HEXplorer
+scores for splicing regulatory sequence, HBond scores for donors, and
+MaxEntScan scores for acceptors, with and without the SNV. huGSVspliceR
+uses <code><a href="https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html" class="external-link">VarCon::calculateMaxEntScanScore</a></code> for the motif score.
+It does not compute HEXplorer or HBond scores. The added step is the
+join from a called allele, or from a VCF, to the donor and acceptor
+windows taken from the user’s GTF or junction table.</p>
+<p>Ensembl VEP can add splice scores to a VCF. Its MaxEntScan plugin
+reports the reference score, the alternate score and the difference. Its
+SpliceAI plugin retrieves precomputed deep-learning delta scores
+(Jaganathan et al., 2019). Its dbscSNV plugin retrieves precomputed ada
+and random-forest scores for SNVs in splicing consensus regions (Jian et
+al., 2014). Those plugins annotate variants that have already been
+called. They do not pile up a BAM, they do not call SNVs from base
+counts, and they do not take exon-exon junctions as the source of
+splice-site windows.</p>
+<p><code><a href="https://rdrr.io/pkg/VariantAnnotation/man/predictCoding-methods.html" class="external-link">VariantAnnotation::predictCoding</a></code> and tools such as
+SnpEff report the coding consequence of an SNV. huGSVspliceR uses
+<code>predictCoding</code> in <code><a href="../reference/predictCodingChanges.html">predictCodingChanges()</a></code> for
+the amino-acid change. That table is separate from the MaxEntScan
+delta.</p>
+<p>The MaxEntScan delta in this package is a motif-score change at an
+annotated splice site. It is not a prediction of exon skipping, and it
+is not a clinical classification. SpliceAI and dbscSNV answer a
+different splice question, and they start from a variant list rather
+than from base counts.</p>
+<p>Trimming of low-quality read ends, alignment and GATK preprocessing
+stay in the companion package <a href="https://github.com/TalvinStrannik/huGSVcalleR" class="external-link">huGSVcalleR</a>.</p>
 <p>The package is aimed at human whole-genome or targeted DNA
 sequencing. The default reference is
 <code>BSgenome.Hsapiens.UCSC.hg38</code>. Another genome can be passed
@@ -112,6 +180,7 @@ rebuilds them from <code>NA12878_phased_possorted_bam.bam</code> at <a href="htt
 The window does not contain a splice junction, so the splice-site
 section uses a two-exon gene typed below. Argument details are in the
 help pages.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="installing-and-loading-the-package">Installing and loading the package<a class="anchor" aria-label="anchor" href="#installing-and-loading-the-package"></a>
@@ -138,8 +207,9 @@ Y, M and MT and drops other contigs. <code>baseq</code> is the minimum
 base quality and <code>mapq</code> is the minimum mapping quality. Both
 are set to 20 by default. <code>coverage</code> drops sites below that
 depth. <code>genome</code> supplies the reference base at each genomic
-position. <code>threads</code> is the number of pileup workers. The
-FASTA shipped with the package holds only the window, so those bases are
+position. <code>BPPARAM</code> is the BiocParallel backend for the
+R-level pileup, and the default is <code>SerialParam()</code>. The FASTA
+shipped with the package holds only the window, so those bases are
 placed at the coordinate stored in the sequence name. The return value
 is a one-sample site table. The four assays are the base counts.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -160,8 +230,7 @@ is a one-sample site table. The four assays are the base counts.</p>
 <span>    baseq <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>    mapq <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>    coverage <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>    genome <span class="op">=</span> <span class="va">reference</span>,</span>
-<span>    threads <span class="op">=</span> <span class="fl">1</span></span>
+<span>    genome <span class="op">=</span> <span class="va">reference</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">counted</span></span>
 <span><span class="co">#&gt; class: RangedSummarizedExperiment </span></span>
@@ -429,6 +498,7 @@ junction.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">sitesFromJunctions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extractSpliceSitesFromJunctions.html">extractSpliceSitesFromJunctions</a></span><span class="op">(</span><span class="va">junctions</span>, minReads <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">sitesFromExons</span></span>
+<span><span class="co">#&gt; GRangesList object of length 2:</span></span>
 <span><span class="co">#&gt; $fiveSSs</span></span>
 <span><span class="co">#&gt; GRanges object with 1 range and 1 metadata column:</span></span>
 <span><span class="co">#&gt;       seqnames    ranges strand | transcript_id</span></span>
@@ -472,8 +542,8 @@ base is changed from G to C in <code>CACGTAAGT</code>.</p>
 each overlapping site. <code><a href="../reference/summarizeSnvEffects.html">summarizeSnvEffects()</a></code> summarizes the
 MaxEntScan score before and after that substitution for every donor and
 acceptor. <code>calls</code> is a <code>VCF</code> object or a path.
-<code>sites</code> is the list from the extraction functions, or one
-<code>GRanges</code> of width 9 or 23.</p>
+<code>sites</code> is the <code>GRangesList</code> from the extraction
+functions, or one <code>GRanges</code> of width 9 or 23.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donor</span> <span class="op">&lt;-</span> <span class="va">sitesFromExons</span><span class="op">$</span><span class="va">fiveSSs</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">pos</span> <span class="op">&lt;-</span> <span class="fu">BiocGenerics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">start</a></span><span class="op">(</span><span class="va">donor</span><span class="op">)</span></span>
@@ -494,14 +564,12 @@ acceptor. <code>calls</code> is a <code>VCF</code> object or a path.
 <span>    score <span class="op">=</span> <span class="st">"binomial"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/applySnvsToSpliceSites.html">applySnvsToSpliceSites</a></span><span class="op">(</span>spliceSites <span class="op">=</span> <span class="va">donor</span>, vcfFile <span class="op">=</span> <span class="va">oneVcf</span>, genome <span class="op">=</span> <span class="va">toy</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $annotation</span></span>
-<span><span class="co">#&gt;   seqnames start end width strand transcript_id seq_original seq_corrected</span></span>
-<span><span class="co">#&gt; 1     chr1    28  36     9      +           TX1    TACGTACGT     AACGTACGT</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $sequences</span></span>
-<span><span class="co">#&gt; DNAStringSet object of length 1:</span></span>
-<span><span class="co">#&gt;     width seq                                               names               </span></span>
-<span><span class="co">#&gt; [1]     9 <span style="color: #000000; background-color: #FFAFAF;">AA</span><span style="color: #000000; background-color: #AFFFAF;">C</span><span style="color: #000000; background-color: #AFFFFF;">G</span><span style="color: #000000; background-color: #FFD7AF;">T</span><span style="color: #000000; background-color: #FFAFAF;">A</span><span style="color: #000000; background-color: #AFFFAF;">C</span><span style="color: #000000; background-color: #AFFFFF;">G</span><span style="color: #000000; background-color: #FFD7AF;">T</span>                                         chr1:28-36_str+</span></span>
+<span><span class="co">#&gt; GRanges object with 1 range and 3 metadata columns:</span></span>
+<span><span class="co">#&gt;       seqnames    ranges strand | transcript_id   seq_original  seq_corrected</span></span>
+<span><span class="co">#&gt;          &lt;Rle&gt; &lt;IRanges&gt;  &lt;Rle&gt; |   &lt;character&gt; &lt;DNAStringSet&gt; &lt;DNAStringSet&gt;</span></span>
+<span><span class="co">#&gt;   [1]     chr1     28-36      + |           TX1      TACGTACGT      AACGTACGT</span></span>
+<span><span class="co">#&gt;   -------</span></span>
+<span><span class="co">#&gt;   seqinfo: 1 sequence from an unspecified genome; no seqlengths</span></span>
 <span><span class="fu"><a href="../reference/summarizeSnvEffects.html">summarizeSnvEffects</a></span><span class="op">(</span>calls <span class="op">=</span> <span class="va">oneVcf</span>, sites <span class="op">=</span> <span class="va">sitesFromExons</span>, genome <span class="op">=</span> <span class="va">toy</span><span class="op">)</span></span>
 <span><span class="co">#&gt; GRanges object with 1 range and 4 metadata columns:</span></span>
 <span><span class="co">#&gt;       seqnames    ranges strand |   site_type score_ref score_alt     delta</span></span>
@@ -520,16 +588,59 @@ is a <code>data.frame</code> or a path, and it needs
 <code>transcript_id</code> and <code>gene_id</code>. <code>OrgDb</code>
 is the gene annotation, <code>TxDb</code> the transcript models, and
 <code>genome</code> the reference sequence. The human hg38 packages are
-the defaults. They are large, so this call is not run here. See
+the defaults. The example below builds a small <code>TxDb</code> with
+<code>txdbmaker</code> and scores one nonsynonymous SNV. See
 <code><a href="../reference/predictCodingChanges.html">?predictCodingChanges</a></code>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/predictCodingChanges.html">predictCodingChanges</a></span><span class="op">(</span></span>
-<span>    vcfFile <span class="op">=</span> <span class="va">oneVcf</span>,</span>
+<code class="sourceCode R"><span><span class="va">seq</span> <span class="op">&lt;-</span> <span class="st">"ATGCCCAAAGGGAAAAAAAAA"</span></span>
+<span><span class="va">genome</span> <span class="op">&lt;-</span> <span class="fu">Biostrings</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Biostrings/man/XStringSet-class.html" class="external-link">DNAStringSet</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chr1 <span class="op">=</span> <span class="va">seq</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">txdb</span> <span class="op">&lt;-</span> <span class="fu">txdbmaker</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/txdbmaker/man/makeTxDb.html" class="external-link">makeTxDb</a></span><span class="op">(</span></span>
+<span>    transcripts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        tx_id <span class="op">=</span> <span class="fl">1L</span>, tx_name <span class="op">=</span> <span class="st">"TX1"</span>, tx_chrom <span class="op">=</span> <span class="st">"chr1"</span>,</span>
+<span>        tx_strand <span class="op">=</span> <span class="st">"+"</span>, tx_start <span class="op">=</span> <span class="fl">1L</span>, tx_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>,</span>
+<span>        gene_id <span class="op">=</span> <span class="st">"GENE1"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    splicings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        tx_id <span class="op">=</span> <span class="fl">1L</span>, exon_rank <span class="op">=</span> <span class="fl">1L</span>, exon_start <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>        exon_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>, cds_start <span class="op">=</span> <span class="fl">1L</span>, cds_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    chrominfo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        chrom <span class="op">=</span> <span class="st">"chr1"</span>, length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span>,</span>
+<span>        is_circular <span class="op">=</span> <span class="cn">FALSE</span>, genome <span class="op">=</span> <span class="st">"toy"</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">workDir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"coding-"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">workDir</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>        <span class="st">"##fileformat=VCFv4.2"</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"##contig=&lt;ID=chr1,length=%s&gt;"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="va">seq</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        <span class="st">"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO"</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"chr1"</span>, <span class="fl">4L</span>, <span class="st">"."</span>, <span class="st">"C"</span>, <span class="st">"A"</span>, <span class="st">"10"</span>, <span class="st">"PASS"</span>, <span class="st">"."</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"coding.vcf"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/predictCodingChanges.html">predictCodingChanges</a></span><span class="op">(</span></span>
+<span>    vcfFile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"coding.vcf"</span><span class="op">)</span>,</span>
 <span>    proteins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>        transcript_id <span class="op">=</span> <span class="st">"TX1"</span>, gene_id <span class="op">=</span> <span class="st">"GENE1"</span>, protein_id <span class="op">=</span> <span class="st">"PROT1"</span>,</span>
-<span>        pdb_id <span class="op">=</span> <span class="cn">NA</span>, swissprot <span class="op">=</span> <span class="cn">NA</span>, trembl <span class="op">=</span> <span class="cn">NA</span></span>
-<span>    <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span>        pdb_id <span class="op">=</span> <span class="st">"1ABC"</span>, swissprot <span class="op">=</span> <span class="st">"P11111"</span>, trembl <span class="op">=</span> <span class="st">"A0A111"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    OrgDb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        gene_id <span class="op">=</span> <span class="st">"GENE1"</span>, ensembl <span class="op">=</span> <span class="st">"ENSG00000000001"</span>, symbol <span class="op">=</span> <span class="st">"TOY"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    TxDb <span class="op">=</span> <span class="va">txdb</span>,</span>
+<span>    genome <span class="op">=</span> <span class="va">genome</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; 'select()' returned 1:1 mapping between keys and columns</span></span>
+<span><span class="co">#&gt;   VARCODON.names REFAA VARAA     snv_id seqnames start end width strand snv_ref</span></span>
+<span><span class="co">#&gt; 1              1     P     T chr1:4_C/A     chr1     4   4     1      +       C</span></span>
+<span><span class="co">#&gt;   snv_alt snv_qual Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols</span></span>
+<span><span class="co">#&gt; 1       A       10  ENSG00000000001           GENE1               TOY</span></span>
+<span><span class="co">#&gt;   Ensembl_tx_names SNV_CDS_loc ref_codon alt_codon protein_id pdb_id</span></span>
+<span><span class="co">#&gt; 1              TX1           4       CCC       ACC      PROT1   1ABC</span></span>
+<span><span class="co">#&gt;   uniprot.swissprot_id uniprot.trembl_id</span></span>
+<span><span class="co">#&gt; 1               P11111            A0A111</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
@@ -544,7 +655,7 @@ package. <code>citation("huGSVspliceR")</code> prints the records from
 <span><span class="co">#&gt;   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,</span></span>
 <span><span class="co">#&gt;   Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from</span></span>
 <span><span class="co">#&gt;   Base Counts and Score Splice Sites. Belarusian State University. R</span></span>
-<span><span class="co">#&gt;   package version 0.99.0.</span></span>
+<span><span class="co">#&gt;   package version 0.99.1.</span></span>
 <span><span class="co">#&gt;   https://github.com/TalvinStrannik/huGSVspliceR</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.</span></span>
@@ -586,6 +697,22 @@ polymorphism sites in the human genome. In: Information Systems and
 Technologies: Proceedings of the XI International Scientific Congress on
 Informatics (CSIST-2025), 29-31 October 2025, Minsk, Belarus.
 pp. 181-189.</p>
+<p>Gerstung M., Beisel C., Rechsteiner M., Wild P., Schraml P., Moch H.,
+Beerenwinkel N. Reliable detection of subclonal single-nucleotide
+variants in tumour cell populations. Nature Communications. 2012;3:811.
+DOI: 10.1038/ncomms1814.</p>
+<p>Yeo G., Burge C. B. Maximum entropy modeling of short sequence motifs
+with applications to RNA splicing signals. Journal of Computational
+Biology. 2004;11:377-394.</p>
+<p>Jian X., Boerwinkle E., Liu X. In silico prediction of
+splice-altering single nucleotide variants in the human genome. Nucleic
+Acids Research. 2014;42:13534-13544. DOI: 10.1093/nar/gku1206.</p>
+<p>Jaganathan K., Kyriazopoulou Panagiotopoulou S., McRae J. F.,
+Darbandi S. F., Knowles D., Li Y. I., Kosmicki J. A., Arbelaez J., Cui
+W., Schwartz G. B., Chow E. D., Kanterakis E., Gao H., Kia A., Batzoglou
+S., Sanders S. J., Farh K. K. Predicting splicing from primary sequence
+with deep learning. Cell. 2019;176:535-548. DOI:
+10.1016/j.cell.2018.12.015.</p>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
@@ -613,61 +740,67 @@ pp. 181-189.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] huGSVspliceR_0.99.0 BiocStyle_2.40.0   </span></span>
+<span><span class="co">#&gt; [1] huGSVspliceR_0.99.1 BiocStyle_2.42.0   </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;   [1] tidyselect_1.2.1            blob_1.3.0                 </span></span>
-<span><span class="co">#&gt;   [3] dplyr_1.2.1                 farver_2.1.2               </span></span>
-<span><span class="co">#&gt;   [5] Biostrings_2.80.2           S7_1.0.1                   </span></span>
-<span><span class="co">#&gt;   [7] bitops_1.1-0                fastmap_1.2.0              </span></span>
-<span><span class="co">#&gt;   [9] RCurl_1.98-1.20             VariantAnnotation_1.58.0   </span></span>
-<span><span class="co">#&gt;  [11] GenomicAlignments_1.48.0    promises_1.5.0             </span></span>
-<span><span class="co">#&gt;  [13] rpart_4.1.27                XML_3.99-0.25              </span></span>
-<span><span class="co">#&gt;  [15] digest_0.6.39               mime_0.13                  </span></span>
-<span><span class="co">#&gt;  [17] lifecycle_1.0.5             KEGGREST_1.52.2            </span></span>
-<span><span class="co">#&gt;  [19] RSQLite_3.54.1              magrittr_2.0.5             </span></span>
-<span><span class="co">#&gt;  [21] compiler_4.6.2              rlang_1.3.0                </span></span>
-<span><span class="co">#&gt;  [23] sass_0.5.0                  tools_4.6.2                </span></span>
-<span><span class="co">#&gt;  [25] yaml_2.3.12                 data.table_1.18.6.1        </span></span>
-<span><span class="co">#&gt;  [27] rtracklayer_1.72.0          knitr_1.52                 </span></span>
-<span><span class="co">#&gt;  [29] S4Arrays_1.12.1             bit_4.6.0                  </span></span>
-<span><span class="co">#&gt;  [31] curl_8.3.0                  DelayedArray_0.38.2        </span></span>
-<span><span class="co">#&gt;  [33] RColorBrewer_1.1-3          abind_1.4-8                </span></span>
-<span><span class="co">#&gt;  [35] BiocParallel_1.48.0.1       BiocGenerics_0.58.1        </span></span>
-<span><span class="co">#&gt;  [37] desc_1.4.3                  grid_4.6.2                 </span></span>
-<span><span class="co">#&gt;  [39] stats4_4.6.2                shinyFiles_0.9.4           </span></span>
-<span><span class="co">#&gt;  [41] xtable_1.8-8                ggplot2_4.0.5              </span></span>
-<span><span class="co">#&gt;  [43] scales_1.4.0                SummarizedExperiment_1.42.0</span></span>
-<span><span class="co">#&gt;  [45] cli_3.6.6                   rmarkdown_2.32             </span></span>
-<span><span class="co">#&gt;  [47] crayon_1.5.3                ragg_1.6.0                 </span></span>
-<span><span class="co">#&gt;  [49] generics_0.1.4              RcppParallel_6.2.1         </span></span>
-<span><span class="co">#&gt;  [51] otel_0.3.0                  httr_1.4.9                 </span></span>
-<span><span class="co">#&gt;  [53] rjson_0.2.23                DBI_1.4.0                  </span></span>
-<span><span class="co">#&gt;  [55] cachem_1.1.0                parallel_4.6.2             </span></span>
-<span><span class="co">#&gt;  [57] AnnotationDbi_1.74.0        BiocManager_1.30.27        </span></span>
-<span><span class="co">#&gt;  [59] XVector_0.52.0              restfulr_0.0.17            </span></span>
-<span><span class="co">#&gt;  [61] matrixStats_1.6.0           vctrs_0.7.4                </span></span>
-<span><span class="co">#&gt;  [63] Matrix_1.7-6                jsonlite_2.0.0             </span></span>
-<span><span class="co">#&gt;  [65] bookdown_0.48               IRanges_2.46.0             </span></span>
-<span><span class="co">#&gt;  [67] S4Vectors_0.50.3            bit64_4.8.6                </span></span>
-<span><span class="co">#&gt;  [69] GenomicFeatures_1.64.0      systemfonts_1.3.6          </span></span>
-<span><span class="co">#&gt;  [71] jquerylib_0.1.4             glue_1.8.1                 </span></span>
-<span><span class="co">#&gt;  [73] pkgdown_2.2.1               codetools_0.2-20           </span></span>
-<span><span class="co">#&gt;  [75] gtable_0.3.6                VarCon_1.20.0              </span></span>
-<span><span class="co">#&gt;  [77] later_1.4.8                 BiocIO_1.22.0              </span></span>
-<span><span class="co">#&gt;  [79] GenomicRanges_1.64.0        shinycssloaders_1.1.0      </span></span>
-<span><span class="co">#&gt;  [81] tibble_3.3.1                pillar_1.11.1              </span></span>
-<span><span class="co">#&gt;  [83] htmltools_0.5.9             Seqinfo_1.2.0              </span></span>
-<span><span class="co">#&gt;  [85] BSgenome_1.80.0             R6_2.6.1                   </span></span>
-<span><span class="co">#&gt;  [87] textshaping_1.1.0           evaluate_1.0.5             </span></span>
-<span><span class="co">#&gt;  [89] shiny_1.16.0                lattice_0.23-1             </span></span>
-<span><span class="co">#&gt;  [91] Biobase_2.72.0              png_0.1-9                  </span></span>
-<span><span class="co">#&gt;  [93] Rsamtools_2.28.0            cigarillo_1.2.1            </span></span>
-<span><span class="co">#&gt;  [95] memoise_2.0.1               httpuv_1.6.17              </span></span>
-<span><span class="co">#&gt;  [97] bslib_0.12.0                Rcpp_1.1.2                 </span></span>
-<span><span class="co">#&gt;  [99] SparseArray_1.12.3          xfun_0.63                  </span></span>
-<span><span class="co">#&gt; [101] fs_2.1.0                    MatrixGenerics_1.24.0      </span></span>
-<span><span class="co">#&gt; [103] pkgconfig_2.0.3</span></span></code></pre></div>
+<span><span class="co">#&gt;   [1] DBI_1.4.0                   bitops_1.1-0               </span></span>
+<span><span class="co">#&gt;   [3] httr2_1.3.0                 biomaRt_2.70.7             </span></span>
+<span><span class="co">#&gt;   [5] rlang_1.3.0                 magrittr_2.0.5             </span></span>
+<span><span class="co">#&gt;   [7] otel_0.3.0                  matrixStats_1.6.0          </span></span>
+<span><span class="co">#&gt;   [9] compiler_4.6.2              RSQLite_3.54.1             </span></span>
+<span><span class="co">#&gt;  [11] GenomicFeatures_1.66.0      png_0.1-9                  </span></span>
+<span><span class="co">#&gt;  [13] systemfonts_1.3.6           vctrs_0.7.4                </span></span>
+<span><span class="co">#&gt;  [15] txdbmaker_1.9.0             stringr_1.6.0              </span></span>
+<span><span class="co">#&gt;  [17] pkgconfig_2.0.3             crayon_1.5.3               </span></span>
+<span><span class="co">#&gt;  [19] fastmap_1.2.0               dbplyr_2.6.1               </span></span>
+<span><span class="co">#&gt;  [21] XVector_0.54.0              Rsamtools_2.30.1           </span></span>
+<span><span class="co">#&gt;  [23] promises_1.5.0              rmarkdown_2.32             </span></span>
+<span><span class="co">#&gt;  [25] UCSC.utils_1.10.1           ragg_1.6.0                 </span></span>
+<span><span class="co">#&gt;  [27] bit_4.6.0                   xfun_0.64                  </span></span>
+<span><span class="co">#&gt;  [29] cachem_1.1.0                cigarillo_1.4.0            </span></span>
+<span><span class="co">#&gt;  [31] GenomeInfoDb_1.50.0         jsonlite_2.0.0             </span></span>
+<span><span class="co">#&gt;  [33] progress_1.2.3              shinyFiles_0.9.4           </span></span>
+<span><span class="co">#&gt;  [35] blob_1.3.0                  later_1.4.8                </span></span>
+<span><span class="co">#&gt;  [37] DelayedArray_0.40.0         BiocParallel_1.48.1        </span></span>
+<span><span class="co">#&gt;  [39] parallel_4.6.2              prettyunits_1.2.0          </span></span>
+<span><span class="co">#&gt;  [41] VariantAnnotation_1.60.1    R6_2.6.1                   </span></span>
+<span><span class="co">#&gt;  [43] bslib_0.12.0                stringi_1.8.9              </span></span>
+<span><span class="co">#&gt;  [45] RColorBrewer_1.1-3          rtracklayer_1.74.1         </span></span>
+<span><span class="co">#&gt;  [47] GenomicRanges_1.66.0        jquerylib_0.1.4            </span></span>
+<span><span class="co">#&gt;  [49] Rcpp_1.1.2                  Seqinfo_1.4.0              </span></span>
+<span><span class="co">#&gt;  [51] bookdown_0.48               SummarizedExperiment_1.44.0</span></span>
+<span><span class="co">#&gt;  [53] knitr_1.52                  IRanges_2.48.0             </span></span>
+<span><span class="co">#&gt;  [55] BiocBaseUtils_1.16.0        Matrix_1.7-6               </span></span>
+<span><span class="co">#&gt;  [57] httpuv_1.6.17               tidyselect_1.2.1           </span></span>
+<span><span class="co">#&gt;  [59] abind_1.4-8                 yaml_2.3.12                </span></span>
+<span><span class="co">#&gt;  [61] codetools_0.2-20            curl_8.3.0                 </span></span>
+<span><span class="co">#&gt;  [63] lattice_0.23-1              tibble_3.3.1               </span></span>
+<span><span class="co">#&gt;  [65] Biobase_2.74.1              shiny_1.16.1               </span></span>
+<span><span class="co">#&gt;  [67] KEGGREST_1.54.0             S7_1.0.1                   </span></span>
+<span><span class="co">#&gt;  [69] evaluate_1.0.5              desc_1.4.3                 </span></span>
+<span><span class="co">#&gt;  [71] RcppParallel_6.2.2          BiocFileCache_3.4.0        </span></span>
+<span><span class="co">#&gt;  [73] Biostrings_2.82.0           pillar_1.11.1              </span></span>
+<span><span class="co">#&gt;  [75] shinycssloaders_1.1.0       BiocManager_1.30.27        </span></span>
+<span><span class="co">#&gt;  [77] filelock_1.0.3              MatrixGenerics_1.26.0      </span></span>
+<span><span class="co">#&gt;  [79] stats4_4.6.2                generics_0.1.4             </span></span>
+<span><span class="co">#&gt;  [81] RCurl_1.98-1.20             S4Vectors_0.52.1           </span></span>
+<span><span class="co">#&gt;  [83] hms_1.1.4                   ggplot2_4.0.5              </span></span>
+<span><span class="co">#&gt;  [85] scales_1.4.0                xtable_1.8-8               </span></span>
+<span><span class="co">#&gt;  [87] VarCon_1.22.0               glue_1.8.1                 </span></span>
+<span><span class="co">#&gt;  [89] tools_4.6.2                 BiocIO_1.24.0              </span></span>
+<span><span class="co">#&gt;  [91] data.table_1.18.6.1         BSgenome_1.82.0            </span></span>
+<span><span class="co">#&gt;  [93] GenomicAlignments_1.50.0    fs_2.1.0                   </span></span>
+<span><span class="co">#&gt;  [95] XML_3.99-0.25               grid_4.6.2                 </span></span>
+<span><span class="co">#&gt;  [97] AnnotationDbi_1.76.1        restfulr_0.0.17            </span></span>
+<span><span class="co">#&gt;  [99] cli_3.6.6                   textshaping_1.1.0          </span></span>
+<span><span class="co">#&gt; [101] S4Arrays_1.14.3             dplyr_1.2.1                </span></span>
+<span><span class="co">#&gt; [103] gtable_0.3.6                sass_0.5.0                 </span></span>
+<span><span class="co">#&gt; [105] digest_0.6.39               BiocGenerics_0.60.1        </span></span>
+<span><span class="co">#&gt; [107] SparseArray_1.14.0          rjson_0.2.23               </span></span>
+<span><span class="co">#&gt; [109] farver_2.1.2                memoise_2.0.1              </span></span>
+<span><span class="co">#&gt; [111] htmltools_0.5.9             pkgdown_2.2.1              </span></span>
+<span><span class="co">#&gt; [113] lifecycle_1.0.5             httr_1.4.9                 </span></span>
+<span><span class="co">#&gt; [115] mime_0.13                   bit64_4.8.6</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

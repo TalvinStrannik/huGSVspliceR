@@ -18,9 +18,9 @@ summarizeSnvEffects(calls, sites, genome)
 
 - sites:
 
-  object of class list with `fiveSSs` and `threeSSs`, or one object of
-  class `GRanges`. A single `GRanges` must be all width 9 or all width
-  23.
+  object of class `GRangesList` with `fiveSSs` and `threeSSs`, or one
+  object of class `GRanges`. A single `GRanges` must be all width 9 or
+  all width 23.
 
 - genome:
 
@@ -50,7 +50,7 @@ overlaps. Metadata columns:
 
 ## Details
 
-`sites` is the object of class list returned by
+`sites` is the object of class `GRangesList` returned by
 [`extractSpliceSitesFromGtf`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromGtf.md)
 or
 [`extractSpliceSitesFromJunctions`](https://talvinstrannik.github.io/huGSVspliceR/reference/extractSpliceSitesFromJunctions.md),

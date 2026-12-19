@@ -36,26 +36,24 @@ applySnvsToSpliceSites(
 
 ## Value
 
-object of class list with the corrected sites. `NULL` when nothing
-overlaps.
+object of class `GRanges` with the overlapping sites. An empty `GRanges`
+is returned when nothing overlaps. Metadata columns copied from
+`spliceSites` are kept, then:
 
-- annotation:
+- seq_original:
 
-  data.frame object. Columns copied from `spliceSites` are kept, then
-  `seq_original` (reference splice-site sequence) and `seq_corrected`
-  (sequence after the substitution).
+  `DNAStringSet` with the reference splice-site sequence.
 
-- sequences:
+- seq_corrected:
 
-  object of class `DNAStringSet` with the corrected sequences. Names
-  have the form `chr:start-end_str+`.
+  `DNAStringSet` with the sequence after the substitution.
 
 ## Details
 
 Sites and VCF records are paired by overlap, ignoring strand. A site on
 the minus strand is reverse-complemented before the substitution and
 again afterwards, so both stored sequences stay on the genomic strand.
-The function warns and returns `NULL` when nothing overlaps.
+The function warns and returns an empty `GRanges` when nothing overlaps.
 Multi-allelic records are expanded to one allele each.
 
 ## See also
@@ -93,15 +91,13 @@ applySnvsToSpliceSites(
     vcfFile = file.path(workDir, "splice.vcf"),
     genome = genome
 )
-#> $annotation
-#>   seqnames start end width strand ss_id gene_id transcript_id seq_original
-#> 1     chr1    10  18     9      +   ss1   GENE1           TX1    CGTACGTAC
-#>   seq_corrected
-#> 1     CGAACGTAC
-#> 
-#> $sequences
-#> DNAStringSet object of length 1:
-#>     width seq                                               names               
-#> [1]     9 CGAACGTAC                                         chr1:10-18_str+
-#> 
+#> GRanges object with 1 range and 5 metadata columns:
+#>       seqnames    ranges strand |       ss_id     gene_id transcript_id
+#>          <Rle> <IRanges>  <Rle> | <character> <character>   <character>
+#>   [1]     chr1     10-18      + |         ss1       GENE1           TX1
+#>         seq_original  seq_corrected
+#>       <DNAStringSet> <DNAStringSet>
+#>   [1]      CGTACGTAC      CGAACGTAC
+#>   -------
+#>   seqinfo: 1 sequence from an unspecified genome; no seqlengths
 ```

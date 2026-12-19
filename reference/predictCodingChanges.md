@@ -229,6 +229,12 @@ if (requireNamespace("txdbmaker", quietly = TRUE)) {
     )
 }
 #> 'select()' returned 1:1 mapping between keys and columns
-#> Warning: 'optional' argument was ignored
-#> Error in .reorderAaColumns(AAs): Coding annotation is missing columns: VARCODON.names
+#>   VARCODON.names REFAA VARAA     snv_id seqnames start end width strand snv_ref
+#> 1              1     P     T chr1:4_C/A     chr1     4   4     1      +       C
+#>   snv_alt snv_qual Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols
+#> 1       A       10  ENSG00000000001           GENE1               TOY
+#>   Ensembl_tx_names SNV_CDS_loc ref_codon alt_codon protein_id pdb_id
+#> 1              TX1           4       CCC       ACC      PROT1   1ABC
+#>   uniprot.swissprot_id uniprot.trembl_id
+#> 1               P11111            A0A111
 ```

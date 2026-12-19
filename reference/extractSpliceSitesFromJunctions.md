@@ -28,7 +28,7 @@ extractSpliceSitesFromJunctions(junctions, minReads = 5)
 
 ## Value
 
-object of class list with two objects of class `GRanges`:
+named object of class `GRangesList` with two elements:
 
 - fiveSSs:
 
@@ -60,6 +60,7 @@ columns is left unfiltered.
 ``` r
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromJunctions(junctions = file.path(ex, "test_eejs.txt"))
+#> GRangesList object of length 2:
 #> $fiveSSs
 #> GRanges object with 2 ranges and 3 metadata columns:
 #>       seqnames    ranges strand |      eej_id     gene_id   sample1

@@ -14,7 +14,7 @@ pileupBaseCounts(
   mapq = 20,
   coverage = NULL,
   genome = "BSgenome.Hsapiens.UCSC.hg38",
-  threads = 1L,
+  BPPARAM = BiocParallel::SerialParam(),
   file = NULL
 )
 ```
@@ -63,11 +63,11 @@ pileupBaseCounts(
   class `BSgenome`, or a named `DNAStringSet` or character vector of
   reference sequences. Default value is `"BSgenome.Hsapiens.UCSC.hg38"`.
 
-- threads:
+- BPPARAM:
 
-  integer giving the number of pileup workers. Default value is 1, which
-  stays in the current process. A larger value uses a PSOCK cluster and
-  needs this package to be installed.
+  a `BiocParallelParam` object that runs the R-level pileup. Default
+  value is
+  [`BiocParallel::SerialParam()`](https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html).
 
 - file:
 
@@ -125,7 +125,11 @@ public 10x Genomics NA12878 BAM on GRCh37 chromosome 22, positions
 coordinates in hg38. Pass the shipped FASTA as a `DNAStringSet`, as the
 vignette does, or pass another GRCh37 sequence. Canonical chromosomes
 are 1-22, X, Y, M and MT, with or without a `chr` prefix.
-`canonicalOnly = FALSE` keeps every contig in the header.
+`canonicalOnly = FALSE` keeps every contig in the header. `BPPARAM`
+selects the BiocParallel backend for the R-level pileup over genomic
+ranges. The default is
+[`BiocParallel::SerialParam()`](https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html).
+Pass another `BiocParallelParam` to choose a different backend.
 
 ## See also
 
@@ -157,8 +161,7 @@ if (nzchar(bam)) {
         canonicalOnly = FALSE,
         baseq = 0,
         mapq = 0,
-        genome = ref,
-        threads = 1
+        genome = ref
     )
 }
 #> class: RangedSummarizedExperiment 

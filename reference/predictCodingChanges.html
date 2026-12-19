@@ -9,7 +9,7 @@ and protein identifiers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -250,8 +250,14 @@ data.frame with columns <code>gene_id</code>, <code>ensembl</code> and
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:1 mapping between keys and columns</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'optional' argument was ignored</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .reorderAaColumns(AAs):</span> Coding annotation is missing columns: VARCODON.names</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   VARCODON.names REFAA VARAA     snv_id seqnames start end width strand snv_ref</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1              1     P     T chr1:4_C/A     chr1     4   4     1      +       C</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   snv_alt snv_qual Ensembl_gene_IDs Entrez_gene_IDs HUGO_gene_symbols</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       A       10  ENSG00000000001           GENE1               TOY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Ensembl_tx_names SNV_CDS_loc ref_codon alt_codon protein_id pdb_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1              TX1           4       CCC       ACC      PROT1   1ABC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   uniprot.swissprot_id uniprot.trembl_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               P11111            A0A111</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

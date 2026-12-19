@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@
 <span>  mapq <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  genome <span class="op">=</span> <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span>,</span>
-<span>  threads <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  BPPARAM <span class="op">=</span> <span class="fu">BiocParallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html" class="external-link">SerialParam</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  file <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -105,10 +105,9 @@ character vector of reference sequences. Default value is
 <code>"BSgenome.Hsapiens.UCSC.hg38"</code>.</p></dd>
 
 
-<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
-<dd><p>integer giving the number of pileup workers.
-Default value is 1, which stays in the current process. A larger
-value uses a PSOCK cluster and needs this package to be installed.</p></dd>
+<dt id="arg-bpparam">BPPARAM<a class="anchor" aria-label="anchor" href="#arg-bpparam"></a></dt>
+<dd><p>a <code>BiocParallelParam</code> object that runs the R-level
+pileup. Default value is <code><a href="https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html" class="external-link">BiocParallel::SerialParam()</a></code>.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
@@ -162,7 +161,10 @@ looks up GRCh37 coordinates in hg38. Pass the shipped FASTA as a
 sequence.
 Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 <code>chr</code> prefix.
-<code>canonicalOnly = FALSE</code> keeps every contig in the header.</p>
+<code>canonicalOnly = FALSE</code> keeps every contig in the header.
+<code>BPPARAM</code> selects the BiocParallel backend for the R-level pileup
+over genomic ranges. The default is <code><a href="https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html" class="external-link">BiocParallel::SerialParam()</a></code>.
+Pass another <code>BiocParallelParam</code> to choose a different backend.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -193,8 +195,7 @@ Canonical chromosomes are 1-22, X, Y, M and MT, with or without a
 <span class="r-in"><span>        canonicalOnly <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>        baseq <span class="op">=</span> <span class="fl">0</span>,</span></span>
 <span class="r-in"><span>        mapq <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>        genome <span class="op">=</span> <span class="va">ref</span>,</span></span>
-<span class="r-in"><span>        threads <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>        genome <span class="op">=</span> <span class="va">ref</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> class: RangedSummarizedExperiment </span>

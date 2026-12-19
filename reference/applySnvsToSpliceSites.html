@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,17 +71,15 @@ Default value is <code>"BSgenome.Hsapiens.UCSC.hg38"</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>object of class list with the corrected sites. <code>NULL</code> when
-nothing overlaps.</p><dl><dt>annotation</dt>
-<dd><p>data.frame object. Columns copied from
-<code>spliceSites</code> are kept, then <code>seq_original</code> (reference
-splice-site sequence) and <code>seq_corrected</code> (sequence after
-the substitution).</p></dd>
+    <p>object of class <code>GRanges</code> with the overlapping sites.
+An empty <code>GRanges</code> is returned when nothing overlaps.
+Metadata columns copied from <code>spliceSites</code> are kept, then:</p><dl><dt>seq_original</dt>
+<dd><p><code>DNAStringSet</code> with the reference
+splice-site sequence.</p></dd>
 
-<dt>sequences</dt>
-<dd><p>object of class <code>DNAStringSet</code> with the
-corrected sequences. Names have the form
-<code>chr:start-end_str+</code>.</p></dd>
+<dt>seq_corrected</dt>
+<dd><p><code>DNAStringSet</code> with the sequence after
+the substitution.</p></dd>
 
 
 </dl></div>
@@ -91,7 +89,7 @@ corrected sequences. Names have the form
 A site on the minus strand is reverse-complemented before the
 substitution and again afterwards, so both stored sequences stay on
 the genomic strand.
-The function warns and returns <code>NULL</code> when nothing overlaps.
+The function warns and returns an empty <code>GRanges</code> when nothing overlaps.
 Multi-allelic records are expanded to one allele each.</p>
     </div>
     <div class="section level2">
@@ -129,17 +127,15 @@ Multi-allelic records are expanded to one allele each.</p>
 <span class="r-in"><span>    vcfFile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">workDir</span>, <span class="st">"splice.vcf"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    genome <span class="op">=</span> <span class="va">genome</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $annotation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   seqnames start end width strand ss_id gene_id transcript_id seq_original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     chr1    10  18     9      +   ss1   GENE1           TX1    CGTACGTAC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   seq_corrected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     CGAACGTAC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $sequences</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> DNAStringSet object of length 1:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     width seq                                               names               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1]     9 CGAACGTAC                                         chr1:10-18_str+</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> GRanges object with 1 range and 5 metadata columns:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       seqnames    ranges strand |       ss_id     gene_id transcript_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;Rle&gt; &lt;IRanges&gt;  &lt;Rle&gt; | &lt;character&gt; &lt;character&gt;   &lt;character&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [1]     chr1     10-18      + |         ss1       GENE1           TX1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         seq_original  seq_corrected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;DNAStringSet&gt; &lt;DNAStringSet&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [1]      CGTACGTAC      CGAACGTAC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   seqinfo: 1 sequence from an unspecified genome; no seqlengths</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

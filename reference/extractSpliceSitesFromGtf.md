@@ -18,7 +18,8 @@ extractSpliceSitesFromGtf(exons)
 
 ## Value
 
-object of class list with two sorted objects of class `GRanges`:
+named object of class `GRangesList` with two sorted elements of class
+`GRanges`:
 
 - fiveSSs:
 
@@ -47,6 +48,7 @@ UCSC style. Chromosomes 1-22, X, Y and M are kept. `chrMT` is renamed to
 ``` r
 ex <- system.file("extdata", package = "huGSVspliceR")
 extractSpliceSitesFromGtf(exons = file.path(ex, "test_annotation.gtf"))
+#> GRangesList object of length 2:
 #> $fiveSSs
 #> GRanges object with 1 range and 1 metadata column:
 #>       seqnames    ranges strand | transcript_id

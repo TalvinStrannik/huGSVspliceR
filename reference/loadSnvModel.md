@@ -25,13 +25,15 @@ object of class `SNPModel`.
 
 The bundled caller is the chromosome 22 logistic regression from the
 package SNPSimulatoR, fitted on NA12878 pileups.
+`inst/scripts/README.md` records the training data and the script that
+produced it.
 [`callSnvs`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
 loads it when `criteria = "ml"` and `model = "log_reg"`. The same file
 is `system.file("extdata", "log_reg.rds", package = "huGSVspliceR")`.
 Supply any other saved caller to this function and then to
-`callSnvs(criteria = "ml", model = ...)`. SVM, random forest, xgboost
-and nnet callers need the matching package at prediction time. Those
-packages are listed in Suggests.
+`callSnvs(criteria = "ml", model = ...)`. rpart, SVM, random forest,
+xgboost and nnet callers need the matching package at prediction time.
+Those packages are listed in Suggests.
 
 ## See also
 
