@@ -1,3 +1,19 @@
+Changes in version 0.99.1 (2026-12-19)
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+    o Move rpart from Imports to Suggests. An rpart caller now loads
+      that package at prediction time
+
+    o Add BPPARAM to pileupBaseCounts so the R-level pileup can use a
+      BiocParallel backend. The default is SerialParam. threads stays
+      on the statistical callers for the RcppParallel kernels
+
+    o Document the bundled logistic regression, the toy test files and
+      the GIAB redistribution terms in inst/scripts
+
+    o Point the vignette bug reports at the GitHub issues page
+
 Changes in version 0.99.0 (2026-12-15)
 
 NEW FEATURES

@@ -29,7 +29,7 @@ knitr::knit_hooks$delete("crop")
 This document describes the usage of the functions integrated in the package
 and is meant to be a reference document for the end user.
 
-The huGSVspliceR package is version 0.99.0, and the structure of its functions
+The huGSVspliceR package is version 0.99.1, and the structure of its functions
 may still change. Please report potential bugs and incompatibilities on the
 [GitHub issues page](https://github.com/TalvinStrannik/huGSVspliceR/issues).
 
