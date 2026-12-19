@@ -25,16 +25,14 @@ a character string giving the name of a BSgenome package.
 Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.}
 }
 \value{
-object of class list with the corrected sites. \code{NULL} when
-nothing overlaps.
+object of class \code{GRanges} with the overlapping sites.
+An empty \code{GRanges} is returned when nothing overlaps.
+Metadata columns copied from \code{spliceSites} are kept, then:
 \describe{
-\item{annotation}{data.frame object. Columns copied from
-\code{spliceSites} are kept, then \code{seq_original} (reference
-splice-site sequence) and \code{seq_corrected} (sequence after
-the substitution).}
-\item{sequences}{object of class \code{DNAStringSet} with the
-corrected sequences. Names have the form
-\code{chr:start-end_str+}.}
+\item{seq_original}{\code{DNAStringSet} with the reference
+splice-site sequence.}
+\item{seq_corrected}{\code{DNAStringSet} with the sequence after
+the substitution.}
 }
 }
 \description{
@@ -45,7 +43,7 @@ Sites and VCF records are paired by overlap, ignoring strand.
 A site on the minus strand is reverse-complemented before the
 substitution and again afterwards, so both stored sequences stay on
 the genomic strand.
-The function warns and returns \code{NULL} when nothing overlaps.
+The function warns and returns an empty \code{GRanges} when nothing overlaps.
 Multi-allelic records are expanded to one allele each.
 }
 \examples{

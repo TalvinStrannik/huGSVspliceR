@@ -852,7 +852,7 @@ predictCodingChanges <- function(
 #' A site on the minus strand is reverse-complemented before the
 #' substitution and again afterwards, so both stored sequences stay on
 #' the genomic strand.
-#' The function warns and returns \code{NULL} when nothing overlaps.
+#' The function warns and returns an empty \code{GRanges} when nothing overlaps.
 #' Multi-allelic records are expanded to one allele each.
 #'
 #' @param spliceSites object of class \code{GRanges}, or a character string
@@ -865,16 +865,14 @@ predictCodingChanges <- function(
 #' @param genome object of class \code{BSgenome} or \code{DNAStringSet}, or
 #'     a character string giving the name of a BSgenome package.
 #'     Default value is \code{"BSgenome.Hsapiens.UCSC.hg38"}.
-#' @return object of class list with the corrected sites. \code{NULL} when
-#'     nothing overlaps.
+#' @return object of class \code{GRanges} with the overlapping sites.
+#'     An empty \code{GRanges} is returned when nothing overlaps.
+#'     Metadata columns copied from \code{spliceSites} are kept, then:
 #' \describe{
-#'     \item{annotation}{data.frame object. Columns copied from
-#'         \code{spliceSites} are kept, then \code{seq_original} (reference
-#'         splice-site sequence) and \code{seq_corrected} (sequence after
-#'         the substitution).}
-#'     \item{sequences}{object of class \code{DNAStringSet} with the
-#'         corrected sequences. Names have the form
-#'         \code{chr:start-end_str+}.}
+#'     \item{seq_original}{\code{DNAStringSet} with the reference
+#'         splice-site sequence.}
+#'     \item{seq_corrected}{\code{DNAStringSet} with the sequence after
+#'         the substitution.}
 #' }
 #' @seealso
 #' \code{\link{extractSpliceSiteSequences}},
@@ -929,7 +927,7 @@ applySnvsToSpliceSites <- function(spliceSites,
     )
     if (length(x = hits) == 0) {
         warning("No matches were found between splice sites and SNVs.")
-        return(invisible(NULL))
+        return(.emptyIntroducedSpliceSites())
     }
     spl.sites <- spl.sites[queryHits(x = hits)]
     vcf <- vcf[subjectHits(x = hits)]
@@ -967,33 +965,48 @@ applySnvsToSpliceSites <- function(spliceSites,
     makeGRangesFromDataFrame(df = spl.sites, keep.extra.columns = TRUE)
 }
 
-#' Build the annotation table and the corrected sequences
+#' Store the original and corrected sequences on the splice-site ranges
 #'
-#' @param spl.sites A \code{GRanges} with \code{seq_corrected}
-#' @return A list with \code{annotation} and \code{sequences}
+#' @param spl.sites A \code{GRanges} with \code{seq_original} and
+#'     \code{seq_corrected}
+#' @return The same \code{GRanges} with those columns as \code{DNAStringSet}
 #' @keywords internal
 #' @noRd
 .buildIntroducedSpliceSiteResult <- function(spl.sites) {
-    anno <- data.frame(spl.sites)
     seqCols <- c("seq_original", "seq_corrected")
-    if (!all(seqCols %in% names(anno))) {
+    if (!all(seqCols %in% names(S4Vectors::mcols(spl.sites)))) {
         stop("seq_original and seq_corrected are required")
     }
-    other <- setdiff(names(anno), seqCols)
-    anno <- anno[, c(other, seqCols), drop = FALSE]
-    seqSSs <- DNAStringSet(x = anno$seq_corrected)
-    names(x = seqSSs) <- paste(
-        paste(seqnames(x = spl.sites),
-            paste(start(x = spl.sites),
-                end(x = spl.sites),
-                sep = "-"
-            ),
-            sep = ":"
-        ),
-        strand(x = spl.sites),
-        sep = "_str"
+    spl.sites$seq_original <- .asSpliceDna(spl.sites$seq_original)
+    spl.sites$seq_corrected <- .asSpliceDna(spl.sites$seq_corrected)
+    spl.sites
+}
+
+#' Convert splice-site sequences to a DNAStringSet
+#'
+#' @param sequences Character vector or DNAStringSet
+#' @return A DNAStringSet
+#' @keywords internal
+#' @noRd
+.asSpliceDna <- function(sequences) {
+    if (methods::is(sequences, "DNAStringSet")) {
+        return(sequences)
+    }
+    Biostrings::DNAStringSet(as.character(sequences))
+}
+
+#' Return an empty splice-site result with the sequence columns
+#'
+#' @return An empty GRanges
+#' @keywords internal
+#' @noRd
+.emptyIntroducedSpliceSites <- function() {
+    out <- GenomicRanges::GRanges()
+    S4Vectors::mcols(out) <- S4Vectors::DataFrame(
+        seq_original = Biostrings::DNAStringSet(),
+        seq_corrected = Biostrings::DNAStringSet()
     )
-    list(annotation = anno, sequences = seqSSs)
+    out
 }
 
 #' Load ALT alleles from a VCF file
@@ -1060,6 +1073,8 @@ applySnvsToSpliceSites <- function(spliceSites,
         reverseComplement(
             x = DNAStringSet(x = spl.sites$seq_corrected[rev_compl])
         )
+    spl.sites$seq_original <- .asSpliceDna(spl.sites$seq_original)
+    spl.sites$seq_corrected <- .asSpliceDna(spl.sites$seq_corrected)
     spl.sites
 }
 

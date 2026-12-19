@@ -109,11 +109,14 @@ test_that("applySnvsToSpliceSites keeps sequence columns once", {
         vcfFile = file.path(td, "splice.vcf"),
         genome = genome
     )
-    expect_true("transcript_id" %in% names(res$annotation))
-    expect_equal(sum(names(res$annotation) == "transcript_id"), 1L)
-    expect_equal(sum(names(res$annotation) == "seq_original"), 1L)
-    expect_equal(sum(names(res$annotation) == "seq_corrected"), 1L)
-    expect_false(any(grepl("\\.[0-9]+$", names(res$annotation))))
+    expect_s4_class(res, "GRanges")
+    expect_true("transcript_id" %in% names(S4Vectors::mcols(res)))
+    expect_equal(sum(names(S4Vectors::mcols(res)) == "transcript_id"), 1L)
+    expect_equal(sum(names(S4Vectors::mcols(res)) == "seq_original"), 1L)
+    expect_equal(sum(names(S4Vectors::mcols(res)) == "seq_corrected"), 1L)
+    expect_s4_class(res$seq_original, "DNAStringSet")
+    expect_s4_class(res$seq_corrected, "DNAStringSet")
+    expect_false(any(grepl("\\.[0-9]+$", names(S4Vectors::mcols(res)))))
 })
 
 test_that("applySnvsToSpliceSites accepts a GRanges with no metadata", {
@@ -132,8 +135,11 @@ test_that("applySnvsToSpliceSites accepts a GRanges with no metadata", {
         vcfFile = file.path(td, "splice.vcf"),
         genome = genome
     )
-    expect_equal(substr(res$annotation$seq_corrected, pos - 10L + 1L, pos - 10L + 1L), alt)
-    expect_equal(unname(as.character(res$sequences)), res$annotation$seq_corrected)
+    expect_equal(
+        substr(as.character(res$seq_corrected), pos - 10L + 1L, pos - 10L + 1L),
+        alt
+    )
+    expect_s4_class(res$seq_corrected, "DNAStringSet")
 })
 
 test_that("a minus-strand substitution is reverse-complemented around the edit", {
@@ -161,9 +167,8 @@ test_that("a minus-strand substitution is reverse-complemented around the edit",
     expected <- as.character(Biostrings::reverseComplement(
         Biostrings::DNAString(edited)
     ))
-    expect_equal(res$annotation$seq_original, original)
-    expect_equal(res$annotation$seq_corrected, expected)
-    expect_equal(unname(as.character(res$sequences)), expected)
+    expect_equal(as.character(res$seq_original), original)
+    expect_equal(as.character(res$seq_corrected), expected)
 })
 
 test_that("introduceSNVtoSSs substitutes the alternate base", {
@@ -198,12 +203,9 @@ test_that("introduceSNVtoSSs substitutes the alternate base", {
         ),
         vcfFile = file.path(td, "splice.vcf")
     )
-    expect_equal(substr(res$annotation$seq_original, 6, 6), ref)
-    expect_equal(substr(res$annotation$seq_corrected, 6, 6), alt)
-    expect_equal(
-        unname(as.character(res$sequences)),
-        res$annotation$seq_corrected
-    )
+    expect_equal(substr(as.character(res$seq_original), 6, 6), ref)
+    expect_equal(substr(as.character(res$seq_corrected), 6, 6), alt)
+    expect_s4_class(res$seq_corrected, "DNAStringSet")
 })
 
 test_that("protein identifiers are joined on the transcript id", {
