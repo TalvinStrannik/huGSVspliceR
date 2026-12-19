@@ -173,6 +173,24 @@ test_that("callSNVs stops on invalid criteria", {
     )
 })
 
+test_that("callSnvs keeps colData, metadata and seqinfo of a SummarizedExperiment", {
+    fr <- system.file("extdata", "test_pileup.csv", package = "huGSVspliceR")
+    skip_if(fr == "", "test pileup not available")
+    sites <- makeSiteTable(fr, sample = "NA12878")
+    SummarizedExperiment::colData(sites)$batch <- "run1"
+    S4Vectors::metadata(sites)$source <- "toy"
+    Seqinfo::seqlengths(sites) <- 1000
+    scored <- callSnvs(sites, criteria = "binomial", adjust = "BH")
+    expect_equal(SummarizedExperiment::colData(scored)$batch, "run1")
+    expect_equal(S4Vectors::metadata(scored)$source, "toy")
+    expect_equal(Seqinfo::seqlengths(scored)[["chr1"]], 1000)
+    expect_true("binomial" %in% colnames(SummarizedExperiment::rowData(scored)))
+    expect_true("p_adjust" %in% colnames(SummarizedExperiment::rowData(scored)))
+    ml <- callSnvs(sites, criteria = "ml")
+    expect_equal(SummarizedExperiment::colData(ml)$batch, "run1")
+    expect_true("ML_Prediction" %in% colnames(SummarizedExperiment::rowData(ml)))
+})
+
 test_that("callSNVs keeps p-values on the site table and writes Phred QUAL", {
     fr <- system.file("extdata", "test_pileup.csv", package = "huGSVspliceR")
     skip_if(fr == "", "test pileup not available")

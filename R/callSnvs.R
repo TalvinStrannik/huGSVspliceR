@@ -159,9 +159,11 @@ callSnvs <- function(sites,
     adjust <- match.arg(adjust, c("BH", "none"))
     .checkRate(rate)
     threads <- .checkThreads(threads)
+    input <- sites
     sites <- makeSiteTable(sites)
     if (criteria == "ml") {
         scored <- .callWithModel(sites, model, probability, threads)
+        scored <- .returnCalledSites(input, scored)
         .writeScoredVcf(scored, "ML_Prediction", file)
         return(scored)
     }
@@ -169,8 +171,51 @@ callSnvs <- function(sites,
     table[[criteria]] <- .runStatisticalTest(criteria, table, rate, threads)
     scored <- .asSites(table, sample = .sampleName(sites))
     scored <- .adjustCallerPValues(scored, criteria, adjust)
+    scored <- .returnCalledSites(input, scored)
     .writeScoredVcf(scored, criteria, file)
     scored
+}
+
+#' Return the scored object, keeping an input SummarizedExperiment
+#'
+#' When the caller passed a SummarizedExperiment, copy the score columns
+#' onto that object so colData, metadata and seqinfo stay in place
+#'
+#' @param input Object passed to \code{callSnvs}
+#' @param scored Site table rebuilt during calling
+#' @return The scored SummarizedExperiment
+#' @keywords internal
+#' @noRd
+.returnCalledSites <- function(input, scored) {
+    if (!inherits(input, "SummarizedExperiment")) {
+        return(scored)
+    }
+    .copyCallerScores(input, scored)
+}
+
+#' Copy caller score columns onto the input site table
+#'
+#' @param original Input SummarizedExperiment
+#' @param scored Scored site table with the same rows
+#' @return \code{original} with the score columns added to rowData
+#' @keywords internal
+#' @noRd
+.copyCallerScores <- function(original, scored) {
+    if (nrow(original) != nrow(scored)) {
+        stop("Scored site table has a different number of rows")
+    }
+    src <- SummarizedExperiment::rowData(scored)
+    dst <- SummarizedExperiment::rowData(original)
+    scoreCols <- c(
+        "binomial", "poisson", "fisher", "entropy", "counting",
+        "p_adjust", "ML_Probability", "ML_Prediction"
+    )
+    keep <- intersect(scoreCols, colnames(src))
+    for (col in keep) {
+        dst[[col]] <- src[[col]]
+    }
+    SummarizedExperiment::rowData(original) <- dst
+    original
 }
 
 #' Check the substitution probability
