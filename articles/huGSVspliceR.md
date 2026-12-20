@@ -27,29 +27,30 @@ change.
 
 ### Why these callers sit beside VariantTools and deepSNV
 
-VariantTools calls variants from a BAM tally. Its calling step is a
-binomial likelihood ratio test of the alternate count against an error
-rate, and it adds QA filters, strand and read-position checks, and a
-post-filter for clustered calls. It can also compare a case sample with
-a control sample. That workflow starts from alignments and returns
-called variants. It does not keep a site table of A, C, G and T counts,
-and it does not score the splice site that a called base overlaps.
+The package VariantTools calls variants from a BAM tally. Its calling
+step is a binomial likelihood ratio test of the alternate count against
+an error rate, and it adds QA filters, strand and read-position checks,
+and a post-filter for clustered calls. It can also compare a case sample
+with a control sample. That workflow starts from alignments and returns
+called variants. It does not keep a site table of A, C, G and T
+nucleotide counts, and it does not score the splice site that a called
+base overlaps.
 
-deepSNV is built for subclonal SNVs in ultra-deep sequencing. The
-deepSNV test compares a test sample with a control experiment at the
-same loci and uses a beta-binomial model to separate sequencing error
-from a low-frequency allele (Gerstung et al., 2012). shearwater extends
-that idea to several samples. That design needs a control or a cohort.
-It is the right tool when the question is a rare allele in a mixed cell
-population.
+The package deepSNV is built for subclonal SNVs in ultra-deep
+sequencing. The deepSNV test compares a test sample with a control
+experiment at the same loci and uses a beta-binomial model to separate
+sequencing error from a low-frequency allele (Gerstung et al., 2012).
+shearwater extends that idea to several samples. That design needs a
+control or a cohort. It is the right tool when the question is a rare
+allele in a mixed cell population.
 
-huGSVspliceR answers a different calling question. The input is one
+huGSVspliceR answers a distinct calling question. The input is one
 sample of base counts, either piled up from a BAM by
 [`pileupBaseCounts()`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
 or read from a count table by
 [`makeSiteTable()`](https://talvinstrannik.github.io/huGSVspliceR/reference/makeSiteTable.md).
 [`callSnvs()`](https://talvinstrannik.github.io/huGSVspliceR/reference/callSnvs.md)
-then scores each site on that table. The default is an exact binomial
+then scores each site to that table. The default is an exact binomial
 test of the non-reference count against a per-read error rate. The
 reported value is the same upper tail as `binom.test`. An exact Poisson
 test, Fisher’s exact test, a Shannon entropy score, the reference-read
@@ -76,10 +77,11 @@ score after the third base changes, and `delta` is the difference.
 Donors are 9 bases and acceptors are 23 bases. Sites come from a GTF
 annotation or from exon-exon junctions.
 
-VarCon starts from an SNV annotation, genomic or coding, and retrieves
-the reference neighborhood of that SNV. It reports HEXplorer scores for
-splicing regulatory sequence, HBond scores for donors, and MaxEntScan
-scores for acceptors, with and without the SNV. huGSVspliceR uses
+The package VarCon starts from an SNV annotation, genomic or coding, and
+retrieves the reference neighborhood of that SNV. It reports HEXplorer
+scores for splicing regulatory sequence, HBond scores for donors, and
+MaxEntScan scores for acceptors, with and without the SNV. huGSVspliceR
+uses
 [`VarCon::calculateMaxEntScanScore`](https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html)
 for the motif score. It does not compute HEXplorer or HBond scores. The
 added step is the join from a called allele, or from a VCF, to the donor
@@ -755,7 +757,7 @@ sessionInfo()
 #>  [69] evaluate_1.0.5              desc_1.4.3                 
 #>  [71] RcppParallel_6.2.2          BiocFileCache_3.4.0        
 #>  [73] Biostrings_2.82.0           pillar_1.11.1              
-#>  [75] shinycssloaders_1.1.0       BiocManager_1.30.27        
+#>  [75] shinycssloaders_1.1.0       BiocManager_1.30.28        
 #>  [77] filelock_1.0.3              MatrixGenerics_1.26.0      
 #>  [79] stats4_4.6.2                generics_0.1.4             
 #>  [81] RCurl_1.98-1.20             S4Vectors_0.52.1           

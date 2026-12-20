@@ -54,7 +54,7 @@
 Grinev, Dzianis D. Sarnatski, Ilia M. Ilyushonak, Liudmila S. Varaniuk,
 Mikalai M. Yatskou, Viktor V. Skakun</h4>
             
-            <h4 data-toc-skip class="date">2026-12-19</h4>
+            <h4 data-toc-skip class="date">2026-12-20</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/TalvinStrannik/huGSVspliceR/blob/main/vignettes/huGSVspliceR.Rmd" class="external-link"><code>vignettes/huGSVspliceR.Rmd</code></a></small>
       <div class="d-none name"><code>huGSVspliceR.Rmd</code></div>
@@ -89,25 +89,26 @@ change.</p>
 <div class="section level3">
 <h3 id="why-these-callers-sit-beside-varianttools-and-deepsnv">Why these callers sit beside VariantTools and deepSNV<a class="anchor" aria-label="anchor" href="#why-these-callers-sit-beside-varianttools-and-deepsnv"></a>
 </h3>
-<p>VariantTools calls variants from a BAM tally. Its calling step is a
-binomial likelihood ratio test of the alternate count against an error
-rate, and it adds QA filters, strand and read-position checks, and a
-post-filter for clustered calls. It can also compare a case sample with
-a control sample. That workflow starts from alignments and returns
-called variants. It does not keep a site table of A, C, G and T counts,
-and it does not score the splice site that a called base overlaps.</p>
-<p>deepSNV is built for subclonal SNVs in ultra-deep sequencing. The
-deepSNV test compares a test sample with a control experiment at the
-same loci and uses a beta-binomial model to separate sequencing error
-from a low-frequency allele (Gerstung et al., 2012). shearwater extends
-that idea to several samples. That design needs a control or a cohort.
-It is the right tool when the question is a rare allele in a mixed cell
-population.</p>
-<p>huGSVspliceR answers a different calling question. The input is one
+<p>The package VariantTools calls variants from a BAM tally. Its calling
+step is a binomial likelihood ratio test of the alternate count against
+an error rate, and it adds QA filters, strand and read-position checks,
+and a post-filter for clustered calls. It can also compare a case sample
+with a control sample. That workflow starts from alignments and returns
+called variants. It does not keep a site table of A, C, G and T
+nucleotide counts, and it does not score the splice site that a called
+base overlaps.</p>
+<p>The package deepSNV is built for subclonal SNVs in ultra-deep
+sequencing. The deepSNV test compares a test sample with a control
+experiment at the same loci and uses a beta-binomial model to separate
+sequencing error from a low-frequency allele (Gerstung et al., 2012).
+shearwater extends that idea to several samples. That design needs a
+control or a cohort. It is the right tool when the question is a rare
+allele in a mixed cell population.</p>
+<p>huGSVspliceR answers a distinct calling question. The input is one
 sample of base counts, either piled up from a BAM by
 <code><a href="../reference/pileupBaseCounts.html">pileupBaseCounts()</a></code> or read from a count table by
 <code><a href="../reference/makeSiteTable.html">makeSiteTable()</a></code>. <code><a href="../reference/callSnvs.html">callSnvs()</a></code> then scores each
-site on that table. The default is an exact binomial test of the
+site to that table. The default is an exact binomial test of the
 non-reference count against a per-read error rate. The reported value is
 the same upper tail as <code>binom.test</code>. An exact Poisson test,
 Fisher’s exact test, a Shannon entropy score, the reference-read
@@ -134,14 +135,14 @@ the base is written in. On the common human donor sequence
 and <code>delta</code> is the difference. Donors are 9 bases and
 acceptors are 23 bases. Sites come from a GTF annotation or from
 exon-exon junctions.</p>
-<p>VarCon starts from an SNV annotation, genomic or coding, and
-retrieves the reference neighborhood of that SNV. It reports HEXplorer
-scores for splicing regulatory sequence, HBond scores for donors, and
-MaxEntScan scores for acceptors, with and without the SNV. huGSVspliceR
-uses <code><a href="https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html" class="external-link">VarCon::calculateMaxEntScanScore</a></code> for the motif score.
-It does not compute HEXplorer or HBond scores. The added step is the
-join from a called allele, or from a VCF, to the donor and acceptor
-windows taken from the user’s GTF or junction table.</p>
+<p>The package VarCon starts from an SNV annotation, genomic or coding,
+and retrieves the reference neighborhood of that SNV. It reports
+HEXplorer scores for splicing regulatory sequence, HBond scores for
+donors, and MaxEntScan scores for acceptors, with and without the SNV.
+huGSVspliceR uses <code><a href="https://rdrr.io/pkg/VarCon/man/calculateMaxEntScanScore.html" class="external-link">VarCon::calculateMaxEntScanScore</a></code> for the
+motif score. It does not compute HEXplorer or HBond scores. The added
+step is the join from a called allele, or from a VCF, to the donor and
+acceptor windows taken from the user’s GTF or junction table.</p>
 <p>Ensembl VEP can add splice scores to a VCF. Its MaxEntScan plugin
 reports the reference score, the alternate score and the difference. Its
 SpliceAI plugin retrieves precomputed deep-learning delta scores
@@ -780,7 +781,7 @@ with deep learning. Cell. 2019;176:535-548. DOI:
 <span><span class="co">#&gt;  [69] evaluate_1.0.5              desc_1.4.3                 </span></span>
 <span><span class="co">#&gt;  [71] RcppParallel_6.2.2          BiocFileCache_3.4.0        </span></span>
 <span><span class="co">#&gt;  [73] Biostrings_2.82.0           pillar_1.11.1              </span></span>
-<span><span class="co">#&gt;  [75] shinycssloaders_1.1.0       BiocManager_1.30.27        </span></span>
+<span><span class="co">#&gt;  [75] shinycssloaders_1.1.0       BiocManager_1.30.28        </span></span>
 <span><span class="co">#&gt;  [77] filelock_1.0.3              MatrixGenerics_1.26.0      </span></span>
 <span><span class="co">#&gt;  [79] stats4_4.6.2                generics_0.1.4             </span></span>
 <span><span class="co">#&gt;  [81] RCurl_1.98-1.20             S4Vectors_0.52.1           </span></span>
