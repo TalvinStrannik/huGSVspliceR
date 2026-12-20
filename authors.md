@@ -28,13 +28,13 @@ Source:
 Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
 Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
 Base Counts and Score Splice Sites. Belarusian State University. R
-package version 0.99.1. https://github.com/TalvinStrannik/huGSVspliceR
+package version 0.99.2. https://github.com/TalvinStrannik/huGSVspliceR
 
     @Manual{,
       title = {huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites},
       author = {Vasily V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
       year = {2026},
-      note = {R package version 0.99.1},
+      note = {R package version 0.99.2},
       url = {https://github.com/TalvinStrannik/huGSVspliceR},
     }
 
