@@ -1,3 +1,10 @@
+Changes in version 0.99.2 (2026-12-20)
+
+BUG FIXES
+
+    o Load VarCon when splice-site scoring is requested, avoiding a
+      Shiny dependency during package namespace loading on macOS arm64
+
 Changes in version 0.99.1 (2026-12-19)
 
 SIGNIFICANT USER-VISIBLE CHANGES

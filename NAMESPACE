@@ -45,7 +45,6 @@ importFrom(S4Vectors,
     queryHits,
     subjectHits)
 importFrom(SummarizedExperiment,rowRanges)
-importFrom(VarCon,calculateMaxEntScanScore)
 importFrom(VariantAnnotation,
     "alt<-",
     "fixed<-",
