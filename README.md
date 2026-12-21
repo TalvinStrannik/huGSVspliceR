@@ -48,6 +48,15 @@ called <- callSnvs(sites, adjust = "BH")
 head(SummarizedExperiment::rowData(called))
 ```
 
+## Bundled logistic regression
+
+`callSnvs(criteria = "ml")` can use the bundled chromosome 22 logistic
+regression without installing SNPSimulatoR. Its training script,
+[`make-chr22-example.R`](https://github.com/TalvinStrannik/SNPSimulatoR/blob/2a2e0275d63432d455903148650adc2c5dabe5f1/inst/scripts/make-chr22-example.R),
+is available from the SNPSimulatoR GitHub repository.
+The [model reproduction instructions](inst/scripts/README.md#bundled-logistic-regression)
+record the source revision, training data and how to copy the fitted caller.
+
 ## Citation
 
 Below is the citation output from using `citation("huGSVspliceR")` in R. Please

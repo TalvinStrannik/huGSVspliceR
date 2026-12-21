@@ -56,8 +56,9 @@ binomial `glm` of `y ~ x_sum_norm + total`. The decision threshold is
 - `x_sum_norm`: 74.49272361
 - `total`: -0.02161019
 
-The object matches `chr22Callers$log_reg` from SNPSimulatoR. That
-caller is rebuilt by SNPSimulatoR `inst/scripts/make-chr22-example.R`:
+The object matches `chr22Callers$log_reg` from SNPSimulatoR 0.99.0. The
+[source script](https://github.com/TalvinStrannik/SNPSimulatoR/blob/2a2e0275d63432d455903148650adc2c5dabe5f1/inst/scripts/make-chr22-example.R)
+in revision `2a2e027` rebuilds the caller:
 
 1. Count the public 10x Genomics NA12878 BAM on GRCh37 chromosome 22
    at base quality 20 and mapping quality 20
@@ -72,7 +73,17 @@ coverage `total`. Prediction in huGSVspliceR uses
 `stats::predict(..., type = "response")` and does not need SNPSimulatoR
 to be installed.
 
-`copy-log-reg.R` copies that caller from an installed SNPSimulatoR into
+To install this source revision from GitHub, run:
+
+```r
+BiocManager::install("TalvinStrannik/SNPSimulatoR@2a2e027")
+```
+
+To rebuild the training data and callers, run `Rscript
+inst/scripts/make-chr22-example.R` from a checkout of that SNPSimulatoR
+revision and install the rebuilt package. This step downloads the public
+alignment, reference and benchmark data. From the huGSVspliceR root,
+`Rscript inst/scripts/copy-log-reg.R` copies the installed caller into
 `inst/extdata/log_reg.rds`.
 
 The `glm` still stores its training frame. Scoring uses the
