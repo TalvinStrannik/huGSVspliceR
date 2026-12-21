@@ -37,15 +37,15 @@ GATK preprocessing are provided by the companion package huGSVcalleR.
 \code{\link{predictCodingChanges}}, \code{\link{loadSnvModel}}
 }
 \author{
-\strong{Maintainer}: Dzianis D. Sarnatski \email{denisiussarnatski@gmail.com} (\href{https://orcid.org/0009-0006-4382-1062}{ORCID})
+\strong{Maintainer}: Dzianis D. Sarnatski \email{denisiussarnatski@gmail.com} (\href{https://orcid.org/0009-0006-4382-1062}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Dzianis D. Sarnatski \email{denisiussarnatski@gmail.com} (\href{https://orcid.org/0009-0006-4382-1062}{ORCID})
-  \item Vasily V. Grinev \email{Grinev_vv@bsu.by} (\href{https://orcid.org/0000-0001-9981-7333}{ORCID})
+  \item Dzianis D. Sarnatski \email{denisiussarnatski@gmail.com} (\href{https://orcid.org/0009-0006-4382-1062}{ORCID}) [copyright holder]
+  \item Vasily V. Grinev \email{Grinev_vv@bsu.by} (\href{https://orcid.org/0000-0001-9981-7333}{ORCID}) [copyright holder]
   \item Ilia M. Ilyushonak \email{ilyushonakin@bsu.by} (\href{https://orcid.org/0000-0002-5377-366X}{ORCID})
   \item Liudmila S. Varaniuk
-  \item Mikalai M. Yatskou \email{Yatskou@bsu.by} (\href{https://orcid.org/0009-0008-9734-2096}{ORCID})
+  \item Mikalai M. Yatskou \email{Yatskou@bsu.by} (\href{https://orcid.org/0009-0008-9734-2096}{ORCID}) [copyright holder]
   \item Viktor V. Skakun \email{skakun@bsu.by}
 }
 
