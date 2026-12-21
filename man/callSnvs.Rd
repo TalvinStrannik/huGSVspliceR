@@ -87,6 +87,10 @@ Call single-nucleotide variants with a statistical test or with a
 classifier saved by the package SNPSimulatoR.
 }
 \details{
+Calling supports one sample at a time: the A, C, G and T assays of a
+\code{RangedSummarizedExperiment} must each have exactly one column.
+For multi-sample input, subset to one column and call each sample separately.
+
 The default criterion is \code{binomial}, the exact test of the binomial
 distribution for the non-reference count. The null is
 \code{Binomial(depth, rate)} and the reported value is the upper tail,

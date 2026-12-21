@@ -235,6 +235,11 @@ utils::globalVariables(c(
 #' \code{position} has the form \code{chrZ:coordinate}. A table may use
 #' \code{seqnames} and \code{start} instead of \code{position}.
 #' An existing site table is returned in the same shape.
+#' This constructor supports one sample at a time: the A, C, G and T assays
+#' of a \code{RangedSummarizedExperiment} must each have exactly one column.
+#' For multi-sample input, subset to one column and process each sample
+#' separately.
+#'
 #' \code{\link{pileupBaseCounts}} already returns this object. Counting
 #' and calling use the \code{RangedSummarizedExperiment} this constructor
 #' returns.
