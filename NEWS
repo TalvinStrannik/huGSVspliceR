@@ -1,3 +1,15 @@
+Changes in version 0.99.3 (2026-12-21)
+
+DOCUMENTATION
+
+    o Record the source and original MIT copyright notice of the shared
+      C++ feature extractor from SNPSimulatoR
+
+    o Document the one-sample input restriction in callSnvs and
+      makeSiteTable
+
+    o Update model reproduction links
+
 Changes in version 0.99.2 (2026-12-20)
 
 BUG FIXES

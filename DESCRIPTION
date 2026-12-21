@@ -1,8 +1,8 @@
 Package: huGSVspliceR
 Type: Package
 Title: Call SNVs from Base Counts and Score Splice Sites
-Version: 0.99.2
-Date: 2026-12-20
+Version: 0.99.3
+Date: 2026-12-21
 Authors@R:
     c(
         person("Vasily V.", "Grinev", role = c("aut", "cph"),
