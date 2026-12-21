@@ -40,15 +40,15 @@ preprocessing are provided by the companion package huGSVcalleR.
 ## Author
 
 **Maintainer**: Dzianis D. Sarnatski <denisiussarnatski@gmail.com>
-([ORCID](https://orcid.org/0009-0006-4382-1062))
+([ORCID](https://orcid.org/0009-0006-4382-1062)) \[copyright holder\]
 
 Authors:
 
 - Dzianis D. Sarnatski <denisiussarnatski@gmail.com>
-  ([ORCID](https://orcid.org/0009-0006-4382-1062))
+  ([ORCID](https://orcid.org/0009-0006-4382-1062)) \[copyright holder\]
 
 - Vasily V. Grinev <Grinev_vv@bsu.by>
-  ([ORCID](https://orcid.org/0000-0001-9981-7333))
+  ([ORCID](https://orcid.org/0000-0001-9981-7333)) \[copyright holder\]
 
 - Ilia M. Ilyushonak <ilyushonakin@bsu.by>
   ([ORCID](https://orcid.org/0000-0002-5377-366X))
@@ -56,7 +56,7 @@ Authors:
 - Liudmila S. Varaniuk
 
 - Mikalai M. Yatskou <Yatskou@bsu.by>
-  ([ORCID](https://orcid.org/0009-0008-9734-2096))
+  ([ORCID](https://orcid.org/0009-0008-9734-2096)) \[copyright holder\]
 
 - Viktor V. Skakun <skakun@bsu.by>
 

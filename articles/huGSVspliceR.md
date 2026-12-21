@@ -11,7 +11,7 @@ come from exons or from exon-exon junctions.
 This document describes the usage of the functions integrated in the
 package and is meant to be a reference document for the end user.
 
-The huGSVspliceR package is version 0.99.2, and the structure of its
+The huGSVspliceR package is version 0.99.3, and the structure of its
 functions may still change. Please report potential bugs and
 incompatibilities on the [GitHub issues
 page](https://github.com/TalvinStrannik/huGSVspliceR/issues).
@@ -626,7 +626,7 @@ citation("huGSVspliceR")
 #>   Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
 #>   Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
 #>   Base Counts and Score Splice Sites. Belarusian State University. R
-#>   package version 0.99.2.
+#>   package version 0.99.3.
 #>   https://github.com/TalvinStrannik/huGSVspliceR
 #> 
 #>   Yatskou, M. M., Smolyakova, E. V., Skakun, V. V. and Grinev, V. V.
@@ -717,7 +717,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] huGSVspliceR_0.99.2 BiocStyle_2.42.0   
+#> [1] huGSVspliceR_0.99.3 BiocStyle_2.42.0   
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] DBI_1.4.0                   bitops_1.1-0               

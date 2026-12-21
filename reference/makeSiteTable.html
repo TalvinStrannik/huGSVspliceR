@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,11 @@ Further columns of the input table are kept in <code>rowData</code>.</p>
     <p><code>position</code> has the form <code>chrZ:coordinate</code>. A table may use
 <code>seqnames</code> and <code>start</code> instead of <code>position</code>.
 An existing site table is returned in the same shape.
-<code><a href="pileupBaseCounts.html">pileupBaseCounts</a></code> already returns this object. Counting
+This constructor supports one sample at a time: the A, C, G and T assays
+of a <code>RangedSummarizedExperiment</code> must each have exactly one column.
+For multi-sample input, subset to one column and process each sample
+separately.</p>
+<p><code><a href="pileupBaseCounts.html">pileupBaseCounts</a></code> already returns this object. Counting
 and calling use the <code>RangedSummarizedExperiment</code> this constructor
 returns.</p>
     </div>

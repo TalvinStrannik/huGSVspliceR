@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">huGSVspliceR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,6 +76,11 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">called</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="bundled-logistic-regression">Bundled logistic regression<a class="anchor" aria-label="anchor" href="#bundled-logistic-regression"></a>
+</h2>
+<p><code>callSnvs(criteria = "ml")</code> can use the bundled chromosome 22 logistic regression without installing SNPSimulatoR. Its training script, <a href="https://github.com/TalvinStrannik/SNPSimulatoR/blob/2a2e0275d63432d455903148650adc2c5dabe5f1/inst/scripts/make-chr22-example.R" class="external-link"><code>make-chr22-example.R</code></a>, is available from the SNPSimulatoR GitHub repository. The <a href="inst/scripts/README.html#bundled-logistic-regression">model reproduction instructions</a> record the source revision, training data and how to copy the fitted caller.</p>
+</div>
+<div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>Below is the citation output from using <code>citation("huGSVspliceR")</code> in R. Please run this yourself to check for any updates on how to cite <strong>huGSVspliceR</strong>.</p>
@@ -116,11 +121,11 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Vasily V. Grinev <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0001-9981-7333" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
-<li>Dzianis D. Sarnatski <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0009-0006-4382-1062" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Vasily V. Grinev <br><small class="roles"> Author, copyright holder </small> <a href="https://orcid.org/0000-0001-9981-7333" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Dzianis D. Sarnatski <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0009-0006-4382-1062" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Ilia M. Ilyushonak <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0002-5377-366X" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Liudmila S. Varaniuk <br><small class="roles"> Author </small>   </li>
-<li>Mikalai M. Yatskou <br><small class="roles"> Author </small> <a href="https://orcid.org/0009-0008-9734-2096" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Mikalai M. Yatskou <br><small class="roles"> Author, copyright holder </small> <a href="https://orcid.org/0009-0008-9734-2096" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Viktor V. Skakun <br><small class="roles"> Author </small>   </li>
 <li>Belarusian State University <br><small class="roles"> Funder </small>   </li>
 </ul>

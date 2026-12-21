@@ -2,10 +2,10 @@
 
 ## Authors
 
-- **Vasily V. Grinev**. Author.
+- **Vasily V. Grinev**. Author, copyright holder.
   [](https://orcid.org/0000-0001-9981-7333)
 
-- **Dzianis D. Sarnatski**. Author, maintainer.
+- **Dzianis D. Sarnatski**. Author, maintainer, copyright holder.
   [](https://orcid.org/0009-0006-4382-1062)
 
 - **Ilia M. Ilyushonak**. Author.
@@ -13,7 +13,7 @@
 
 - **Liudmila S. Varaniuk**. Author.
 
-- **Mikalai M. Yatskou**. Author.
+- **Mikalai M. Yatskou**. Author, copyright holder.
   [](https://orcid.org/0009-0008-9734-2096)
 
 - **Viktor V. Skakun**. Author.
@@ -28,13 +28,13 @@ Source:
 Grinev, V. V., Sarnatski, D. D., Ilyushonak, I. M., Varaniuk, L. S.,
 Yatskou, M. M. and Skakun, V. V. (2026). huGSVspliceR: Call SNVs from
 Base Counts and Score Splice Sites. Belarusian State University. R
-package version 0.99.2. https://github.com/TalvinStrannik/huGSVspliceR
+package version 0.99.3. https://github.com/TalvinStrannik/huGSVspliceR
 
     @Manual{,
       title = {huGSVspliceR: Call SNVs from Base Counts and Score Splice Sites},
       author = {Vasily V. Grinev and Dzianis D. Sarnatski and Ilia M. Ilyushonak and Liudmila S. Varaniuk and Mikalai M. Yatskou and Viktor V. Skakun},
       year = {2026},
-      note = {R package version 0.99.2},
+      note = {R package version 0.99.3},
       url = {https://github.com/TalvinStrannik/huGSVspliceR},
     }
 

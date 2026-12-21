@@ -52,7 +52,11 @@ columns of the input table are kept in `rowData`.
 
 `position` has the form `chrZ:coordinate`. A table may use `seqnames`
 and `start` instead of `position`. An existing site table is returned in
-the same shape.
+the same shape. This constructor supports one sample at a time: the A,
+C, G and T assays of a `RangedSummarizedExperiment` must each have
+exactly one column. For multi-sample input, subset to one column and
+process each sample separately.
+
 [`pileupBaseCounts`](https://talvinstrannik.github.io/huGSVspliceR/reference/pileupBaseCounts.md)
 already returns this object. Counting and calling use the
 `RangedSummarizedExperiment` this constructor returns.
