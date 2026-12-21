@@ -29,7 +29,8 @@ knitr::knit_hooks$delete("crop")
 This document describes the usage of the functions integrated in the package
 and is meant to be a reference document for the end user.
 
-The huGSVspliceR package is version 0.99.2, and the structure of its functions
+The huGSVspliceR package is version
+`r utils::packageVersion("huGSVspliceR")`, and the structure of its functions
 may still change. Please report potential bugs and incompatibilities on the
 [GitHub issues page](https://github.com/TalvinStrannik/huGSVspliceR/issues).
 
@@ -89,9 +90,9 @@ score after the third base changes, and `delta` is the difference.
 Donors are 9 bases and acceptors are 23 bases. Sites come from a GTF
 annotation or from exon-exon junctions.
 
-The package VarCon starts from an SNV annotation, genomic or coding, and retrieves
-the reference neighborhood of that SNV. It reports HEXplorer scores for
-splicing regulatory sequence, HBond scores for donors, and MaxEntScan
+The package VarCon starts from an SNV annotation, genomic or coding, and
+retrieves the reference neighborhood of that SNV. It reports HEXplorer scores
+for splicing regulatory sequence, HBond scores for donors, and MaxEntScan
 scores for acceptors, with and without the SNV. huGSVspliceR uses
 `VarCon::calculateMaxEntScanScore` for the motif score. It does not
 compute HEXplorer or HBond scores. The added step is the join from a
